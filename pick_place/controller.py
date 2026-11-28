@@ -174,6 +174,8 @@ class Cycle:
         self.result: dict = {"outcome": None, "detail": None, "plan_wall_s": 0.0, "max_tool_error_m": 0.0}
         self.steps_taken = 0
         self.log_lines: list[str] = []
+        self.q_target: np.ndarray | None = None  # the commands in force, for recording (observe())
+        self.gripper_closed = False
 
     # --- robot I/O -------------------------------------------------------------------------
     def q(self) -> np.ndarray:
@@ -183,12 +185,14 @@ class Cycle:
         """Joint position targets, and velocity targets (zero if not given): with a zero velocity
         target the drives' damping would pull against the motion."""
         self.robot.set_dof_position_targets(np.asarray(q, dtype=np.float32).reshape(1, -1), dof_indices=self.arm_idx)
+        self.q_target = np.array(q, dtype=float)
         qd = np.zeros(len(self.arm_idx)) if qd is None else qd
         self.robot.set_dof_velocity_targets(np.asarray(qd, dtype=np.float32).reshape(1, -1), dof_indices=self.arm_idx)
 
     def set_finger(self, target: float) -> None:
         self.robot.set_dof_position_targets(np.full((1, len(self.finger_idx)), target, dtype=np.float32),
                                             dof_indices=self.finger_idx)
+        self.gripper_closed = target == self.finger_close
 
     def finger_fraction(self) -> float:
         pos = float(self.to_usd(np.asarray(self.robot.get_dof_positions().numpy()).reshape(-1)[self.finger_idx[0]]))
@@ -200,6 +204,16 @@ class Cycle:
 
     def obj(self) -> np.ndarray:
         return body_pose(str(self.cell.object_body.GetPath()))
+
+    def observe(self, image: np.ndarray | None) -> dict | None:
+        """A frame for recorder.Recorder: the image given, the arm's and the gripper's state, the
+        tool's pose and the commands in force (before the first, the arm's own joints: it holds
+        them). None without an image."""
+        if image is None:
+            return None
+        q = self.q()
+        return {"image": image, "q": q, "gripper": self.finger_fraction(), "tool": self.tool(),
+                "action_q": q if self.q_target is None else self.q_target, "action_gripper": float(self.gripper_closed)}
 
     def log(self, msg: str) -> None:
         line = f"[cell] t={self.steps_taken * self.dt:6.2f}s {msg}"

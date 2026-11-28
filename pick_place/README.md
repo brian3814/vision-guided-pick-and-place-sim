@@ -51,6 +51,8 @@ tracking and contacts for the first N steps of every move.
 | `run_batch.py`, `report.py` | Several objects headless; `results/pick_place_summary.md` |
 | `run_study.py`, `study.py` | A study: every combination of the settings in a spec file, headless, ranked and compared cycle by cycle with the study's previous run; `results/studies/<name>-<run>.html` (see [Studies](#studies); tests: `tests/test_study.py`) |
 | `studies/` | Spec files; `benchmark.toml` is the cell's benchmark |
+| `scene_camera.py`, `recorder.py` | `--record`: each cycle as an episode for imitation learning, from a fixed third-person camera (see [Recording episodes](#recording-episodes); tests: `tests/test_recorder.py`, need numpy) |
+| `show_episode.py` | A recorded episode's summary, and its frames as a captioned GIF beside it |
 | `cell_db.py` | Database schema, and reading robust grasps from the grasp matrix |
 | `camera_model.py` | Step 4. The wrist camera's optics, its mount on each gripper, look pose and simulated stereo depth (no Isaac Sim needed) |
 | `wrist_camera.py` | Step 4. The camera in the stage, and the object's model points from its mesh |
@@ -112,6 +114,39 @@ and one misplaced toy block.
 The baseline is the latest finished earlier run of the same study unless `--baseline` names one (or
 `none`). The exit status says how it went: 0; 1 when a candidate or the whole study did worse than
 the baseline; 2 when a candidate did not finish; 3 for a bad spec or arguments.
+
+### Recording episodes
+
+`--record <folder>` (run_cell.py, and the window) saves each cycle as an episode for imitation
+learning, the data a vision-language-action model is fine-tuned on:
+
+```powershell
+C:\issacsim-6-2\python.bat pick_place\run_cell.py --object mug_A07RDPW843 --cycles 10 --headless --record results/episodes
+```
+
+A fixed camera in front of the table (`scene_camera.py`: 256 x 256, 47 degrees across, both spots
+and the gripper's whole path in view) is read `--record-hz` times a simulated second (10 by
+default), with the arm's joints, the gripper's closure, the tool's pose and the commands. One file
+per cycle, `<object>_s<seed>_c<cycle>.npz`, with the instruction in words ("pick up the mug and
+put it on the place marker"), the outcome and the camera's placement; `recorder.py`'s docstring
+lists the arrays. Frame k's action is the command in force at frame k + 1, what the arm is to do
+over the next tenth of a second: the command in force at frame k itself equals the joints already
+reached (the drives track it within a step), and would teach a policy to stay where it is.
+
+Recording changes no result: two recorded toy block cycles came out as cell run 50's in every
+column (grasp, cycle time, place error, slip). A cycle of 11 to 15 s is 110 to 150 frames, 4 to
+5 MB compressed.
+
+To look at an episode (Isaac Sim's Python for numpy and Pillow; Isaac Sim itself is not started):
+
+```powershell
+C:\issacsim-6-2\python.bat pick_place\show_episode.py results\episodes\mug_A07RDPW843_s1_c0.npz
+```
+
+It prints the outcome, the instruction, the frames, when the gripper command changes and how far
+the actions lead the joints (0.02 to 0.04 rad per frame at the median in the toy block's cycles; 0
+everywhere would mean the actions only repeat the state), and writes the frames as a GIF beside the
+episode, each captioned with its time, the gripper's closure and the command.
 
 ### The interactive window
 

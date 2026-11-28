@@ -52,10 +52,11 @@ async def next_update() -> None:
     await omni.kit.app.get_app().next_update_async()
 
 
-async def run_cycle(cyc: controller.Cycle) -> None:
+async def run_cycle(cyc: controller.Cycle, on_step=None) -> None:
     """Advance the cycle once per physics step until it finishes. It runs from the main loop, one
     app update per physics step (checked against the timeline's clock), so planning happens
-    between steps rather than inside PhysX's step callback.
+    between steps rather than inside PhysX's step callback. on_step: called after each physics
+    step (e.g. to record the cycle), not while the cycle waits for a plan.
 
     While the cycle waits for a plan (it yields controller.PLANNING), the simulation is paused and
     Kit goes on updating: the viewport and the web page's stream keep getting frames, and no physics
@@ -84,6 +85,8 @@ async def run_cycle(cyc: controller.Cycle) -> None:
         if abs(now - last - gm_config.DT) > 1e-5:
             raise RuntimeError(f"an app update advanced the simulation by {now - last:.5f} s, not one step of {gm_config.DT:.5f} s")
         last = now
+        if on_step is not None:
+            on_step()
 
 
 class CellSession:
@@ -94,6 +97,7 @@ class CellSession:
         self.gripper: str = args.gripper
         self.vision = args.perception in ("camera", "ros")
         self.camera = None
+        self.scene = None  # scene_camera.SceneCamera with --record
         self.link = None  # ros_link.RosLink with --perception ros
         self.conn = None
         self.run_id: int | None = None
@@ -146,6 +150,9 @@ class CellSession:
         if self.camera is not None:  # built before: its render product goes with the old stage
             self.camera.close()
             self.camera = None
+        if self.scene is not None:
+            self.scene.close()
+            self.scene = None
         self.gripper, self.g = gripper, g
         if rest is None:
             rest = await cell.rest_mount(gripper, g, object_name)
@@ -180,6 +187,11 @@ class CellSession:
 
                 spheres += camera_model.tool_spheres(gripper)
                 self.settings_extra["look_first"] = True
+        if getattr(a, "record", None):
+            import scene_camera
+
+            self.scene = scene_camera.SceneCamera(c.stage)
+            log(f"recording each cycle into {a.record} at {a.record_hz:g} Hz (scene camera, {scene_camera.SIZE} px)")
         self.planner = pl = planner.Planner(spheres)
         pl.add_cuboid("table", size=[cell.TABLE_X[1] - cell.TABLE_X[0], cell.TABLE_Y[1] - cell.TABLE_Y[0], cell.TABLE_THICKNESS],
                       centre=[sum(cell.TABLE_X) / 2, sum(cell.TABLE_Y) / 2, -cell.TABLE_THICKNESS / 2])
@@ -331,13 +343,32 @@ class CellSession:
         if on_log:
             cycle_log = cyc.log
             cyc.log = lambda msg: (cycle_log(msg), on_log(msg))
+        rec, on_step = None, None
+        if self.scene is not None:
+            import recorder
+            import scene_camera
+
+            rec = recorder.Recorder(max(1, round(1.0 / (a.record_hz * gm_config.DT))), gm_config.DT, {
+                "object": self.object_name, "gripper": self.gripper, "seed": a.seed, "cycle": i,
+                "perception": a.perception, "instruction": recorder.instruction(self.object_name),
+                "yaw_deg": round(yaw, 2), "pick_xy": [round(float(pick[0]), 4), round(float(pick[1]), 4)],
+                "arm_joints": cell.ARM_JOINTS, "camera": {"eye": scene_camera.EYE, "target": scene_camera.TARGET,
+                                                          "focal_mm": scene_camera.FOCAL_MM, "size": scene_camera.SIZE}})
+            scene = self.scene
+            on_step = lambda: rec.step(lambda: cyc.observe(scene.read()))  # noqa: E731
         try:
-            await run_cycle(cyc)
+            await run_cycle(cyc, on_step)
         finally:
             timeline.stop()
             await next_update()
 
         r = cyc.result
+        if rec is not None:
+            import recorder
+
+            path = rec.save(gm_config.ROOT / a.record / recorder.file_name(self.object_name, a.seed, i),
+                            outcome=r["outcome"], detail=r["detail"], run_id=self.run_id)
+            log(f"episode: {len(rec)} frames -> {path.relative_to(gm_config.ROOT) if path.is_relative_to(gm_config.ROOT) else path}")
         r.update(yaw_deg=round(yaw, 2), pick_x=round(float(pick[0]), 4), pick_y=round(float(pick[1]), 4),
                  motion_s=round(r.get("motion_s", 0.0), 2), plan_wall_s=round(r["plan_wall_s"], 2),
                  max_tool_error_m=round(r["max_tool_error_m"], 4))

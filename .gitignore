@@ -19,6 +19,7 @@ ros2_ws/log/
 # Run output the scripts write again (the study reports: run_study.py report <run>)
 results/logs/
 results/studies/
+results/episodes/
 results/perception/captures/
 results/perception/overlays/
 *.sqlite-wal
