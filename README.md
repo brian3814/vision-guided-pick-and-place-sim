@@ -12,6 +12,7 @@ Sim on this PC, is not part of the repository):
 | 3. Pick-and-place cell | UR10 with the 2F-140, grasps from the matrix, motions planned with cuMotion | 43/50 placed | `pick_place/README.md` |
 | 4. Eye-in-hand | Wrist depth camera; object pose from depth (RANSAC + ICP against the object's model); ChArUco hand-eye calibration with OpenCV | 47/50 placed; 23/50 without the camera | `pick_place/README.md` (Step 4) |
 | 5. ROS 2 | The perception as a ROS 2 node (Jazzy on Windows), in a closed loop with Isaac Sim over its ROS 2 bridge | 47/50 placed | `ros2_ws/README.md` |
+| 6. Studies | One spec file runs every combination of settings headless, ranks them with 95% intervals, compares each cycle with the previous run (paired, McNemar) and says why each failed cycle failed | Benchmark: pose from the simulation 43/50, the same as 2026-11-09 in every cycle; camera 47/50, every failure after a right pose | `pick_place/README.md` (Studies) |
 
 All results are simulated: read them as comparisons under stated conditions, not real-world success
 rates. Every table in the READMEs comes from the SQLite databases in `results/` (summaries:
@@ -20,7 +21,9 @@ rates. Every table in the READMEs comes from the SQLite databases in `results/` 
 The cell's interactive window also runs as a web page (`web/`): Kit's viewport streamed over WebRTC,
 next to the window's panel.
 
-Next: MoveIt 2, planning the motions in ROS 2 instead of inside Isaac Sim.
+Next: a vision-language-action model (SmolVLA, then OpenVLA) as another way to control the cell,
+measured with the same benchmark as the planned cycle. MoveIt 2 and a PLC come later, with real
+hardware.
 
 ## Layout
 

@@ -49,12 +49,69 @@ tracking and contacts for the first N steps of every move.
 | `viewport_cameras.py` | The viewport's cameras for the web page, which has no Kit menus: which there are, which one it looks through, switching; and the stage's unit, for the page's legend (`KitViewport` in Kit; tests: `tests/test_viewport_cameras.py`) |
 | `cell_session.py`, `cell_args.py` | The cell set up for running cycles, and the options, shared by `run_cell.py` and `cell_app.py` |
 | `run_batch.py`, `report.py` | Several objects headless; `results/pick_place_summary.md` |
+| `run_study.py`, `study.py` | A study: every combination of the settings in a spec file, headless, ranked and compared cycle by cycle with the study's previous run; `results/studies/<name>-<run>.html` (see [Studies](#studies); tests: `tests/test_study.py`) |
+| `studies/` | Spec files; `benchmark.toml` is the cell's benchmark |
 | `cell_db.py` | Database schema, and reading robust grasps from the grasp matrix |
 | `camera_model.py` | Step 4. The wrist camera's optics, its mount on each gripper, look pose and simulated stereo depth (no Isaac Sim needed) |
 | `wrist_camera.py` | Step 4. The camera in the stage, and the object's model points from its mesh |
 | `perception.py` | Step 4. The object's pose from one depth image (no Isaac Sim needed) |
 | `handeye.py` | Step 4. Hand-eye calibration with a ChArUco board, per gripper; `results/perception/handeye.json` (2F-140), `handeye_<gripper>.json` |
 | `capture_views.py`, `perception_eval.py` | Step 4. Save the camera's view of each start pose; measure the perception on them offline |
+
+### Studies
+
+A study runs every combination of the settings in a spec file, one headless Isaac Sim process per
+combination (a *candidate*), and reports them ranked, with the share placed and its 95% interval,
+and compared with the study's previous run:
+
+```powershell
+.venv\Scripts\python.exe pick_place\run_study.py plan pick_place\studies\benchmark.toml   # what it would run, and how long
+.venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\benchmark.toml
+.venv\Scripts\python.exe pick_place\run_study.py report 3 --baseline 2   # a report again, against another run
+```
+
+A spec is a TOML file: `[fixed]` settings for every candidate and `[variables]`, lists whose every
+combination is a candidate. The keys are `run_cell.py`'s options with underscores (`gripper`,
+`object`, `seed`, `cycles`, `perception`, `look_first`, ...; `study.OPTIONS`); gripper, object, seed
+and cycles must be given, so the spec says everything that decides its results.
+`studies/benchmark.toml` is the cell's benchmark: the five batch objects with the 2F-140, the pose
+from the simulation and from the camera, ten cycles each (100 cycles, about 45 minutes).
+
+The runs go to `results/pick_place.sqlite` as usual, and the study links them: `study_runs` holds
+the spec, its hash, the git commit and whether tracked files differed from it; `study_items` holds
+each candidate's cell run, or that it did not finish (its log is in `results/logs/`). The report,
+`results/studies/<name>-<run>.html`, has the same content as JSON next to it.
+
+The comparison goes cycle by cycle: a cycle index has the same start pose in every run with the
+same seed. It counts the cycles placed before and not now, and the other way, and calls a candidate
+(or the study as a whole) worse or better only when the exact McNemar test gives p < 0.05; *changed*
+means some cycles changed, but no more than chance would explain. That matters with the camera: run
+again with the same settings, the benchmark's camera candidates changed on 3 of 50 cycles (runs 7-11
+against 22-26: one cycle worse, two better), while the pose from the simulation repeated every
+outcome (runs 17-21 against 27-31, with `--look-first --no-slip-correction`).
+
+The report also shows the camera's pose estimates (centre, rotation and ADD-S error against the
+true pose, look and compute times) and why each cycle failed: with the camera, against the
+perception when it found nothing or its pose was off by more than 5 mm ADD-S (placed cycles have
+all been within 1.4 mm), otherwise after a right pose (the grasp, the hold or the motion).
+
+The first run of the benchmark (study run 1, 2026-11-28, `results/studies/benchmark-1.html`):
+
+| Pose from | Placed | Against the earlier batches |
+|---|---|---|
+| simulation | 43/50 | the same as runs 1-5 (2026-11-09) in every cycle, down to the grasp chosen |
+| camera | 47/50 | as runs 22-26 (2026-11-10), but for three beer stein cycles: one worse, one better, one failing differently (changed, p = 1) |
+
+So the cell behaves as it did before the planner moved to a process of its own (2026-11-20). Every
+failure came after a right pose: the camera's estimates were within 1.4 mm ADD-S in all 50
+cycles, and its three failures, all the beer stein's, slipped in the hand (24 and 38 mm) or missed
+the tool target on the way down. The simulation's seven were four start poses the arm could
+not reach with any robust grasp (the mug, the beer stein, two of the lemon's), two beer stein drops
+and one misplaced toy block.
+
+The baseline is the latest finished earlier run of the same study unless `--baseline` names one (or
+`none`). The exit status says how it went: 0; 1 when a candidate or the whole study did worse than
+the baseline; 2 when a candidate did not finish; 3 for a bad spec or arguments.
 
 ### The interactive window
 

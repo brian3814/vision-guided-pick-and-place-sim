@@ -1,0 +1,17 @@
+# The cell's benchmark: the five objects run in batches, with the 2F-140, the pose from the
+# simulation and from the wrist camera; ten cycles each, the start poses of every batch since step 3
+# (seed 1). About 45 minutes. Run it after a change to the cell to see that nothing got worse:
+#
+#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\benchmark.toml
+
+name = "benchmark"
+description = "The five batch objects with the Robotiq 2F-140: pose from the simulation and from the wrist camera."
+
+[fixed]
+gripper = "robotiq_2f_140"
+seed = 1
+cycles = 10
+
+[variables]
+perception = ["truth", "camera"]
+object = ["toy_block_6MPL7NVFVU", "mug_A07RDPW843", "jar_2CKZZHE3PV", "beer_stein_K58BL2P1CR", "lemon_8SUCD6125H"]

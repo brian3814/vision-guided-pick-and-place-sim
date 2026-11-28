@@ -16,8 +16,9 @@ ros2_ws/log/
 # (cell_app.py --web leaves them off unless asked: pick_place/livestream.py)
 *-NvStreamer.etl
 
-# Run output the scripts write again
+# Run output the scripts write again (the study reports: run_study.py report <run>)
 results/logs/
+results/studies/
 results/perception/captures/
 results/perception/overlays/
 *.sqlite-wal
