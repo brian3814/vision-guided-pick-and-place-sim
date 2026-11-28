@@ -97,8 +97,10 @@ class CellSession:
         self.gripper: str = args.gripper
         self.vision = args.perception in ("camera", "ros")
         self.camera = None
-        self.scene = None  # scene_camera.SceneCamera with --record
+        self.scene = None  # scene_camera.SceneCamera with --record or a --policy
         self.link = None  # ros_link.RosLink with --perception ros
+        self.policy = None  # policy.Client with a --policy
+        self.policy_server = None  # a policy served in this process (replay:<folder>)
         self.conn = None
         self.run_id: int | None = None
         self.settings_extra: dict = {}
@@ -187,11 +189,24 @@ class CellSession:
 
                 spheres += camera_model.tool_spheres(gripper)
                 self.settings_extra["look_first"] = True
-        if getattr(a, "record", None):
+        driven = getattr(a, "policy", "planned") != "planned"
+        if driven and a.perception != "truth":
+            raise RuntimeError(f"--policy {a.policy}: the policy sees the scene camera; --perception {a.perception} "
+                               "is for planned cycles")
+        if getattr(a, "record", None) or driven:
             import scene_camera
 
             self.scene = scene_camera.SceneCamera(c.stage)
-            log(f"recording each cycle into {a.record} at {a.record_hz:g} Hz (scene camera, {scene_camera.SIZE} px)")
+            if getattr(a, "record", None):
+                log(f"recording each cycle into {a.record} at {a.record_hz:g} Hz (scene camera, {scene_camera.SIZE} px)")
+        if driven and self.policy is None:
+            import policy
+
+            url = a.policy
+            if not url.startswith("http"):
+                self.policy_server, url = policy.start(policy.make(a.policy))
+            self.policy = policy.Client(url)
+            log(f"the arm is driven by the policy {a.policy} ({url}), asked {a.policy_hz:g} times a second")
         self.planner = pl = planner.Planner(spheres)
         pl.add_cuboid("table", size=[cell.TABLE_X[1] - cell.TABLE_X[0], cell.TABLE_Y[1] - cell.TABLE_Y[0], cell.TABLE_THICKNESS],
                       centre=[sum(cell.TABLE_X) / 2, sum(cell.TABLE_Y) / 2, -cell.TABLE_THICKNESS / 2])
@@ -287,6 +302,8 @@ class CellSession:
         settings = dict(SETTINGS, max_yaw_deg=a.max_yaw_deg, jitter_m=a.jitter_m, seed=a.seed, speed=a.speed)
         if a.perception != "truth" or a.no_slip_correction or a.look_first:  # step 3's runs stored none of these
             settings.update(perception=a.perception, **self.settings_extra)
+        if self.policy is not None:  # nor did the planned runs before policies
+            settings.update(policy=a.policy, policy_hz=a.policy_hz, policy_max_s=a.policy_max_s)
         settings.update(extra)
         version = (pathlib.Path(sys.executable).resolve().parents[2] / "VERSION")
         self.run_id = self.conn.execute(
@@ -337,9 +354,19 @@ class CellSession:
             _, nominal_pick, nominal = cell.start_pose(a.seed, i, 0.0, 0.0)
             assumed = (nominal @ np.linalg.inv(move) @ object_start,
                        np.array([cell.PLACE_XY[0] - nominal_pick[0], cell.PLACE_XY[1] - nominal_pick[1], 0.0]))
-        cyc = controller.Cycle(self.robot, self.cell, self.planner, cycle_grasps, object_start, place_shift, gm_config.DT,
-                               a.speed, on_phase, vision=vision, slip_correction=not a.no_slip_correction,
-                               look_first=a.look_first or a.perception == "blind", assumed=assumed)
+        if self.policy is not None:
+            import policy_cycle
+            import recorder
+
+            episode = {"object": self.object_name, "gripper": self.gripper, "seed": a.seed, "cycle": i,
+                       "instruction": recorder.instruction(self.object_name)}
+            cyc = policy_cycle.PolicyCycle(self.robot, self.cell, self.planner, object_start, place_shift, gm_config.DT,
+                                           self.policy, self.scene, episode, max(1, round(1.0 / (a.policy_hz * gm_config.DT))),
+                                           a.policy_max_s, on_phase)
+        else:
+            cyc = controller.Cycle(self.robot, self.cell, self.planner, cycle_grasps, object_start, place_shift, gm_config.DT,
+                                   a.speed, on_phase, vision=vision, slip_correction=not a.no_slip_correction,
+                                   look_first=a.look_first or a.perception == "blind", assumed=assumed)
         if on_log:
             cycle_log = cyc.log
             cyc.log = lambda msg: (cycle_log(msg), on_log(msg))
@@ -350,7 +377,8 @@ class CellSession:
 
             rec = recorder.Recorder(max(1, round(1.0 / (a.record_hz * gm_config.DT))), gm_config.DT, {
                 "object": self.object_name, "gripper": self.gripper, "seed": a.seed, "cycle": i,
-                "perception": a.perception, "instruction": recorder.instruction(self.object_name),
+                "perception": a.perception, "policy": getattr(a, "policy", "planned"),
+                "instruction": recorder.instruction(self.object_name),
                 "yaw_deg": round(yaw, 2), "pick_xy": [round(float(pick[0]), 4), round(float(pick[1]), 4)],
                 "arm_joints": cell.ARM_JOINTS, "camera": {"eye": scene_camera.EYE, "target": scene_camera.TARGET,
                                                           "focal_mm": scene_camera.FOCAL_MM, "size": scene_camera.SIZE}})
@@ -380,6 +408,9 @@ class CellSession:
 
     def close(self) -> None:
         self.finish_run()
+        if self.policy_server is not None:
+            self.policy_server.shutdown()
+            self.policy_server = None
         if self.link is not None:
             self.link.close()
             self.link = None

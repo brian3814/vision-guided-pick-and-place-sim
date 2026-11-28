@@ -37,6 +37,13 @@ def parser(description: str, db_default: str, headless_option: bool = True) -> a
                    help="save each cycle as an episode for imitation learning into this folder (recorder.py): a fixed "
                         "scene camera's images with the arm's state and the commands, --record-hz times a second")
     p.add_argument("--record-hz", type=float, default=10.0)
+    p.add_argument("--policy", default="planned",
+                   help="what drives the arm: 'planned' (the grasp matrix and the planner), or a policy acting from "
+                        "the scene camera (policy_cycle.py): 'replay:<folder>' plays back recorded episodes (served "
+                        "in this process), or the url of a policy server (policy.py has the protocol)")
+    p.add_argument("--policy-hz", type=float, default=10.0, help="a policy is asked this often (simulated time)")
+    p.add_argument("--policy-max-s", type=float, default=40.0,
+                   help="a policy's cycle ends after this many simulated seconds if it has not said it is done")
     p.add_argument("--look-first", action="store_true",
                    help="truth: move to the camera's look pose before choosing a grasp, with the camera's housing in "
                         "the planner's model, as in the camera mode (to compare the two on equal terms)")

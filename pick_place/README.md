@@ -53,6 +53,7 @@ tracking and contacts for the first N steps of every move.
 | `studies/` | Spec files; `benchmark.toml` is the cell's benchmark |
 | `scene_camera.py`, `recorder.py` | `--record`: each cycle as an episode for imitation learning, from a fixed third-person camera (see [Recording episodes](#recording-episodes); tests: `tests/test_recorder.py`, need numpy) |
 | `show_episode.py` | A recorded episode's summary, and its frames as a captioned GIF beside it |
+| `policy_cycle.py`, `policy.py`, `policy_rules.py` | `--policy`: a cycle driven by a policy from the scene camera instead of the planner; the policy server protocol and the replay policy; the safety shell and the outcomes (see [Driven by a policy](#driven-by-a-policy); tests: `tests/test_policy.py`, need numpy) |
 | `cell_db.py` | Database schema, and reading robust grasps from the grasp matrix |
 | `camera_model.py` | Step 4. The wrist camera's optics, its mount on each gripper, look pose and simulated stereo depth (no Isaac Sim needed) |
 | `wrist_camera.py` | Step 4. The camera in the stage, and the object's model points from its mesh |
@@ -74,7 +75,7 @@ and compared with the study's previous run:
 
 A spec is a TOML file: `[fixed]` settings for every candidate and `[variables]`, lists whose every
 combination is a candidate. The keys are `run_cell.py`'s options with underscores (`gripper`,
-`object`, `seed`, `cycles`, `perception`, `look_first`, ...; `study.OPTIONS`); gripper, object, seed
+`object`, `seed`, `cycles`, `perception`, `look_first`, `policy`, ...; `study.OPTIONS`); gripper, object, seed
 and cycles must be given, so the spec says everything that decides its results.
 `studies/benchmark.toml` is the cell's benchmark: the five batch objects with the 2F-140, the pose
 from the simulation and from the camera, ten cycles each (100 cycles, about 45 minutes).
@@ -147,6 +148,42 @@ It prints the outcome, the instruction, the frames, when the gripper command cha
 the actions lead the joints (0.02 to 0.04 rad per frame at the median in the toy block's cycles; 0
 everywhere would mean the actions only repeat the state), and writes the frames as a GIF beside the
 episode, each captioned with its time, the gripper's closure and the command.
+
+### Driven by a policy
+
+`--policy` hands the arm to a policy, the way a vision-language-action model drives it: from home,
+the policy sees the scene camera's image, the arm's joints, the gripper and the instruction, and
+says where the joints are to be a tenth of a second later and whether the gripper is to close
+(`policy_cycle.py`). Nothing of the planned cycle is used, no grasp matrix and no planned motion,
+so the two can be compared on the same start poses:
+
+```powershell
+C:\issacsim-6-2\python.bat pick_place\run_cell.py --object toy_block_6MPL7NVFVU --cycles 2 --headless --policy replay:results/episodes
+```
+
+- **The protocol** (`policy.py`): the policy is a local HTTP server taking JSON, so it can run in
+  a Python of its own (a VLA model needs torch, which Isaac Sim's Python has not got) or on another
+  machine; `--policy http://host:port` uses one. The simulation is paused while the cycle waits for
+  an answer, as it is while a planned cycle waits for a plan, so a slow policy changes nothing in
+  the physics. A policy may answer with several actions (a chunk), played a tenth of a second each.
+- **The safety shell** (`policy_rules.check_action`): an action outside the UR10's joint limits,
+  faster than its joint speed limits, or putting any of the gripper's collision spheres below the
+  table's top stops the cycle (`safety_stop`) with the arm held where it is.
+- **The outcomes** (`policy_rules.judge`): a policy has no phases to name a failure by, so the
+  outcome comes from what the object and the gripper did: placed and misplaced as for a planned
+  cycle, `dropped` (lifted, then came to rest away from the place spot), `missed` (the gripper
+  closed, the object never rose), `timeout` (still holding it at the end, or never closed the
+  gripper). The cycle ends when the policy says it is done or after `--policy-max-s` (40 s).
+- **The replay policy** (`replay:<folder>`) plays recorded episodes back by object, seed and cycle.
+  It checks the protocol, the timing and the action definition: played back, an episode must come
+  out as the planned cycle it was recorded from did. The toy block's two cycles did (placed, then
+  misplaced, the gripper closing and opening at the recorded times); not to the millimetre (placed
+  5.6 mm from the target, not 0.4; misplaced 64 mm away, not 105 mm and tipped over), since the
+  replay moves in straight joint steps between tenth-of-a-second waypoints where the planned cycle
+  followed its trajectory every physics step, and its gripper command takes effect at the start of
+  an interval.
+
+A study compares them with a variable: `policy = ["planned", "replay:results/episodes"]`.
 
 ### The interactive window
 

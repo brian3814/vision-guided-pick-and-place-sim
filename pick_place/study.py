@@ -58,6 +58,7 @@ OPTIONS = {
     "handeye": ("--handeye", str),
     "slip_correction": ("--no-slip-correction", bool),
     "look_first": ("--look-first", bool),
+    "policy": ("--policy", str),  # planned, replay:<folder> or a policy server's url (policy.py)
 }
 REQUIRED = ("gripper", "object", "seed", "cycles")
 PERCEPTION = ("truth", "camera", "ros", "blind")
