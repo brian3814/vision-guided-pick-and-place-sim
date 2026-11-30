@@ -1,0 +1,180 @@
+"""A LeRobot policy (SmolVLA fine-tuned on the cell's demonstrations, or any policy LeRobot
+trains) served to the cell over policy.py's protocol. Runs in the Python with LeRobot and torch
+(.venv-vla), not in Isaac Sim's; the cell connects with --policy <url>:
+
+    .venv-vla\\Scripts\\python.exe pick_place\\lerobot_server.py <checkpoint> --port 8765
+    C:\\issacsim-6-2\\python.bat pick_place\\run_cell.py --policy http://127.0.0.1:8765 ...
+
+<checkpoint>: the folder lerobot-train saves (.../checkpoints/<step>/pretrained_model: config.json,
+model.safetensors and the processors' files); the policy's type is read from its config.
+
+What the cell sends becomes the dataset's features (export_lerobot.py), and the policy's actions go
+back as the protocol's:
+  image, wrist_image        -> observation.images.scene, observation.images.wrist (uint8 HWC;
+                               LeRobot makes them float CHW in 0..1, as in training)
+  state.q, state.gripper    -> observation.state (the six joints, then the gripper's closure)
+  instruction               -> task
+  action[:6], action[6]     -> {"q": joint targets, "gripper": 1 if above 0.5, else 0}
+
+Each /act predicts a chunk and sends its first --steps actions (by default the policy's own
+n_action_steps); the cell plays them a tenth of a second each and asks again. The policy never says
+it is done; the server does: once the gripper has closed and opened again (the object let go) and
+the joint targets have then stayed within --still-rad of each other for --still-s (the planned
+cycle ends at home, standing). Without that the cell would run every cycle to --policy-max-s, and
+its cycle times would mean nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import policy  # noqa: E402
+
+SCENE, WRIST, STATE = "observation.images.scene", "observation.images.wrist", "observation.state"
+CAMERAS = {SCENE: "image", WRIST: "wrist_image"}  # dataset feature -> the protocol's key
+INTERVAL_S = 0.1  # one action's interval: the cell's default --policy-hz, and the dataset's rate
+
+
+class Model:
+    """What LeRobotPolicy needs of a model: reset() at a cycle's start, and chunk() the actions
+    (n, 7) from one observation, as named in the dataset ({SCENE, WRIST: uint8 HWC, STATE: float32
+    (7,)}) and the instruction. LeRobotModel is the real one; the tests use a stand-in."""
+
+    def reset(self) -> None:
+        pass
+
+    def chunk(self, observation: dict[str, np.ndarray], task: str) -> np.ndarray:
+        raise NotImplementedError
+
+
+class LeRobotModel(Model):
+    """A LeRobot checkpoint, with the processors saved beside it (normalisation, tokenizer)."""
+
+    def __init__(self, checkpoint: pathlib.Path, device: str | None = None):
+        import torch
+        from lerobot.configs.policies import PreTrainedConfig
+        from lerobot.policies.factory import get_policy_class, make_pre_post_processors
+
+        self.torch = torch
+        config = PreTrainedConfig.from_pretrained(checkpoint)
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        config.device = self.device
+        self.policy = get_policy_class(config.type).from_pretrained(checkpoint, config=config)
+        self.policy.to(self.device).eval()
+        self.pre, self.post = make_pre_post_processors(
+            config, pretrained_path=checkpoint, preprocessor_overrides={"device_processor": {"device": self.device}})
+        self.config = config
+        self.steps = int(getattr(config, "n_action_steps", 1))
+        # (C, H, W) of each image the policy takes, for clear errors when the cell sends another size
+        self.image_shapes = {k: tuple(f.shape) for k, f in config.input_features.items() if k in CAMERAS}
+
+    def reset(self) -> None:
+        self.policy.reset()
+
+    def chunk(self, observation: dict[str, np.ndarray], task: str) -> np.ndarray:
+        from lerobot.policies.utils import prepare_observation_for_inference
+        from lerobot.processor import policy_output_to_transition, transition_to_policy_action
+
+        for key, shape in self.image_shapes.items():
+            h, w, c = observation[key].shape
+            if (c, h, w) != shape:
+                raise policy.PolicyError(f"{CAMERAS[key]} is {h}x{w}x{c}; the policy was trained on "
+                                         f"{shape[1]}x{shape[2]}x{shape[0]}")
+        with self.torch.inference_mode():
+            batch = prepare_observation_for_inference(dict(observation), self.torch.device(self.device), task)
+            actions = self.policy.predict_action_chunk(self.pre(batch))
+            actions = self.post(transition_to_policy_action(policy_output_to_transition(actions)))
+        return actions[0].float().cpu().numpy()
+
+
+class LeRobotPolicy(policy.Policy):
+    """The protocol's side of a Model: observations in, chunks of actions out, and when it is done."""
+
+    def __init__(self, model: Model, steps: int | None = None, still_rad: float = 0.002, still_s: float = 0.5):
+        self.model, self.steps = model, steps
+        self.still_rad, self.still_for = still_rad, max(1, round(still_s / INTERVAL_S))
+        self.started = False
+        self.clear()
+
+    def reset(self, episode: dict) -> None:
+        self.model.reset()
+        self.started = True
+        self.clear()
+
+    def clear(self) -> None:
+        self.closed = self.released = self.finished = False
+        self.last: np.ndarray | None = None  # the last joint target sent
+        self.still = 0  # actions in a row since the release that moved the joints less than still_rad
+
+    @staticmethod
+    def observation(obs: dict) -> dict[str, np.ndarray]:
+        out = {}
+        for feature, key in CAMERAS.items():
+            image = policy.image_of(obs, key)
+            if image is None:
+                raise policy.PolicyError(f"the cell sent no {key}; the policy needs both cameras")
+            out[feature] = image.copy()  # decoded in place, read-only; torch wants to own its memory
+        state = obs["state"]
+        out[STATE] = np.array([*state["q"], state["gripper"]], dtype=np.float32)
+        if out[STATE].shape != (7,):
+            raise policy.PolicyError(f"state has {len(state['q'])} joints, not 6")
+        return out
+
+    def act(self, obs: dict) -> dict:
+        if not self.started:
+            raise policy.PolicyError("act before reset")
+        if self.finished:
+            return {"actions": [], "done": True}
+        chunk = np.asarray(self.model.chunk(self.observation(obs), obs["instruction"]), dtype=float)
+        if chunk.ndim != 2 or chunk.shape[1] != 7 or not len(chunk) or not np.isfinite(chunk).all():
+            raise policy.PolicyError(f"the model gave actions of shape {chunk.shape}, not (n, 7) and finite")
+        steps = self.steps or getattr(self.model, "steps", None) or len(chunk)
+        actions = []
+        for a in chunk[:steps]:
+            q, close = a[:6], bool(a[6] > 0.5)
+            actions.append({"q": q.tolist(), "gripper": int(close)})
+            if self.done_after(q, close):
+                self.finished = True
+                break
+        return {"actions": actions, "done": self.finished}
+
+    def done_after(self, q: np.ndarray, close: bool) -> bool:
+        """Whether the cycle is over once this action has been played."""
+        if close:
+            self.closed = True
+        elif self.closed:
+            self.released = True
+        moved = None if self.last is None else float(np.max(np.abs(q - self.last)))
+        self.last = q
+        if not self.released or moved is None:
+            return False
+        self.still = self.still + 1 if moved < self.still_rad else 0
+        return self.still >= self.still_for
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("checkpoint", type=pathlib.Path, help="a pretrained_model folder saved by lerobot-train")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--device", help="cuda or cpu (default: cuda if there is one)")
+    p.add_argument("--steps", type=int, help="actions sent per request (default: the policy's n_action_steps)")
+    p.add_argument("--still-rad", type=float, default=0.002, help="done: joint targets within this, per action, ...")
+    p.add_argument("--still-s", type=float, default=0.5, help="... for this long, after the gripper let go")
+    a = p.parse_args()
+    if not (a.checkpoint / "config.json").is_file():
+        sys.exit(f"{a.checkpoint} has no config.json: give the pretrained_model folder of a checkpoint")
+    model = LeRobotModel(a.checkpoint, a.device)
+    srv = policy.server(LeRobotPolicy(model, a.steps, a.still_rad, a.still_s), a.host, a.port)
+    print(f"[policy] {model.config.type} {a.checkpoint} on {model.device}, {a.steps or model.steps} actions a request,"
+          f" at http://{a.host}:{srv.server_address[1]}", flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -5,6 +5,7 @@ Sim needed.
 """
 
 import contextlib
+import gc
 import io
 import json
 import os
@@ -70,6 +71,7 @@ class RemotePythonTest(unittest.TestCase):
 
     def run_main(self, *argv: str) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
+        gc.collect()  # what other tests left is finalized now, not into the captured stderr
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = remote_python.main(list(argv))
         return code, out.getvalue(), err.getvalue()

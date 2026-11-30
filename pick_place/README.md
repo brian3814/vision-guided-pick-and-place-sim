@@ -54,6 +54,7 @@ tracking and contacts for the first N steps of every move.
 | `scene_camera.py`, `recorder.py` | `--record`: each cycle as an episode for imitation learning, from a fixed third-person camera (see [Recording episodes](#recording-episodes); tests: `tests/test_recorder.py`, need numpy) |
 | `show_episode.py` | A recorded episode's summary, and its frames as a captioned GIF beside it |
 | `export_lerobot.py` | Recorded episodes as a LeRobot dataset, to fine-tune a VLA on (run with `.venv-vla`; see [Exporting for LeRobot](#exporting-for-lerobot); tests: `tests/test_export_lerobot.py`) |
+| `lerobot_server.py` | A LeRobot checkpoint (SmolVLA fine-tuned on the demonstrations, or any policy LeRobot trains) as a policy server for `--policy <url>` (run with `.venv-vla`; see [Driven by a policy](#driven-by-a-policy); tests: `tests/test_lerobot_server.py`) |
 | `policy_cycle.py`, `policy.py`, `policy_rules.py` | `--policy`: a cycle driven by a policy from the scene camera instead of the planner; the policy server protocol and the replay policy; the safety shell and the outcomes (see [Driven by a policy](#driven-by-a-policy); tests: `tests/test_policy.py`, need numpy) |
 | `cell_db.py` | Database schema, and reading robust grasps from the grasp matrix |
 | `camera_model.py` | Step 4. The wrist camera's optics, its mount on each gripper, look pose and simulated stereo depth (no Isaac Sim needed) |
@@ -222,6 +223,23 @@ C:\issacsim-6-2\python.bat pick_place\run_cell.py --object toy_block_6MPL7NVFVU 
   replay moves in straight joint steps between tenth-of-a-second waypoints where the planned cycle
   followed its trajectory every physics step, and its gripper command takes effect at the start of
   an interval.
+- **A trained policy** (`lerobot_server.py`, in `.venv-vla`): serves a checkpoint `lerobot-train`
+  saved (its `pretrained_model` folder; the policy's type is read from its config):
+
+  ```powershell
+  .venv-vla\Scripts\python.exe pick_place\lerobot_server.py <checkpoint>\pretrained_model --port 8765
+  C:\issacsim-6-2\python.bat pick_place\run_cell.py --object toy_block_6MPL7NVFVU --cycles 2 --headless --policy http://127.0.0.1:8765
+  ```
+
+  What the cell sends becomes the dataset's features (as `export_lerobot.py` names them), so the
+  model sees what it was trained on; an image of another size than the training's is refused. Each
+  request predicts a chunk and sends its first `--steps` actions (by default the policy's own
+  `n_action_steps`); the gripper closes where the action's last value is above 0.5. A model never
+  says it is done, so the server does: once the gripper has closed and opened again and the joint targets
+  have then stood still (within `--still-rad`, 2 mrad an action, for `--still-s`, 0.5 s), as the
+  planned cycle ends standing at home. Without that every cycle would run to `--policy-max-s`, and
+  its cycle time would mean nothing. Tested with a stand-in model, and with a tiny ACT checkpoint
+  made with random weights and served on the CPU; not yet with a fine-tuned SmolVLA.
 
 A study compares them with a variable: `policy = ["planned", "replay:results/episodes"]`.
 
