@@ -21,6 +21,7 @@ ros2_ws/log/
 results/logs/
 results/studies/
 results/episodes/
+results/lerobot/
 results/perception/captures/
 results/perception/overlays/
 *.sqlite-wal
