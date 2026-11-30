@@ -32,16 +32,17 @@ def _array(value):
     return np.asarray(value, dtype=float)
 
 
-def serve(conn: Connection, make_planner: Callable[[list, pathlib.Path], Any]) -> None:
+def serve(conn: Connection, make_planner: Callable[..., Any]) -> None:
     """Answer requests on `conn` until it closes or Kit says close. `make_planner(tool_spheres,
-    robot_dir)` builds a planner with cumotion_planner.CuMotionPlanner's methods."""
+    robot_dir, limits)` builds a planner with cumotion_planner.CuMotionPlanner's methods."""
     planners: dict[int, Any] = {}
     plans: dict[int, Any] = {}
     ids = itertools.count(1)
 
-    def new_planner(robot_dir: str, spheres: list) -> int:
+    def new_planner(robot_dir: str, spheres: list, limits: dict | None = None) -> int:
         i = next(ids)
-        planners[i] = make_planner([(_array(c), float(r)) for c, r in spheres], pathlib.Path(robot_dir))
+        limits = {k: (float(lo), float(hi)) for k, (lo, hi) in limits.items()} if limits else None
+        planners[i] = make_planner([(_array(c), float(r)) for c, r in spheres], pathlib.Path(robot_dir), limits)
         return i
 
     def add_cuboid(i: int, name: str, size, centre, pose) -> None:

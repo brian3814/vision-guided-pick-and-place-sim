@@ -233,13 +233,16 @@ class Plan:
 
 class Planner:
     """UR10 + gripper spheres in a world of cuboid obstacles (cumotion_planner.CuMotionPlanner, in
-    the planning process)."""
+    the planning process). limits: narrower joint ranges for every plan ({joint: (lower, upper)},
+    radians; cell.ARM_WINDOW), or the robot's own."""
 
     def __init__(self, tool_spheres: list[tuple[np.ndarray, float]], robot_dir: pathlib.Path | None = None,
-                 process: PlannerProcess | None = None):
+                 process: PlannerProcess | None = None, limits: dict | None = None):
         self._process = process or planner_process()
         robot_dir = robot_dir or supported_robot_dir("ur10")
-        self._id = self._process.call("planner", str(robot_dir), [(_plain(c), float(r)) for c, r in tool_spheres])
+        plain_limits = {k: [float(lo), float(hi)] for k, (lo, hi) in limits.items()} if limits else None
+        self._id = self._process.call("planner", str(robot_dir), [(_plain(c), float(r)) for c, r in tool_spheres],
+                                      plain_limits)
 
     def __del__(self):
         if hasattr(self, "_id"):

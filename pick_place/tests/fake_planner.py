@@ -24,8 +24,8 @@ class FakePlan:
 class FakePlanner:
     made: list["FakePlanner"] = []  # every planner made, for the tests to look at
 
-    def __init__(self, tool_spheres, robot_dir):
-        self.tool_spheres, self.robot_dir = tool_spheres, robot_dir
+    def __init__(self, tool_spheres, robot_dir, limits=None):
+        self.tool_spheres, self.robot_dir, self.limits = tool_spheres, robot_dir, limits
         self.calls: list[tuple] = []
         FakePlanner.made.append(self)
 

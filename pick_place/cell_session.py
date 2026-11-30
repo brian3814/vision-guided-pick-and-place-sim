@@ -218,7 +218,10 @@ class CellSession:
                 self.policy_server, url = policy.start(policy.make(a.policy))
             self.policy = policy.Client(url)
             log(f"the arm is driven by the policy {a.policy} ({url}), asked {a.policy_hz:g} times a second")
-        self.planner = pl = planner.Planner(spheres)
+        window = getattr(a, "arm_window", "full") == "forward"
+        self.planner = pl = planner.Planner(spheres, limits=cell.ARM_WINDOW if window else None)
+        log("the planner keeps to the arm's home configuration (--arm-window forward)" if window
+            else "the planner may use the UR10's whole joint ranges (--arm-window full)")
         pl.add_cuboid("table", size=[cell.TABLE_X[1] - cell.TABLE_X[0], cell.TABLE_Y[1] - cell.TABLE_Y[0], cell.TABLE_THICKNESS],
                       centre=[sum(cell.TABLE_X) / 2, sum(cell.TABLE_Y) / 2, -cell.TABLE_THICKNESS / 2])
         if controller.DEBUG_STEPS:
@@ -315,6 +318,8 @@ class CellSession:
             settings.update(perception=a.perception, **self.settings_extra)
         if self.policy is not None:  # nor did the planned runs before policies
             settings.update(policy=a.policy, policy_hz=a.policy_hz, policy_max_s=a.policy_max_s)
+        if getattr(a, "arm_window", "full") != "full":  # the runs before 2026-11-30 planned with the full ranges
+            settings.update(arm_window=a.arm_window)
         settings.update(extra)
         version = (pathlib.Path(sys.executable).resolve().parents[2] / "VERSION")
         self.run_id = self.conn.execute(
@@ -390,6 +395,7 @@ class CellSession:
             rec = recorder.Recorder(max(1, round(1.0 / (a.record_hz * gm_config.DT))), gm_config.DT, {
                 "object": self.object_name, "gripper": self.gripper, "seed": a.seed, "cycle": i,
                 "perception": a.perception, "policy": getattr(a, "policy", "planned"),
+                "arm_window": getattr(a, "arm_window", "full"),
                 "instruction": recorder.instruction(self.object_name),
                 "yaw_deg": round(yaw, 2), "pick_xy": [round(float(pick[0]), 4), round(float(pick[1]), 4)],
                 "arm_joints": cell.ARM_JOINTS, "camera": {"eye": scene_camera.EYE, "target": scene_camera.TARGET,

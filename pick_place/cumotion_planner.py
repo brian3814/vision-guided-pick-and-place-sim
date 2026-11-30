@@ -14,6 +14,7 @@ matrices acting on column vectors.
 from __future__ import annotations
 
 import pathlib
+import re
 from dataclasses import dataclass
 
 import numpy as np
@@ -48,6 +49,46 @@ def ur10_xrdf_with_tool(xrdf_text: str, tool_spheres) -> str:
     return text.replace(ignore_anchor, ignore_anchor + '    wrist_2_link: [ "wrist_3_link" ]\n', 1)
 
 
+def urdf_with_limits(urdf_text: str, limits: dict[str, tuple[float, float]]) -> str:
+    """The URDF with narrower position limits for some joints: each is clipped to the given range
+    (never widened), on its <limit> tag."""
+    text = urdf_text
+    for joint, (lo, hi) in limits.items():
+        m = re.search(r'<joint name="' + re.escape(joint) + r'"[^>]*>(.*?)</joint>', text, re.S)
+        tag = m and re.search(r"<limit\b[^>]*/>", m.group(1))
+        if not tag:
+            raise ValueError(f"no <limit> for {joint} in the URDF")
+        old = tag.group(0)
+        bounds = {k: float(re.search(k + r'="([^"]+)"', old).group(1)) for k in ("lower", "upper")}
+        new_lo, new_hi = max(bounds["lower"], lo), min(bounds["upper"], hi)
+        if new_lo >= new_hi:
+            raise ValueError(f"{joint}: [{lo}, {hi}] is outside the URDF's [{bounds['lower']}, {bounds['upper']}]")
+        new = re.sub(r'lower="[^"]+"', f'lower="{new_lo!r}"', re.sub(r'upper="[^"]+"', f'upper="{new_hi!r}"', old))
+        start = m.start(1) + tag.start()
+        text = text[:start] + new + text[start + len(old):]
+    return text
+
+
+def xrdf_with_defaults_inside(xrdf_text: str, limits: dict[str, tuple[float, float]]) -> str:
+    """The XRDF with each default joint position that lies outside the given range moved to the
+    range's middle: cuMotion refuses a robot whose defaults break its limits (the stock UR10's has
+    the elbow at -1.57 and wrist 2 at 1.57)."""
+    def inside(m: re.Match) -> str:
+        joint, value = m.group(2), float(m.group(3))
+        if joint in limits and not limits[joint][0] <= value <= limits[joint][1]:
+            value = round(sum(limits[joint]) / 2, 4)
+        return f"{m.group(1)}{joint}: {value}"
+
+    head, sep, rest = xrdf_text.partition("default_joint_positions:\n")
+    if not sep:
+        raise RuntimeError("no default_joint_positions in the XRDF; update xrdf_with_defaults_inside()")
+    block = re.match(r"(?:[ \t]+\w+:[ \t]*\S+\n)+", rest)
+    if not block:
+        raise RuntimeError("unexpected default_joint_positions layout; update xrdf_with_defaults_inside()")
+    changed = re.sub(r"^([ \t]+)(\w+):[ \t]*(\S+)$", inside, block.group(0), flags=re.M)
+    return head + sep + changed + rest[block.end():]
+
+
 def pose3(m: np.ndarray) -> cumotion.Pose3:
     return cumotion.Pose3(np.asarray(m, dtype=float))
 
@@ -80,11 +121,15 @@ class CuMotionPlan:
 
 
 class CuMotionPlanner:
-    """UR10 + gripper spheres in a world of cuboid obstacles."""
+    """UR10 + gripper spheres in a world of cuboid obstacles. limits: narrower joint ranges
+    ({joint: (lower, upper)}, radians) for every plan, e.g. cell.ARM_WINDOW."""
 
-    def __init__(self, tool_spheres, robot_dir: pathlib.Path):
+    def __init__(self, tool_spheres, robot_dir: pathlib.Path, limits: dict | None = None):
         xrdf = ur10_xrdf_with_tool((robot_dir / "robot.xrdf").read_text(encoding="utf-8"), tool_spheres)
         urdf = (robot_dir / "robot.urdf").read_text(encoding="utf-8")
+        if limits:
+            urdf = urdf_with_limits(urdf, limits)
+            xrdf = xrdf_with_defaults_inside(xrdf, limits)
         self.robot = cumotion.load_robot_from_memory(xrdf, urdf)
         self.kinematics = self.robot.kinematics()
         names = [self.robot.cspace_coord_name(i) for i in range(self.robot.num_cspace_coords())]

@@ -56,6 +56,13 @@ class OverAPipe(unittest.TestCase):
             ("set_enabled", "table", False),
         ])
 
+    def test_joint_limits_reach_the_planner_in_the_process(self):
+        self.assertIsNone(self.fake.limits)
+        planner.Planner(SPHERES, robot_dir=pathlib.Path("robots/ur10"), process=self.process,
+                        limits={"elbow_joint": (0, np.pi), "shoulder_pan_joint": (-1.5, 1.5)})
+        self.assertEqual(fake_planner.FakePlanner.made[-1].limits,
+                         {"elbow_joint": (0.0, np.pi), "shoulder_pan_joint": (-1.5, 1.5)})
+
     def test_a_plan_gives_the_planners_own_numbers_to_the_last_digit(self):
         q1 = np.array(Q0) + np.array([0.3, 0.1, -0.2, 0.05, 0.0, 1 / 7])
         p = self.pl.plan_joints(Q0, q1)

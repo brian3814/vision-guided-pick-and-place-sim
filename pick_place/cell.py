@@ -37,6 +37,22 @@ UR10_VARIANTS = [("Physics", "PhysX"), ("Sensor", "None"), ("Gripper", "None")]
 ARM_JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]
 # Tool pointing straight down, about 0.5 m above the table and 0.8 m in front of the base.
 HOME_Q = [0.0, -1.2, 1.4, -1.7708, -1.5708, 0.0]
+# The joint ranges the planner may use (run_cell.py --arm-window forward, the default): the arm's
+# configuration at home, facing the table with the elbow up and the wrist down, and no joint turning
+# a whole turn either way. The UR10's own ranges (+-2 pi, the elbow +-pi) let cuMotion reach a
+# grasp with the base turned half round and the elbow down too, or with the wrist flipped: in 300
+# planned cycles (studies/demos.toml, run 3) 119 of the 247 placed turned the base half round and 45
+# more flipped the wrist.
+# That is fine for a planner, but a policy learning joint targets from the cameras is then shown
+# opposite motions for the same view.
+ARM_WINDOW = {
+    "shoulder_pan_joint": (-1.5708, 1.5708),   # facing the table's half of the cell
+    "shoulder_lift_joint": (-3.1416, 0.0),     # the upper arm above horizontal
+    "elbow_joint": (0.0, 3.1416),              # elbow up
+    "wrist_1_joint": (-4.7124, 1.5708),
+    "wrist_2_joint": (-3.1416, 0.0),           # wrist down (0 is the wrist's singularity)
+    "wrist_3_joint": (-3.1416, 3.1416),        # one turn: a tool yaw has one joint value
+}
 
 PICK_XY = (0.75, -0.35)
 PLACE_XY = (0.75, 0.35)

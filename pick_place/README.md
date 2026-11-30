@@ -53,6 +53,7 @@ tracking and contacts for the first N steps of every move.
 | `studies/` | Spec files; `benchmark.toml` is the cell's benchmark |
 | `scene_camera.py`, `recorder.py` | `--record`: each cycle as an episode for imitation learning, from a fixed third-person camera (see [Recording episodes](#recording-episodes); tests: `tests/test_recorder.py`, need numpy) |
 | `show_episode.py` | A recorded episode's summary, and its frames as a captioned GIF beside it |
+| `export_lerobot.py` | Recorded episodes as a LeRobot dataset, to fine-tune a VLA on (run with `.venv-vla`; see [Exporting for LeRobot](#exporting-for-lerobot); tests: `tests/test_export_lerobot.py`) |
 | `policy_cycle.py`, `policy.py`, `policy_rules.py` | `--policy`: a cycle driven by a policy from the scene camera instead of the planner; the policy server protocol and the replay policy; the safety shell and the outcomes (see [Driven by a policy](#driven-by-a-policy); tests: `tests/test_policy.py`, need numpy) |
 | `cell_db.py` | Database schema, and reading robust grasps from the grasp matrix |
 | `camera_model.py` | Step 4. The wrist camera's optics, its mount on each gripper, look pose and simulated stereo depth (no Isaac Sim needed) |
@@ -75,7 +76,7 @@ and compared with the study's previous run:
 
 A spec is a TOML file: `[fixed]` settings for every candidate and `[variables]`, lists whose every
 combination is a candidate. The keys are `run_cell.py`'s options with underscores (`gripper`,
-`object`, `seed`, `cycles`, `perception`, `look_first`, `policy`, ...; `study.OPTIONS`); gripper, object, seed
+`object`, `seed`, `cycles`, `perception`, `look_first`, `arm_window`, `policy`, ...; `study.OPTIONS`); gripper, object, seed
 and cycles must be given, so the spec says everything that decides its results.
 `studies/benchmark.toml` is the cell's benchmark: the five batch objects with the 2F-140, the pose
 from the simulation and from the camera, ten cycles each (100 cycles, about 45 minutes).
@@ -144,7 +145,9 @@ column (grasp, cycle time, place error, slip), with both cameras. A cycle of 11 
 `studies/demos.toml` records the demonstrations for fine-tuning: the planned cycle on the five
 batch objects, ten cycles on each of six seeds the benchmark (seed 1) does not use, so a model
 trained on them is tested on start poses it has not seen (300 cycles, about 3 hours, into
-`results/episodes/demos`). Only the placed cycles are for training.
+`results/episodes/demos_forward`), the arm kept to its home configuration (see the end of
+[A cycle](#a-cycle)). Only the placed cycles are for training. Run 3 (2026-11-30, 247/300 placed)
+planned with the full joint ranges, into `results/episodes/demos`.
 
 To look at an episode (Isaac Sim's Python for numpy and Pillow; Isaac Sim itself is not started):
 
@@ -156,6 +159,34 @@ It prints the outcome, the instruction, the frames, when the gripper command cha
 the actions lead the joints (0.02 to 0.04 rad per frame at the median in the toy block's cycles; 0
 everywhere would mean the actions only repeat the state), and writes the frames as a GIF beside the
 episode, each captioned with its time, the gripper's closure and the command.
+
+### Exporting for LeRobot
+
+`export_lerobot.py` turns recorded episodes into a [LeRobot](https://github.com/huggingface/lerobot)
+dataset, the format SmolVLA and LeRobot's other policies are trained from. It runs in a Python of
+its own with torch and LeRobot, `.venv-vla` (not in git), set up with uv:
+
+```powershell
+uv venv .venv-vla --python 3.12
+uv pip install --python .venv-vla\Scripts\python.exe "lerobot[smolvla,training]==0.7.0" "torch==2.14.1+cu130" "torchvision==0.29.1+cu130" --extra-index-url https://download.pytorch.org/whl/cu130 --index-strategy unsafe-best-match
+.venv-vla\Scripts\python.exe pick_place\export_lerobot.py results\episodes\demos --out results\lerobot\demos
+```
+
+torch comes with its own CUDA libraries (13.0 here, for the RTX 5070's Blackwell GPU): it needs
+only a recent enough driver, not the CUDA toolkit installed on the machine. Pinning torch keeps uv
+from taking PyPI's CPU build to satisfy LeRobot.
+
+Each frame has both cameras (as videos), `observation.state` (the six joints, then the gripper's
+closure), `action` (the joint targets for the next frame, then the gripper command) and the
+instruction as its task, at the recording's 10 frames a second. Only the placed cycles go in
+(`--outcomes` to choose others). A cycle's frame at t = 0 is left out: it is taken right after the
+scene is reset for the next cycle, before the renderer has drawn it, and both cameras show the
+viewport's grid in it. `episodes.json` beside the dataset says which recorded file each episode
+came from.
+
+The first export (the 247 placed cycles of demos run 3, full joint ranges): 37,057 frames, 0.10
+GB, in 31 minutes, mostly video encoding. Read back, the states and actions match the recordings
+to 1e-7, and the images to 36 dB PSNR at worst (41 dB at the median).
 
 ### Driven by a policy
 
@@ -391,6 +422,35 @@ and, on the way to the pre-grasp pose, the object. During approach, lift, lower 
 table is left out: those are short straight moves, and the matrix already checked that the
 fingertip pads clear the table at the grasp. The carried object is not part of the planner's model;
 the transport is a straight line at 15 cm.
+
+The planner keeps to the arm's configuration at home (`--arm-window forward`, the default since
+2026-11-30): the base within 90° of facing the table, the upper arm above horizontal, the elbow up,
+the wrist down, and no joint over more than one turn (`cell.ARM_WINDOW`; the planning process
+narrows the UR10's limits in its copy of the robot description). With the UR10's own ranges
+(`--arm-window full`, as before) cuMotion was free to reach a grasp another way, and often did: in
+the 300 planned cycles recorded for a policy (studies/demos.toml, run 3), 119 of the 247 placed turned
+the base half round with the elbow down, and 45 more flipped the wrist. A planner does not mind,
+but a policy learning joint targets from the cameras would be shown opposite motions for the same
+view; and the half turn is slow. The mug on seed 3, the same ten start poses: 10/10 placed with the
+window, 9/10 without (one unreachable), and the median placed cycle 9.5 s instead of 15.8 s (the
+five that turned half round took about 16 s each).
+
+The benchmark with the window (study run 4, 2026-11-30, `results/studies/benchmark-4.html`),
+against its first run with the full ranges (run 1):
+
+| Pose from | Placed, run 1 | Placed, run 4 | Median placed cycle |
+|---|---|---|---|
+| simulation | 43/50 | 44/50 | 8.7 to 10.5 s by object, from 10.0 to 16.7 s |
+| camera | 47/50 | 47/50 | 10.8 to 12.5 s, from 13.1 to 16.4 s |
+
+Changed, not better or worse (8 cycles worse, 9 better of 100, p = 1), and the cycle 30 to 45%
+shorter. Every start pose the arm could not reach before now is (the mug's, the lemon's two, a beer
+stein's). The one object that did worse is the beer stein from the simulation's pose, 4/10 from
+7/10: with the window the planner chose its tilted grasps 38 and 28 eight times, and they slipped
+33 to 38 mm in the hand on the way in five of them (38 had dropped two of three already in run 1);
+the side grasp 33 it had chosen three times before was no longer chosen. With the camera the same
+object did better, 9/10 from 7/10. The toy block's two camera failures are new: the tool fell 22
+mm behind the lower's path in one cycle, and ended 6 mm off in the other.
 
 ## What it took to make it work
 

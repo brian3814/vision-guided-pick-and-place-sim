@@ -58,6 +58,7 @@ OPTIONS = {
     "handeye": ("--handeye", str),
     "slip_correction": ("--no-slip-correction", bool),
     "look_first": ("--look-first", bool),
+    "arm_window": ("--arm-window", str),  # forward (the default) or full: the planner's joint ranges
     "policy": ("--policy", str),  # planned, replay:<folder> or a policy server's url (policy.py)
     "record": ("--record", str),  # a folder for the cycles as episodes (recorder.py)
     "record_hz": ("--record-hz", float),

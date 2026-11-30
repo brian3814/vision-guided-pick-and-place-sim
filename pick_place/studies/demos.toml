@@ -2,9 +2,13 @@
 # simulation's pose, recorded with the scene and the wrist cameras. The five batch objects, ten
 # cycles on each of six seeds the benchmark (seed 1) does not use, so a model trained on these is
 # tested on start poses it has not seen. 300 cycles, about 3 hours; 2.5 to 3 GB of episodes
-# (results/episodes/demos, not in git). Only the placed cycles are for training.
+# (not in git). Only the placed cycles are for training.
 #
-#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\demos.toml --baseline none
+# The arm keeps to its home configuration (arm_window forward), so that the same view always comes
+# with the same kind of motion. Run 3 planned with the UR10's full joint ranges, into
+# results/episodes/demos: kept, to compare a policy trained on it.
+#
+#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\demos.toml
 
 name = "demos"
 description = "Demonstrations for a VLA: the planned cycle on six unseen seeds, recorded with both cameras."
@@ -12,7 +16,8 @@ description = "Demonstrations for a VLA: the planned cycle on six unseen seeds, 
 [fixed]
 gripper = "robotiq_2f_140"
 cycles = 10
-record = "results/episodes/demos"
+arm_window = "forward"
+record = "results/episodes/demos_forward"
 
 [variables]
 object = ["toy_block_6MPL7NVFVU", "mug_A07RDPW843", "jar_2CKZZHE3PV", "beer_stein_K58BL2P1CR", "lemon_8SUCD6125H"]
