@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-vla/
 
 # Downloaded assets (SimReady objects, the Isaac Sim UR10, gripper USDs): 5.5 GB, and not ours to
 # redistribute. How to download each is in the step READMEs.
