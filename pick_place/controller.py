@@ -205,15 +205,18 @@ class Cycle:
     def obj(self) -> np.ndarray:
         return body_pose(str(self.cell.object_body.GetPath()))
 
-    def observe(self, image: np.ndarray | None) -> dict | None:
-        """A frame for recorder.Recorder: the image given, the arm's and the gripper's state, the
-        tool's pose and the commands in force (before the first, the arm's own joints: it holds
-        them). None without an image."""
+    def observe(self, image: np.ndarray | None, wrist: np.ndarray | None = None) -> dict | None:
+        """A frame for recorder.Recorder: the images given (the scene camera's; the wrist camera's
+        if given), the arm's and the gripper's state, the tool's pose and the commands in force
+        (before the first, the arm's own joints: it holds them). None without the scene's image."""
         if image is None:
             return None
         q = self.q()
-        return {"image": image, "q": q, "gripper": self.finger_fraction(), "tool": self.tool(),
-                "action_q": q if self.q_target is None else self.q_target, "action_gripper": float(self.gripper_closed)}
+        frame = {"image": image, "q": q, "gripper": self.finger_fraction(), "tool": self.tool(),
+                 "action_q": q if self.q_target is None else self.q_target, "action_gripper": float(self.gripper_closed)}
+        if wrist is not None:
+            frame["wrist"] = wrist
+        return frame
 
     def log(self, msg: str) -> None:
         line = f"[cell] t={self.steps_taken * self.dt:6.2f}s {msg}"

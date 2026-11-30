@@ -27,6 +27,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pick_place"))
 import study  # noqa: E402
 
+FATAL = "[Fatal]"     # Kit's log level for an error it cannot go on from
+FATAL_CHECK_S = 10    # how often a candidate's log is checked for one
+FATAL_GRACE_S = 30    # how long Kit is given to exit by itself after one
+
 
 def now() -> str:
     return datetime.datetime.now().isoformat(timespec="seconds")
@@ -56,7 +60,19 @@ def run_candidate(candidate: dict, isaac_sim: pathlib.Path, db: str, log_path: p
            *study.cell_options(candidate), "--headless", "--db", db]
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8", errors="replace") as log:
-        subprocess.run(cmd, cwd=ROOT, env=dict(os.environ, OMNI_KIT_ACCEPT_EULA="YES"), stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, cwd=ROOT, env=dict(os.environ, OMNI_KIT_ACCEPT_EULA="YES"), stdout=log,
+                                stderr=subprocess.STDOUT)
+        while proc.poll() is None:
+            time.sleep(FATAL_CHECK_S)
+            if FATAL in log_path.read_text(encoding="utf-8", errors="replace"):
+                # Kit logged a fatal error and does not always exit after one: once, the renderer ran
+                # out of resource descriptors and Kit went on spinning for 25 minutes. End it, and its
+                # planning process with it, so the study moves on (the candidate did not finish).
+                time.sleep(FATAL_GRACE_S)
+                if proc.poll() is None:
+                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+                    proc.wait()
+                    log.write(f"\n[study] Kit logged a fatal error and did not exit: stopped after {FATAL_GRACE_S} s\n")
     return cell_run_from_log(log_path.read_text(encoding="utf-8", errors="replace"))
 
 

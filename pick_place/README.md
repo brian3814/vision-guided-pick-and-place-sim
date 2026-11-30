@@ -126,8 +126,11 @@ C:\issacsim-6-2\python.bat pick_place\run_cell.py --object mug_A07RDPW843 --cycl
 ```
 
 A fixed camera in front of the table (`scene_camera.py`: 256 x 256, 47 degrees across, both spots
-and the gripper's whole path in view) is read `--record-hz` times a simulated second (10 by
-default), with the arm's joints, the gripper's closure, the tool's pose and the commands. One file
+and the gripper's whole path in view) and the wrist camera (its colour image at half its
+resolution, 320 x 200: the object between the fingers as they close) are read `--record-hz` times a
+simulated second (10 by default), with the arm's joints, the gripper's closure, the tool's pose and
+the commands. The wrist camera's housing is visual only, so the cell's physics and its planner's
+model are as without it in the simulation's pose mode. One file
 per cycle, `<object>_s<seed>_c<cycle>.npz`, with the instruction in words ("pick up the mug and
 put it on the place marker"), the outcome and the camera's placement; `recorder.py`'s docstring
 lists the arrays. Frame k's action is the command in force at frame k + 1, what the arm is to do
@@ -135,8 +138,13 @@ over the next tenth of a second: the command in force at frame k itself equals t
 reached (the drives track it within a step), and would teach a policy to stay where it is.
 
 Recording changes no result: two recorded toy block cycles came out as cell run 50's in every
-column (grasp, cycle time, place error, slip). A cycle of 11 to 15 s is 110 to 150 frames, 4 to
-5 MB compressed.
+column (grasp, cycle time, place error, slip), with both cameras. A cycle of 11 to 15 s is 110 to
+150 frames, 8 to 9 MB compressed.
+
+`studies/demos.toml` records the demonstrations for fine-tuning: the planned cycle on the five
+batch objects, ten cycles on each of six seeds the benchmark (seed 1) does not use, so a model
+trained on them is tested on start poses it has not seen (300 cycles, about 3 hours, into
+`results/episodes/demos`). Only the placed cycles are for training.
 
 To look at an episode (Isaac Sim's Python for numpy and Pillow; Isaac Sim itself is not started):
 
@@ -152,7 +160,8 @@ episode, each captioned with its time, the gripper's closure and the command.
 ### Driven by a policy
 
 `--policy` hands the arm to a policy, the way a vision-language-action model drives it: from home,
-the policy sees the scene camera's image, the arm's joints, the gripper and the instruction, and
+the policy sees the scene camera's and the wrist camera's images, the arm's joints, the gripper and
+the instruction, and
 says where the joints are to be a tenth of a second later and whether the gripper is to close
 (`policy_cycle.py`). Nothing of the planned cycle is used, no grasp matrix and no planned motion,
 so the two can be compared on the same start poses:

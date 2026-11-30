@@ -83,6 +83,10 @@ class ReplayTest(unittest.TestCase):
         tool[:3, 3] = [0.7, -0.3, 0.25]
         obs = self.policy.observation(1.25, "x", image, HOME, 0.4, tool)
         np.testing.assert_array_equal(self.policy.image_of(obs), image)
+        self.assertIsNone(self.policy.image_of(obs, "wrist_image"))
+        wrist = np.arange(4 * 5 * 3, dtype=np.uint8).reshape(4, 5, 3)
+        obs = self.policy.observation(1.25, "x", image, HOME, 0.4, tool, wrist)
+        np.testing.assert_array_equal(self.policy.image_of(obs, "wrist_image"), wrist)
         self.assertEqual(obs["state"]["tool"], [0.7, -0.3, 0.25, 1.0, 0.0, 0.0, 0.0])
         self.assertEqual(obs["t"], 1.25)
 

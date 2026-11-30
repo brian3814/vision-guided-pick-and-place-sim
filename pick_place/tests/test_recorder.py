@@ -51,6 +51,20 @@ class RecorderTest(unittest.TestCase):
         np.testing.assert_allclose(arrays["action_gripper"], [0, 1, 1, 1])
         self.assertEqual(arrays["tool"].shape, (4, 7))
 
+    def test_the_wrist_image_is_kept_when_given(self):
+        rec = self.recorder.Recorder(every=1, dt=0.1, meta={})
+        for k in range(3):
+            frame = self.frame(k)
+            frame["wrist"] = np.full((2, 3, 3), k, dtype=np.uint8)
+            rec.step(lambda frame=frame: frame)
+        rec.step(lambda: self.frame(3))  # the wrist camera had no image: no frame
+        self.assertEqual(len(rec), 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, arrays = self.recorder.load(rec.save(pathlib.Path(tmp) / "ep.npz"))
+        self.assertEqual(arrays["wrist"].shape, (3, 2, 3, 3))
+        self.assertEqual(arrays["wrist"][:, 0, 0, 0].tolist(), [0, 1, 2])
+        self.assertEqual(arrays["image"].shape[0], 3)
+
     def test_a_frame_without_an_image_is_skipped(self):
         rec = self.recorder.Recorder(every=1, dt=0.1, meta={})
         rec.step(lambda: None)

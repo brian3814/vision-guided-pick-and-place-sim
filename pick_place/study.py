@@ -59,6 +59,8 @@ OPTIONS = {
     "slip_correction": ("--no-slip-correction", bool),
     "look_first": ("--look-first", bool),
     "policy": ("--policy", str),  # planned, replay:<folder> or a policy server's url (policy.py)
+    "record": ("--record", str),  # a folder for the cycles as episodes (recorder.py)
+    "record_hz": ("--record-hz", float),
 }
 REQUIRED = ("gripper", "object", "seed", "cycles")
 PERCEPTION = ("truth", "camera", "ros", "blind")

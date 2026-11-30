@@ -9,6 +9,7 @@ the simulation is paused while it waits, so how long a policy takes changes noth
     POST /act    {"t": seconds since the cycle started,
                   "instruction": "pick up the mug and put it on the place marker",
                   "image": base64 of the scene camera's RGB bytes, "image_shape": [256, 256, 3],
+                  "wrist_image": the wrist camera's, likewise, "wrist_image_shape": [200, 320, 3],
                   "state": {"q": [6 joint positions, rad], "gripper": closure 0 open .. 1 pads touching,
                             "tool": [x, y, z, qw, qx, qy, qz] of the wrist in the cell}}
               -> {"actions": [{"q": [6 joint targets, rad], "gripper": 0 open or 1 close}, ...],
@@ -44,19 +45,26 @@ import recorder  # noqa: E402
 
 
 # --- the protocol ----------------------------------------------------------------------------
-def observation(t: float, instruction: str, image: np.ndarray, q, gripper: float, tool: np.ndarray) -> dict:
-    """An /act request. tool: the wrist's pose, 4x4."""
-    image = np.ascontiguousarray(image, dtype=np.uint8)
+def observation(t: float, instruction: str, image: np.ndarray, q, gripper: float, tool: np.ndarray,
+                wrist: np.ndarray | None = None) -> dict:
+    """An /act request. tool: the wrist's pose, 4x4; wrist: the wrist camera's image, if any."""
     tool = np.asarray(tool, dtype=float)
-    return {"t": round(float(t), 4), "instruction": instruction,
-            "image": base64.b64encode(image.tobytes()).decode("ascii"), "image_shape": list(image.shape),
-            "state": {"q": [float(v) for v in q], "gripper": float(gripper),
-                      "tool": [*map(float, tool[:3, 3]), *map(float, recorder.quat_wxyz(tool[:3, :3]))]}}
+    obs = {"t": round(float(t), 4), "instruction": instruction,
+           "state": {"q": [float(v) for v in q], "gripper": float(gripper),
+                     "tool": [*map(float, tool[:3, 3]), *map(float, recorder.quat_wxyz(tool[:3, :3]))]}}
+    for key, img in (("image", image), ("wrist_image", wrist)):
+        if img is not None:
+            img = np.ascontiguousarray(img, dtype=np.uint8)
+            obs[key], obs[f"{key}_shape"] = base64.b64encode(img.tobytes()).decode("ascii"), list(img.shape)
+    return obs
 
 
-def image_of(obs: dict) -> np.ndarray:
-    """The image in an /act request, (H, W, 3) uint8."""
-    return np.frombuffer(base64.b64decode(obs["image"]), dtype=np.uint8).reshape(obs["image_shape"])
+def image_of(obs: dict, key: str = "image") -> np.ndarray | None:
+    """An image in an /act request, (H, W, 3) uint8: the scene camera's ("image") or the wrist
+    camera's ("wrist_image"; None if not sent)."""
+    if key not in obs:
+        return None
+    return np.frombuffer(base64.b64decode(obs[key]), dtype=np.uint8).reshape(obs[f"{key}_shape"])
 
 
 class PolicyError(RuntimeError):

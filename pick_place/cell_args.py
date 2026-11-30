@@ -35,7 +35,8 @@ def parser(description: str, db_default: str, headless_option: bool = True) -> a
                    help="lower as planned instead of correcting for slip in the hand (always so with the camera)")
     p.add_argument("--record", metavar="DIR",
                    help="save each cycle as an episode for imitation learning into this folder (recorder.py): a fixed "
-                        "scene camera's images with the arm's state and the commands, --record-hz times a second")
+                        "scene camera's and the wrist camera's images with the arm's state and the commands, "
+                        "--record-hz times a second")
     p.add_argument("--record-hz", type=float, default=10.0)
     p.add_argument("--policy", default="planned",
                    help="what drives the arm: 'planned' (the grasp matrix and the planner), or a policy acting from "
@@ -59,7 +60,7 @@ def start(args, headless: bool):
     from isaacsim.core.experimental.utils.app import enable_extension
 
     enable_extension("isaacsim.robot_motion.cumotion")
-    if args.perception in ("camera", "ros"):
+    if args.perception in ("camera", "ros") or args.record or args.policy != "planned":  # the wrist camera
         enable_extension("isaacsim.sensors.experimental.rtx")
     if args.perception == "ros":
         # Isaac Sim's default middleware on Windows is Zenoh; ROS 2 Jazzy for Windows speaks Fast DDS.

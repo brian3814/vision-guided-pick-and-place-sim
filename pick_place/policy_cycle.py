@@ -26,12 +26,13 @@ import planner as planner_mod
 
 class PolicyCycle(controller.Cycle):
     """A cycle the policy at `client` (policy.Client) drives. episode: the /reset request (object,
-    gripper, seed, cycle, instruction). scene: the scene camera (scene_camera.SceneCamera)."""
+    gripper, seed, cycle, instruction). scene, wrist: the scene camera (scene_camera.SceneCamera)
+    and the wrist camera (wrist_camera.WristCamera, its colour image)."""
 
     def __init__(self, robot, c, plan: planner_mod.Planner, object_start: np.ndarray, place_shift: np.ndarray,
-                 dt: float, client: policy.Client, scene, episode: dict, every: int, max_s: float, on_phase=None):
+                 dt: float, client: policy.Client, scene, wrist, episode: dict, every: int, max_s: float, on_phase=None):
         super().__init__(robot, c, plan, [], object_start, place_shift, dt, on_phase=on_phase)
-        self.client, self.scene, self.episode = client, scene, episode
+        self.client, self.scene, self.wrist, self.episode = client, scene, wrist, episode
         self.every, self.max_steps = every, int(round(max_s / dt))
         self.spheres = np.array([[*centre, 1.0] for centre, _ in c.tool_spheres()])  # in the gripper frame
 
@@ -63,12 +64,13 @@ class PolicyCycle(controller.Cycle):
         finished, asked = False, 0
         while self.steps_taken - start < self.max_steps:
             if not queue:
-                image = self.scene.read()
-                if image is None:  # no frame yet: hold for a step
+                image, wrist = self.scene.read(), self.wrist.read_rgb()
+                if image is None or wrist is None:  # no frame yet: hold for a step
                     yield from self.wait(1)
                     continue
                 t = (self.steps_taken - 1) * dt  # the recorder's clock: its first frame follows the first step
-                obs = policy.observation(t, self.episode["instruction"], image, self.q(), self.finger_fraction(), self.tool())
+                obs = policy.observation(t, self.episode["instruction"], image, self.q(), self.finger_fraction(),
+                                         self.tool(), wrist)
                 queue, finished = yield from self.call(self.client.act, obs)
                 asked += 1
                 if not queue:

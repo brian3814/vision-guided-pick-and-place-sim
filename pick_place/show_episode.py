@@ -23,7 +23,8 @@ def summary(meta: dict, a: dict) -> str:
         f"{meta['object']} seed {meta['seed']} cycle {meta['cycle']} ({meta.get('perception', '?')}): {meta['outcome']}"
         + (f", {meta['detail']}" if meta.get("detail") else ""),
         f"instruction: {meta['instruction']}",
-        f"{meta['frames']} frames at {meta['rate_hz']:g} Hz, {a['t'][-1]:.1f} s; image {a['image'].shape[1:]}",
+        f"{meta['frames']} frames at {meta['rate_hz']:g} Hz, {a['t'][-1]:.1f} s; scene image {a['image'].shape[1:]}"
+        + (f", wrist image {a['wrist'].shape[1:]}" if "wrist" in a else ", no wrist image"),
         f"gripper command changes at frames {changes} (t = {[round(float(a['t'][k]), 1) for k in changes]} s)",
         f"gripper closure: {a['gripper'].min():.2f} to {a['gripper'].max():.2f}",
         f"action - joints, per frame: median {np.median(step):.4f} rad, max {step.max():.4f} rad "
@@ -34,7 +35,14 @@ def summary(meta: dict, a: dict) -> str:
 
 def gif(a: dict, path: pathlib.Path, scale: int = 2) -> pathlib.Path:
     frames = []
-    for img, t, g, cmd in zip(a["image"], a["t"], a["gripper"], a["action_gripper"]):
+    wrists = a["wrist"] if "wrist" in a else [None] * len(a["image"])
+    for img, wrist, t, g, cmd in zip(a["image"], wrists, a["t"], a["gripper"], a["action_gripper"]):
+        if wrist is not None:  # the wrist camera's image beside the scene's, on the same height
+            h = max(img.shape[0], wrist.shape[0])
+            canvas = np.zeros((h, img.shape[1] + wrist.shape[1], 3), np.uint8)
+            canvas[:img.shape[0], :img.shape[1]] = img
+            canvas[:wrist.shape[0], img.shape[1]:] = wrist
+            img = canvas
         im = Image.fromarray(img).resize((img.shape[1] * scale, img.shape[0] * scale), Image.NEAREST)
         ImageDraw.Draw(im).text((6, 6), f"t {t:4.1f} s  closed {g:.2f}  cmd {'close' if cmd else 'open'}",
                                 fill=(255, 255, 0))

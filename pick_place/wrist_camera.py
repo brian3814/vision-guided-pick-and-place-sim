@@ -83,6 +83,16 @@ class WristCamera:
         return (rgb.reshape(cm.HEIGHT, cm.WIDTH, 4)[..., :3].astype(np.uint8),
                 depth.astype(float).reshape(cm.HEIGHT, cm.WIDTH))
 
+    def read_rgb(self, every: int = 2) -> np.ndarray | None:
+        """The colour image alone, each every x every pixels averaged into one (320 x 200 by
+        default: what a policy is shown and an episode keeps), or None before the first frame."""
+        frame = self.read()
+        if frame is None:
+            return None
+        h, w = cm.HEIGHT // every, cm.WIDTH // every
+        rgb = frame[0][:h * every, :w * every].astype(np.float32)
+        return rgb.reshape(h, every, w, every, 3).mean(axis=(1, 3)).round().astype(np.uint8)
+
 
 def fan_triangles(counts: np.ndarray, indices: np.ndarray) -> np.ndarray:
     """USD polygon faces -> triangles (fans)."""

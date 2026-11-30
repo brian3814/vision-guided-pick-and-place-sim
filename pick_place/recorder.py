@@ -5,7 +5,8 @@ be read back anywhere; converting them to LeRobot's or RLDS's format is a separa
 
 One file per cycle, <dir>/<object>_s<seed>_c<cycle>.npz:
   image           (T, H, W, 3) uint8   the scene camera
-  t               (T,) float           simulated seconds since the cycle started
+  wrist           (T, h, w, 3) uint8   the wrist camera's colour image (320 x 200), if recorded
+  t             (T,) float           simulated seconds since the cycle started
   q               (T, 6) float         arm joint positions, radians (cell.ARM_JOINTS order)
   gripper         (T,) float           how far the fingers have closed: 0 open, 1 pads touching
   tool            (T, 7) float         the wrist body's pose in the cell: x, y, z (m), qw, qx, qy, qz
@@ -68,17 +69,22 @@ class Recorder:
 
     def step(self, observe) -> bool:
         """Count a physics step; on every `every`-th (from the first) call observe() and keep its
-        frame: a dict with image, q, gripper, tool (4x4), action_q, action_gripper. Returns whether
-        a frame was taken. observe() may return None (no image yet): the frame is then skipped."""
+        frame: a dict with image, q, gripper, tool (4x4), action_q, action_gripper, and wrist (an
+        image) or not. Returns whether a frame was taken. observe() may return None (no image yet),
+        and so may the wrist camera: the frame is then skipped."""
         take = self.steps % self.every == 0
         t = self.steps * self.dt
         self.steps += 1
         if not take:
             return False
         frame = observe()
-        if frame is None:
+        if frame is None or (self.frames.get("wrist") and frame.get("wrist") is None):
             return False
         f = self.frames
+        if "wrist" in frame and not len(self):
+            f["wrist"] = []
+        if "wrist" in f:
+            f["wrist"].append(np.asarray(frame["wrist"], dtype=np.uint8))
         f["image"].append(np.asarray(frame["image"], dtype=np.uint8))
         f["t"].append(t)
         f["q"].append(np.asarray(frame["q"], dtype=float))
@@ -99,7 +105,7 @@ class Recorder:
         path = pathlib.Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         info = dict(self.meta, **meta, frames=len(self), rate_hz=1.0 / (self.every * self.dt))
-        arrays = {k: np.stack(v) if k in ("image", "q", "tool", "action_q") else np.asarray(v, dtype=float)
+        arrays = {k: np.stack(v) if k in ("image", "wrist", "q", "tool", "action_q") else np.asarray(v, dtype=float)
                   for k, v in self.frames.items()}
         for k in ("action_q", "action_gripper"):  # the command for the next interval (see the module's docstring)
             arrays[k] = np.concatenate([arrays[k][1:], arrays[k][-1:]])

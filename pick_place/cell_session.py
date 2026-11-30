@@ -98,6 +98,7 @@ class CellSession:
         self.vision = args.perception in ("camera", "ros")
         self.camera = None
         self.scene = None  # scene_camera.SceneCamera with --record or a --policy
+        self.wrist = None  # wrist_camera.WristCamera for its colour image then (self.camera with the camera)
         self.link = None  # ros_link.RosLink with --perception ros
         self.policy = None  # policy.Client with a --policy
         self.policy_server = None  # a policy served in this process (replay:<folder>)
@@ -149,7 +150,10 @@ class CellSession:
         g = gm_config.load_grippers()[gripper]
         if not self._load_grasps(object_name, gripper):
             return False
-        if self.camera is not None:  # built before: its render product goes with the old stage
+        if self.wrist is not None and self.wrist is not self.camera:  # built before: its render product goes
+            self.wrist.close()                                         # with the old stage
+        self.wrist = None
+        if self.camera is not None:
             self.camera.close()
             self.camera = None
         if self.scene is not None:
@@ -197,8 +201,15 @@ class CellSession:
             import scene_camera
 
             self.scene = scene_camera.SceneCamera(c.stage)
+            if self.camera is not None:
+                self.wrist = self.camera
+            else:  # its housing is visual only, so the physics is as without it (the planner's model is too)
+                import wrist_camera
+
+                self.wrist = wrist_camera.WristCamera(c.stage, gripper)
             if getattr(a, "record", None):
-                log(f"recording each cycle into {a.record} at {a.record_hz:g} Hz (scene camera, {scene_camera.SIZE} px)")
+                log(f"recording each cycle into {a.record} at {a.record_hz:g} Hz (scene camera, {scene_camera.SIZE} px; "
+                    "the wrist camera's colour image, 320 x 200)")
         if driven and self.policy is None:
             import policy
 
@@ -361,8 +372,8 @@ class CellSession:
             episode = {"object": self.object_name, "gripper": self.gripper, "seed": a.seed, "cycle": i,
                        "instruction": recorder.instruction(self.object_name)}
             cyc = policy_cycle.PolicyCycle(self.robot, self.cell, self.planner, object_start, place_shift, gm_config.DT,
-                                           self.policy, self.scene, episode, max(1, round(1.0 / (a.policy_hz * gm_config.DT))),
-                                           a.policy_max_s, on_phase)
+                                           self.policy, self.scene, self.wrist, episode,
+                                           max(1, round(1.0 / (a.policy_hz * gm_config.DT))), a.policy_max_s, on_phase)
         else:
             cyc = controller.Cycle(self.robot, self.cell, self.planner, cycle_grasps, object_start, place_shift, gm_config.DT,
                                    a.speed, on_phase, vision=vision, slip_correction=not a.no_slip_correction,
@@ -371,7 +382,8 @@ class CellSession:
             cycle_log = cyc.log
             cyc.log = lambda msg: (cycle_log(msg), on_log(msg))
         rec, on_step = None, None
-        if self.scene is not None:
+        if getattr(a, "record", None):
+            import camera_model
             import recorder
             import scene_camera
 
@@ -381,9 +393,15 @@ class CellSession:
                 "instruction": recorder.instruction(self.object_name),
                 "yaw_deg": round(yaw, 2), "pick_xy": [round(float(pick[0]), 4), round(float(pick[1]), 4)],
                 "arm_joints": cell.ARM_JOINTS, "camera": {"eye": scene_camera.EYE, "target": scene_camera.TARGET,
-                                                          "focal_mm": scene_camera.FOCAL_MM, "size": scene_camera.SIZE}})
-            scene = self.scene
-            on_step = lambda: rec.step(lambda: cyc.observe(scene.read()))  # noqa: E731
+                                                          "focal_mm": scene_camera.FOCAL_MM, "size": scene_camera.SIZE},
+                "wrist_camera": {"mount": camera_model.mount(self.gripper).round(5).tolist(), "size": [320, 200]}})
+            scene, wrist = self.scene, self.wrist
+
+            def observe():  # a frame once both cameras have an image
+                w = wrist.read_rgb()
+                return None if w is None else cyc.observe(scene.read(), w)
+
+            on_step = lambda: rec.step(observe)  # noqa: E731
         try:
             await run_cycle(cyc, on_step)
         finally:
