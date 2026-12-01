@@ -28,8 +28,11 @@ To choose the object in a window instead, run cycles one at a time and switch ob
 restarting, use `cell_app.py` (see [The interactive window](#the-interactive-window)).
 
 Set `OMNI_KIT_ACCEPT_EULA=YES` first, and close large programs (Chrome) before long runs: memory is
-the tight resource on this machine. `--capture <folder>` saves a picture of the window after each
-phase. Another gripper from the matrix can be given with `--gripper` for objects where it has robust
+the tight resource on this machine. A batch of 20 or more Isaac Sim runs has twice used up the
+memory: the system's committed memory had grown 10 to 17 GB beyond what all processes held, and
+stayed so after Kit exited; a restart freed it. What holds it is not known yet (not a process, nor
+the kernel's pools or the GPU's shared memory). After a restart, 8 runs added 1.2 GB.
+`--capture <folder>` saves a picture of the window after each phase. Another gripper from the matrix can be given with `--gripper` for objects where it has robust
 grasps; only the 2F-140 has been run in batches, the others through a few trial cycles (see
 [Other grippers](#other-grippers-first-trials-2026-11-14)). `CELL_DEBUG_STEPS=N` prints joint
 tracking and contacts for the first N steps of every move.
@@ -150,6 +153,24 @@ trained on them is tested on start poses it has not seen (300 cycles, about 3 ho
 [A cycle](#a-cycle)). Only the placed cycles are for training. Run 3 (2026-11-30, 247/300 placed)
 planned with the full joint ranges, into `results/episodes/demos`.
 
+With the window (2026-11-30 to 12-01) the 300 cycles took four study runs, because the machine
+twice ran short of memory and the runs were stopped: run 5 (the first 21 candidates), run 6 (the
+beer stein's seed 5), and runs 7 and 8 the rest, from spec files listing only those candidates (the
+same settings). 267/300 placed, against 247 with the full ranges:
+
+| Object | Placed (window) | Placed (full ranges, run 3) |
+|---|---|---|
+| mug | 60/60 | 56/60 |
+| lemon | 57/60 | 41/60 |
+| toy block | 53/60 | 49/60 |
+| jar | 50/60 | 53/60 |
+| beer stein | 47/60 | 48/60 |
+
+No cycle was unreachable (29 were with the full ranges). Every cycle grasped with the arm in its
+home configuration, and no frame of any of the 300 has a joint outside the window. The 33 failures:
+15 tracking (the tool fell behind a planned path), 14 dropped in transport, 3 misplaced, 1 dropped
+in the lift.
+
 To look at an episode (Isaac Sim's Python for numpy and Pillow; Isaac Sim itself is not started):
 
 ```powershell
@@ -188,6 +209,12 @@ came from.
 The first export (the 247 placed cycles of demos run 3, full joint ranges): 37,057 frames, 0.10
 GB, in 31 minutes, mostly video encoding. Read back, the states and actions match the recordings
 to 1e-7, and the images to 36 dB PSNR at worst (41 dB at the median).
+
+The demos with the arm window (`results/lerobot/demos_forward`, the 267 placed cycles): 29,237
+frames, 0.09 GB, in 36 minutes, read back as exactly. The cycles are shorter (110 frames on average,
+150 before), and the joints vary far less across the dataset: the spread (standard deviation) of
+the base's angle is 0.38 rad instead of 1.76, the elbow's 0.30 instead of 1.58. Only wrist 3 still
+varies as much (1.2 rad), with the object's yaw, as it should.
 
 ### Driven by a policy
 
