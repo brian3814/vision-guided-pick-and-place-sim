@@ -15,6 +15,8 @@ back as the protocol's:
   state.q, state.gripper    -> observation.state (the six joints, then the gripper's closure)
   instruction               -> task
   action[:6], action[6]     -> {"q": joint targets, "gripper": 1 if above 0.5, else 0}
+An image of another size than the policy was trained on is refused; the sizes are the dataset's,
+from where the checkpoint's train_config.json says it is (see trained_image_shapes).
 
 Each /act predicts a chunk and sends its first --steps actions (by default the policy's own
 n_action_steps); the cell plays them a tenth of a second each and asks again. The policy never says
@@ -27,6 +29,7 @@ its cycle times would mean nothing.
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import sys
 
@@ -38,6 +41,38 @@ import policy  # noqa: E402
 SCENE, WRIST, STATE = "observation.images.scene", "observation.images.wrist", "observation.state"
 CAMERAS = {SCENE: "image", WRIST: "wrist_image"}  # dataset feature -> the protocol's key
 INTERVAL_S = 0.1  # one action's interval: the cell's default --policy-hz, and the dataset's rate
+ROOT = pathlib.Path(__file__).resolve().parents[1]  # lerobot-train is run here: its paths are relative to it
+
+
+def trained_image_shapes(checkpoint: pathlib.Path, input_features: dict[str, tuple]) -> tuple[dict[str, tuple], str]:
+    """The image sizes (H, W, C) the policy was trained on, by the dataset's names, and where they
+    came from (or, with none, why). From the dataset named in the checkpoint's train_config.json:
+    the config's input_features (C, H, W) cannot be trusted with them, since a policy fine-tuned
+    from a pretrained one with --rename_map keeps that one's cameras and sizes (smolvla_base's
+    camera1-3, all 256x256, where the wrist's images are 200x320). Without the dataset, from
+    input_features where they are named as in the dataset (a policy trained from scratch: there
+    they are the dataset's); else none, and the sizes go unchecked."""
+    try:
+        config = json.loads((checkpoint / "train_config.json").read_text(encoding="utf-8"))
+        root = pathlib.Path(config["dataset"]["root"])
+    except (OSError, ValueError, KeyError, TypeError):  # no file, or a dataset on the Hub
+        root = None
+    if root is not None:
+        for folder in [root] if root.is_absolute() else [pathlib.Path.cwd() / root, ROOT / root]:
+            info = folder / "meta" / "info.json"
+            if info.is_file():
+                features = json.loads(info.read_text(encoding="utf-8"))["features"]
+                return ({k: tuple(features[k]["shape"]) for k in CAMERAS if k in features},
+                        f"the dataset it was trained on ({folder})")
+    shapes = {k: (s[1], s[2], s[0]) for k, s in input_features.items() if k in CAMERAS}
+    if shapes:
+        return shapes, "the policy's config"
+    return {}, ("the dataset it was trained on is not where train_config.json says, and the policy's config "
+                "names other cameras")
+
+
+def size(shape: tuple) -> str:
+    return "x".join(str(n) for n in shape)
 
 
 class Model:
@@ -70,8 +105,9 @@ class LeRobotModel(Model):
             config, pretrained_path=checkpoint, preprocessor_overrides={"device_processor": {"device": self.device}})
         self.config = config
         self.steps = int(getattr(config, "n_action_steps", 1))
-        # (C, H, W) of each image the policy takes, for clear errors when the cell sends another size
-        self.image_shapes = {k: tuple(f.shape) for k, f in config.input_features.items() if k in CAMERAS}
+        # (H, W, C) of each image as trained on, for clear errors when the cell sends another size
+        self.image_shapes, self.image_source = trained_image_shapes(
+            pathlib.Path(checkpoint), {k: tuple(f.shape) for k, f in config.input_features.items()})
 
     def reset(self) -> None:
         self.policy.reset()
@@ -81,10 +117,9 @@ class LeRobotModel(Model):
         from lerobot.processor import policy_output_to_transition, transition_to_policy_action
 
         for key, shape in self.image_shapes.items():
-            h, w, c = observation[key].shape
-            if (c, h, w) != shape:
-                raise policy.PolicyError(f"{CAMERAS[key]} is {h}x{w}x{c}; the policy was trained on "
-                                         f"{shape[1]}x{shape[2]}x{shape[0]}")
+            if observation[key].shape != shape:
+                raise policy.PolicyError(f"{CAMERAS[key]} is {size(observation[key].shape)}; the policy was "
+                                         f"trained on {size(shape)}")
         with self.torch.inference_mode():
             batch = prepare_observation_for_inference(dict(observation), self.torch.device(self.device), task)
             actions = self.policy.predict_action_chunk(self.pre(batch))
@@ -173,6 +208,11 @@ def main() -> None:
     srv = policy.server(LeRobotPolicy(model, a.steps, a.still_rad, a.still_s), a.host, a.port)
     print(f"[policy] {model.config.type} {a.checkpoint} on {model.device}, {a.steps or model.steps} actions a request,"
           f" at http://{a.host}:{srv.server_address[1]}", flush=True)
+    if model.image_shapes:
+        sizes = ", ".join(f"{CAMERAS[k]} {size(s)}" for k, s in model.image_shapes.items())
+        print(f"[policy] image sizes from {model.image_source}: {sizes}", flush=True)
+    else:
+        print(f"[policy] image sizes unchecked: {model.image_source}", flush=True)
     srv.serve_forever()
 
 

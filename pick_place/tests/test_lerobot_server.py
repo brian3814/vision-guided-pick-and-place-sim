@@ -7,6 +7,8 @@ downloaded) loaded and served on the CPU (needs LeRobot: .venv-vla, or skipped).
     .venv-vla\\Scripts\\python.exe -m unittest pick_place/tests/test_lerobot_server.py
 """
 
+import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -147,6 +149,56 @@ class LeRobotPolicyTest(unittest.TestCase):
         self.assertEqual(([a["gripper"] for a in actions], done), ([0, 1], False))
         with self.assertRaisesRegex(policy.PolicyError, "no wrist_image"):
             client.act(request(wrist=False))
+
+
+@unittest.skipIf(np is None, "needs numpy")
+class TrainedImageShapesTest(unittest.TestCase):
+    """Which image sizes the policy was trained on: a checkpoint's folder as lerobot-train leaves it."""
+
+    # smolvla_base's cameras, as a SmolVLA fine-tuned with --rename_map keeps them in its config
+    RENAMED = {"observation.images.camera1": (3, 256, 256), "observation.images.camera2": (3, 256, 256),
+               "observation.images.camera3": (3, 256, 256), "observation.state": (6,)}
+
+    def setUp(self):
+        import lerobot_server
+
+        self.mod = lerobot_server
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = pathlib.Path(tmp.name)
+        self.checkpoint = self.folder / "checkpoints" / "002500" / "pretrained_model"
+        self.checkpoint.mkdir(parents=True)
+
+    def trained_on(self, root: str) -> None:
+        (self.checkpoint / "train_config.json").write_text(json.dumps({"dataset": {"root": root}}), encoding="utf-8")
+
+    def dataset(self, name: str) -> None:
+        (self.folder / name / "meta").mkdir(parents=True)
+        features = {self.mod.SCENE: {"shape": [256, 256, 3]}, self.mod.WRIST: {"shape": [200, 320, 3]},
+                    self.mod.STATE: {"shape": [7]}}
+        (self.folder / name / "meta" / "info.json").write_text(json.dumps({"features": features}), encoding="utf-8")
+
+    def test_from_the_dataset_it_was_trained_on_not_the_renamed_config(self):
+        self.dataset("demos_forward")
+        self.trained_on("demos_forward")  # relative, as lerobot-train was given it, from where it was run
+        cwd = os.getcwd()
+        os.chdir(self.folder)
+        self.addCleanup(os.chdir, cwd)
+        shapes, source = self.mod.trained_image_shapes(self.checkpoint, self.RENAMED)
+        self.assertEqual(shapes, {self.mod.SCENE: (256, 256, 3), self.mod.WRIST: (200, 320, 3)})
+        self.assertIn("the dataset it was trained on", source)
+
+    def test_from_the_config_where_it_names_the_cameras_as_the_dataset(self):
+        shapes, source = self.mod.trained_image_shapes(
+            self.checkpoint, {self.mod.SCENE: (3, 64, 64), self.mod.WRIST: (3, 48, 80), self.mod.STATE: (7,)})
+        self.assertEqual((shapes, source), ({self.mod.SCENE: (64, 64, 3), self.mod.WRIST: (48, 80, 3)},
+                                            "the policy's config"))
+
+    def test_unchecked_when_neither_says(self):
+        self.trained_on(str(self.folder / "gone"))
+        shapes, source = self.mod.trained_image_shapes(self.checkpoint, self.RENAMED)
+        self.assertEqual(shapes, {})
+        self.assertIn("not where train_config.json says", source)
 
 
 @unittest.skipIf(np is None or lerobot is None, "needs LeRobot (.venv-vla)")
