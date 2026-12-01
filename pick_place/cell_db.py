@@ -6,7 +6,8 @@ Tables (results/pick_place.sqlite):
                grasps came from and how many robust grasps it offered
   cell_cycles  one row per pick-and-place cycle: the object's start pose, the grasp the planner
                chose, the outcome and where it failed, times, placement error and in-hand slip;
-               with the camera (step 4), the pose estimate's error and the time it took
+               with the camera (step 4), the pose estimate's error and the time it took; where the
+               object was to go (place_x, place_y)
 """
 
 import sqlite3
@@ -35,9 +36,12 @@ CREATE TABLE IF NOT EXISTS cell_cycles (
 VISION_COLUMNS = ["look_s", "perception_wall_s", "est_points", "est_centre_mm", "est_rot_deg", "est_adds_mm",
                   "est_add_mm", "est_fitness", "est_violation",
                   "push_m"]  # how far the approach moved the object before the fingers closed (all modes)
+# Added with variable place targets (cell_layout.py); NULL for the cycles before, which all went to
+# the green spot (0.75, 0.35).
+PLACE_COLUMNS = ["place_x", "place_y"]
 CYCLE_COLUMNS = ["yaw_deg", "pick_x", "pick_y", "grasp_index", "approach_z", "rejected_grasps", "outcome", "detail", "pick_s", "motion_s", "cycle_s",
                  "plan_wall_s", "finger_fraction", "slip_m", "slip_deg", "place_error_m", "tilt_deg", "max_tool_error_m",
-                 *VISION_COLUMNS]
+                 *VISION_COLUMNS, *PLACE_COLUMNS]
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -45,7 +49,7 @@ def connect(path: str) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
     have = {row[1] for row in conn.execute("PRAGMA table_info(cell_cycles)")}
-    for column in VISION_COLUMNS:  # databases from before step 4
+    for column in VISION_COLUMNS + PLACE_COLUMNS:  # databases from before step 4, or before variable targets
         if column not in have:
             conn.execute(f"ALTER TABLE cell_cycles ADD COLUMN {column} REAL")
     conn.commit()

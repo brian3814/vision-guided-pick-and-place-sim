@@ -17,6 +17,7 @@ import isaacsim.core.experimental.utils.stage as stage_utils
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "grasp_matrix"))
 import gm_config  # noqa: E402
+from cell_layout import PICK_XY, PLACE_XY, TABLE_X, TABLE_Y, Place, spot  # noqa: E402,F401  the layout, without Kit
 import gm_core  # noqa: E402
 from isaacsim.replicator.grasping import grasping_utils  # noqa: E402
 
@@ -54,9 +55,6 @@ ARM_WINDOW = {
     "wrist_3_joint": (-3.1416, 3.1416),        # one turn: a tool yaw has one joint value
 }
 
-PICK_XY = (0.75, -0.35)
-PLACE_XY = (0.75, 0.35)
-TABLE_X, TABLE_Y = (-0.35, 1.25), (-0.8, 0.8)
 TABLE_THICKNESS = 0.04
 
 
@@ -149,9 +147,11 @@ def set_arm_start(stage: Usd.Stage, q: list[float]) -> None:
 
 class Cell:
     """Builds the cell on a new stage. `object_mount` is the object's mount transform in the cell
-    (see rest_mount()); the gripper is open and the arm at HOME_Q when the simulation starts."""
+    (see rest_mount()); the gripper is open and the arm at HOME_Q when the simulation starts.
+    `place`: where the object is to go, shown by the place marker (default: the green spot)."""
 
-    def __init__(self, gripper_name: str, gripper: dict, object_name: str, object_mount: Gf.Matrix4d):
+    def __init__(self, gripper_name: str, gripper: dict, object_name: str, object_mount: Gf.Matrix4d,
+                 place: Place | None = None):
         self.gripper_name, self.g, self.object_name = gripper_name, gripper, object_name
         self.stage = stage = stage_utils.create_new_stage()
         stage_utils.set_stage_up_axis("Z")
@@ -173,8 +173,9 @@ class Cell:
         marker.CreateRadiusAttr(0.07)
         marker.CreateHeightAttr(0.001)
         marker.CreateAxisAttr("Z")
-        marker.AddTranslateOp().Set(Gf.Vec3d(*PLACE_XY, 0.0006))
-        marker.CreateDisplayColorAttr([Gf.Vec3f(0.2, 0.7, 0.3)])
+        marker.AddTranslateOp()
+        marker.CreateDisplayColorAttr()
+        self.set_place(place or spot("green"))
 
         UsdLux.DomeLight.Define(stage, "/World/DomeLight").CreateIntensityAttr(900.0)
         sun = UsdLux.DistantLight.Define(stage, "/World/Sun")
@@ -212,6 +213,14 @@ class Cell:
     def set_object_mount(self, mount: Gf.Matrix4d) -> None:
         """Move the object's start pose (only while the simulation is stopped)."""
         UsdGeom.Xformable(self.stage.GetPrimAtPath(OBJECT_MOUNT)).GetOrderedXformOps()[0].Set(mount)
+
+    def set_place(self, place: Place) -> None:
+        """Put the place marker where the object is to go, in that spot's colour. One marker, as
+        the demonstrations had: on the green spot the scene looks as it always has."""
+        marker = UsdGeom.Cylinder(self.stage.GetPrimAtPath(PLACE_MARKER))
+        marker.GetOrderedXformOps()[0].Set(Gf.Vec3d(*place.xy, 0.0006))
+        marker.GetDisplayColorAttr().Set([Gf.Vec3f(*place.colour)])
+        self.place = place
 
     def object_box(self) -> tuple[Gf.Vec3d, Gf.Vec3d]:
         """The object's box in its body frame: (centre, size)."""

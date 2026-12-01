@@ -137,7 +137,7 @@ class Vision:
 
 
 class Cycle:
-    """One pick at the object's current pose and place at the place spot.
+    """One pick at the object's current pose and place where the cell's place marker is (c.place).
 
     grasps: robust grasps as gripper poses in the cell for the object at `object_start` ("pose"),
     and in the grasp matrix's world ("matrix_pose", used with a Vision).
@@ -411,7 +411,8 @@ class Cycle:
             seen_c, rest_c = (seen @ c)[:3], (self.vision.rest_body @ c)[:3]  # rest_c: offset from the pick point
             yaw = np.arctan2(to_seen[1, 0], to_seen[0, 0])
             offset = rot_z(yaw)[:3, :3] @ np.array([rest_c[0], rest_c[1], 0.0])
-            self.ctrl_shift = np.array([cell.PLACE_XY[0] + offset[0] - seen_c[0], cell.PLACE_XY[1] + offset[1] - seen_c[1], 0.0])
+            target = self.cell.place.xy
+            self.ctrl_shift = np.array([target[0] + offset[0] - seen_c[0], target[1] + offset[1] - seen_c[1], 0.0])
         centre, size = self.cell.object_box()  # the object is an obstacle on the way to the pre-grasp pose
         pl.add_cuboid("object", size=[s + 0.02 for s in size], pose=seen @ translation(list(centre)))
 

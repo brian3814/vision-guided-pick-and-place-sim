@@ -14,6 +14,7 @@ import sys
 
 import cell  # also puts grasp_matrix/ on the path
 import cell_db
+import cell_layout
 import controller
 import gm_config
 import numpy as np
@@ -105,6 +106,7 @@ class CellSession:
         self.conn = None
         self.run_id: int | None = None
         self.settings_extra: dict = {}
+        self.place: cell.Place = args.place  # where the object is to go (set_place() between cycles)
 
     # --- building ----------------------------------------------------------------------------
     def handeye_path(self, gripper: str) -> pathlib.Path | None:
@@ -163,7 +165,7 @@ class CellSession:
         if rest is None:
             rest = await cell.rest_mount(gripper, g, object_name)
         self.rest = rest
-        self.cell = c = cell.Cell(gripper, g, object_name, rest * cell.shift(*cell.PICK_XY))
+        self.cell = c = cell.Cell(gripper, g, object_name, rest * cell.shift(*cell.PICK_XY), self.place)
         spheres = [(np.array(centre), r) for centre, r in c.tool_spheres()]
         if self.vision:
             import camera_model
@@ -313,7 +315,8 @@ class CellSession:
         a = self.args
         if self.conn is None:
             self.conn = cell_db.connect(str(gm_config.ROOT / db))
-        settings = dict(SETTINGS, max_yaw_deg=a.max_yaw_deg, jitter_m=a.jitter_m, seed=a.seed, speed=a.speed)
+        settings = dict(SETTINGS, place_xy=self.place.xy,  # the run's first target: each cycle stores its own
+                        max_yaw_deg=a.max_yaw_deg, jitter_m=a.jitter_m, seed=a.seed, speed=a.speed)
         if a.perception != "truth" or a.no_slip_correction or a.look_first:  # step 3's runs stored none of these
             settings.update(perception=a.perception, **self.settings_extra)
         if self.policy is not None:  # nor did the planned runs before policies
@@ -338,6 +341,13 @@ class CellSession:
             self.conn.commit()
             self.run_id = None
 
+    def set_place(self, place: cell.Place) -> None:
+        """Where the object is to go from the next cycle on, and the place marker there (only while
+        the simulation is stopped). Each cycle stores its own target (place_x, place_y)."""
+        self.place = place
+        if getattr(self, "cell", None) is not None:
+            self.cell.set_place(place)
+
     def start_pose(self, i: int) -> tuple[float, np.ndarray, np.ndarray]:
         """Cycle i's start pose (yaw in degrees, pick point, matrix world -> cell), and put the object there."""
         a = self.args
@@ -352,8 +362,11 @@ class CellSession:
         yaw, pick, move = self.start_pose(i)
         object_start = to_np(UsdGeom.Xformable(self.cell.object_body).ComputeLocalToWorldTransform(Usd.TimeCode.Default()))
         cycle_grasps = [dict(gr, pose=move @ gr["pose"], matrix_pose=gr["pose"]) for gr in self.grasps_matrix]
-        place_shift = np.array([cell.PLACE_XY[0] - pick[0], cell.PLACE_XY[1] - pick[1], 0.0])
+        target = self.place.xy
+        place_shift = np.array([target[0] - pick[0], target[1] - pick[1], 0.0])
         line = f"cycle {label}: object turned {yaw:+.0f} deg at ({pick[0]:.3f}, {pick[1]:.3f})"
+        if self.place.spot != cell_layout.DEFAULT:
+            line += f", to go to {self.place}"
         log(line)
         if on_log:
             on_log(line)
@@ -369,7 +382,7 @@ class CellSession:
         if a.perception == "blind":  # the object where it would be with no turn and no shift
             _, nominal_pick, nominal = cell.start_pose(a.seed, i, 0.0, 0.0)
             assumed = (nominal @ np.linalg.inv(move) @ object_start,
-                       np.array([cell.PLACE_XY[0] - nominal_pick[0], cell.PLACE_XY[1] - nominal_pick[1], 0.0]))
+                       np.array([target[0] - nominal_pick[0], target[1] - nominal_pick[1], 0.0]))
         if self.policy is not None:
             import policy_cycle
             import recorder
@@ -398,6 +411,7 @@ class CellSession:
                 "arm_window": getattr(a, "arm_window", "full"),
                 "instruction": recorder.instruction(self.object_name),
                 "yaw_deg": round(yaw, 2), "pick_xy": [round(float(pick[0]), 4), round(float(pick[1]), 4)],
+                "place_xy": [round(float(v), 4) for v in target],
                 "arm_joints": cell.ARM_JOINTS, "camera": {"eye": scene_camera.EYE, "target": scene_camera.TARGET,
                                                           "focal_mm": scene_camera.FOCAL_MM, "size": scene_camera.SIZE},
                 "wrist_camera": {"mount": camera_model.mount(self.gripper).round(5).tolist(), "size": [320, 200]}})
@@ -422,6 +436,7 @@ class CellSession:
                             outcome=r["outcome"], detail=r["detail"], run_id=self.run_id)
             log(f"episode: {len(rec)} frames -> {path.relative_to(gm_config.ROOT) if path.is_relative_to(gm_config.ROOT) else path}")
         r.update(yaw_deg=round(yaw, 2), pick_x=round(float(pick[0]), 4), pick_y=round(float(pick[1]), 4),
+                 place_x=round(float(target[0]), 4), place_y=round(float(target[1]), 4),
                  motion_s=round(r.get("motion_s", 0.0), 2), plan_wall_s=round(r["plan_wall_s"], 2),
                  max_tool_error_m=round(r["max_tool_error_m"], 4))
         self.conn.execute(f"INSERT INTO cell_cycles (run_id, cycle, {', '.join(cell_db.CYCLE_COLUMNS)}) "

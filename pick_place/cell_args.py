@@ -6,6 +6,8 @@ import argparse
 import os
 import sys
 
+import cell_layout
+
 
 def parser(description: str, db_default: str, headless_option: bool = True) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -15,6 +17,10 @@ def parser(description: str, db_default: str, headless_option: bool = True) -> a
     p.add_argument("--max-yaw-deg", type=float, default=90.0, help="the object starts turned by up to this much")
     p.add_argument("--jitter-m", type=float, default=0.03, help="and shifted by up to this much in x and y")
     p.add_argument("--speed", type=float, default=0.5, help="play planned motions at this fraction of their planned speed")
+    p.add_argument("--place", type=place, default=cell_layout.DEFAULT,
+                   help=f"where the object goes: a spot ({', '.join(cell_layout.SPOTS)}; the place marker moves "
+                        f"there and takes its colour), or x,y in metres on the table (cell_layout.py; with a "
+                        f"negative x, --place=x,y)")
     if headless_option:
         p.add_argument("--headless", action="store_true")
     p.add_argument("--matrix-db", default="results/grasp_matrix.sqlite")
@@ -53,6 +59,13 @@ def parser(description: str, db_default: str, headless_option: bool = True) -> a
                    help="truth: move to the camera's look pose before choosing a grasp, with the camera's housing in "
                         "the planner's model, as in the camera mode (to compare the two on equal terms)")
     return p
+
+
+def place(text: str) -> cell_layout.Place:
+    try:
+        return cell_layout.place(text)
+    except ValueError as e:  # argparse says what is wrong with an ArgumentTypeError's message only
+        raise argparse.ArgumentTypeError(str(e)) from None
 
 
 def start(args, headless: bool):
