@@ -36,6 +36,7 @@ class FakeViewport:
         self.told: list[str] = []  # the paths it was told to look through
         self.mpu: float | None = 1.0  # the stage's metersPerUnit
         self.matrix: list[list[float]] | None = looking_down()  # from the view to the world
+        self.grid_on: bool | None = False  # None: no grid setting
 
     def stage(self):
         return self.key
@@ -55,6 +56,12 @@ class FakeViewport:
 
     def ndc_to_world(self):
         return self.matrix
+
+    def grid(self):
+        return self.grid_on
+
+    def show_grid(self, on):
+        self.grid_on = on
 
     def new_stage(self, extra=(WRIST_CAMERA,), looking: str | None = PERSPECTIVE) -> None:
         """Another stage opened, with these cameras; the viewport looks through `looking` on it."""

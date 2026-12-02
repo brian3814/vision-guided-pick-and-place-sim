@@ -9,6 +9,10 @@ product of their own.
 Changing the gripper builds the cell on a new stage. The viewport then goes on looking through the
 camera it looked through, if the new stage has it, and through Perspective if not.
 
+The state also says whether Kit draws its grid on the table's plane (`grid`), which the page turns
+on and off: the stream shows it only in some frames (those Kit draws while the simulation waits,
+paused, for a plan), so the page starts with it off (cell_app.py --web).
+
 The state also names the stage's unit of length (its metersPerUnit), for the page's legend: as
 Kit's unit box at the viewport's bottom left names it (omni.usd.metrics.assembler.ui), or the
 metres per unit when it is none of the units Kit names. The legend says it in words, so the stream
@@ -88,6 +92,10 @@ class Viewport(Protocol):
     # From the view to the world, as on_table_top takes it, for the camera it looks through now (None: no viewport).
     def ndc_to_world(self) -> list[list[float]] | None: ...
 
+    def grid(self) -> bool | None: ...  # whether Kit draws its grid (None: it cannot be told)
+
+    def show_grid(self, on: bool) -> None: ...
+
 
 class ViewportCameras:
     """The viewport's cameras, and switching between them; and the unit of the stage it shows."""
@@ -104,7 +112,8 @@ class ViewportCameras:
         paths = self.viewport.cameras()
         cameras = [{"path": p, "name": name} for p, name in KIT_CAMERAS.items() if p in paths]
         cameras += [{"path": p, "name": p.rsplit("/", 1)[-1]} for p in paths if p not in KIT_CAMERAS]
-        return {"camera": self.viewport.camera(), "cameras": cameras, "unit": unit_name(self.viewport.meters_per_unit())}
+        return {"camera": self.viewport.camera(), "cameras": cameras, "unit": unit_name(self.viewport.meters_per_unit()),
+                "grid": self.viewport.grid()}
 
     def set_camera(self, path: str) -> str | None:
         """Look through the camera at `path`. None when done, or why not."""
@@ -113,6 +122,13 @@ class ViewportCameras:
             return f"the stage has no camera {path}"
         self.viewport.look_through(path)
         self._looked_through = path
+        return None
+
+    def set_grid(self, on: bool) -> str | None:
+        """Draw Kit's grid, or not. None when done, or why not."""
+        if self.viewport.grid() is None:
+            return "Kit's grid cannot be turned on or off here"
+        self.viewport.show_grid(bool(on))
         return None
 
     def table_point(self, u: float, v: float) -> tuple[float, float]:
@@ -188,6 +204,19 @@ class KitViewport:
             return None
         matrix = viewport.ndc_to_world  # Gf.Matrix4d: the camera's view and projection, inverted
         return [list(matrix.GetRow(i)) for i in range(4)]
+
+    GRID = "/app/viewport/grid/enabled"  # Kit's setting, as its Show By Type > Grid menu turns it
+
+    def grid(self) -> bool | None:
+        import carb.settings
+
+        value = carb.settings.get_settings().get(self.GRID)
+        return None if value is None else bool(value)
+
+    def show_grid(self, on: bool) -> None:
+        import carb.settings
+
+        carb.settings.get_settings().set(self.GRID, bool(on))
 
     def hide_unit_box(self) -> bool:
         """Hide Kit's unit box (the 'm' at the viewport's bottom left) through its viewport layer, as

@@ -55,7 +55,7 @@ class ViewportCamerasTest(unittest.TestCase):
             "cameras": [{"path": PERSPECTIVE, "name": "Perspective"}, {"path": TOP, "name": "Top"},
                         {"path": "/OmniverseKit_Front", "name": "Front"}, {"path": "/OmniverseKit_Right", "name": "Right"},
                         {"path": WRIST_CAMERA, "name": "WristCamera"}],
-            "unit": "m"})
+            "unit": "m", "grid": False})
 
     def test_lists_only_the_cameras_the_stage_has(self):
         self.viewport.paths = [PERSPECTIVE]
@@ -119,6 +119,15 @@ class ViewportCamerasTest(unittest.TestCase):
     def test_without_a_viewport_no_camera_is_looked_through(self):
         self.viewport.looking = None
         self.assertIsNone(self.cameras.state()["camera"])
+
+    def test_the_grid_is_turned_on_and_off_and_the_state_says_which(self):
+        self.assertIsNone(self.cameras.set_grid(True))
+        self.assertTrue(self.cameras.state()["grid"])
+        self.assertIsNone(self.cameras.set_grid(False))
+        self.assertFalse(self.cameras.state()["grid"])
+        self.viewport.grid_on = None
+        self.assertEqual(self.cameras.set_grid(True), "Kit's grid cannot be turned on or off here")
+        self.assertIsNone(self.cameras.state()["grid"])
 
     def test_a_point_of_the_view_is_put_on_the_table_in_metres_to_the_millimetre(self):
         self.assertEqual(self.cameras.table_point(0.6, 0.3), (0.7, 0.3))
