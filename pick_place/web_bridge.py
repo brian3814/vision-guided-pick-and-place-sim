@@ -16,17 +16,23 @@ omni.ui panel.
 
 The page has no Kit menus, so it also switches the viewport's camera, as Isaac Sim's camera menu
 does: action camera {path}, taken at any time, even while cycles run, since it only changes what
-the stream shows (viewport_cameras.py). The state carries the cameras, under `view`: which there
+the stream shows (viewport_cameras.py); and grid {on}, Kit's grid drawn or not, also at any time. The state carries the cameras, under `view`: which there
 are, and which one the viewport looks through; and the stage's unit of length, for the page's legend.
 And the place can be chosen by clicking the view: action place_at {u, v} (the click, from the view's
 left and top, as shares of its width and height) finds the point of the table's top the view shows
-there (ViewportCameras.table_point), and is then taken as place {x, y} is.
+there (ViewportCameras.table_point), and is then taken as place {x, y} is. The page also adds
+spots of the operator's own, clicked in the view: table_point {u, v} says where a click is on the
+table and whether it can be a spot (nothing changes), and add_targets {targets: [{name, x, y,
+colour: "#rrggbb"}]} adds them, all or none (CellControl.add_targets).
 
 With an instruction service (cell_app.py --instructions), the page also talks to the cell
 (conversation.py): say {text, language} sends what the operator said; Claude's reading comes as
-events (said, reply), and a move it proposes is carried out on confirm, or dropped on dismiss. The
-state carries the conversation under `conversation`: whether a sentence is being read, and the
-proposal; None without a service.
+events (said, reply), and a move it proposes is carried out on confirm, or dropped on dismiss
+(confirmed, dismissed). The state carries the conversation under `conversation`: whether a sentence
+is being read, the proposal, and the scene Claude gets with the next sentence; None without a
+service. The controls and the conversation never act at once: the state says for whom the cell is
+busy (`by`: "controls" or "conversation") and why the controls are held (`held`, while Claude
+reads), and an action of the other is refused meanwhile.
 
 A page that connects, or reloads, says `hello`. The answer holds the events so far (`log`), so the
 results list comes back as it was, and the state. Every event is stamped with the time it was sent
@@ -49,22 +55,35 @@ from collections import OrderedDict, deque
 from collections.abc import Callable
 from typing import Any
 
+import cell_layout
 from conversation import NO_SERVICE
 
 # 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
 # 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action;
 # 5: the place_at action, a point of the view put on the table; 6: the conversation (`conversation`, the say,
-# confirm and dismiss actions, the said and reply events)
-PROTOCOL = 6
+# confirm and dismiss actions, the said and reply events); 7: the state says for whom the cell is busy (`by`) and
+# why the controls are held (`held`), and the controls and the conversation are refused while the other acts; the
+# conversation's scene in the state, and the confirmed and dismissed events, for the page's chat; the table_point
+# and add_targets actions, the targets event, and each spot's colour in the state; the grid action, and `view.grid`
+PROTOCOL = 7
 REQUEST = "cell:request"
 RESPONSE = "cell:response"
 EVENT = "cell:event"
 STATE = "cell:state"
-NO_VIEW = {"camera": None, "cameras": [], "unit": None}  # the state's `view` without a viewport
+NO_VIEW = {"camera": None, "cameras": [], "unit": None, "grid": None}  # the state's `view` without a viewport
 ANSWERS_KEPT = 64  # answers kept by request id, for a request handed over twice
 LOG_KEPT = 2000  # events a page that connects later gets (about 400 cycles' results)
 
 Send = Callable[[str, dict], None]
+
+
+def colour(text: str) -> tuple[float, float, float]:
+    """A colour as the page's colour picker gives it ("#f2c12e") in red, green and blue, each 0 to 1."""
+    text = str(text).strip()
+    if len(text) != 7 or text[0] != "#":
+        raise ValueError(f"{text!r} is not a colour #rrggbb")
+    r, g, b = (int(text[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return round(r, 4), round(g, 4), round(b, 4)
 
 
 def jsonable(value: Any) -> Any:
@@ -184,6 +203,21 @@ class WebBridge:
     def _dismiss(self) -> dict:
         return self._taken(NO_SERVICE if self._talk is None else self._talk.dismiss())
 
+    def _table_point(self, u: float, v: float) -> dict:
+        u, v = float(u), float(v)
+        if self._view is None:
+            return self._taken("no viewport to point in")
+        try:
+            x, y = self._view.table_point(u, v)
+        except ValueError as e:
+            return self._taken(str(e))
+        problem = cell_layout.target_problem(x, y)
+        return {"ok": problem is None, "point": [x, y], **({"error": problem} if problem else {})}
+
+    def _add_targets(self, targets: list) -> dict:
+        added = [(str(t["name"]), (float(t["x"]), float(t["y"])), colour(t["colour"])) for t in targets]
+        return self._taken(self._c.add_targets(added))
+
     def _run_cycles(self, n: int) -> dict:
         return self._taken(self._c.run(int(n)))
 
@@ -195,6 +229,11 @@ class WebBridge:
             return self._taken("no viewport to switch the camera of")
         return self._taken(self._view.set_camera(str(path)))
 
+    def _grid(self, on: bool) -> dict:
+        if self._view is None:
+            return self._taken("no viewport to draw a grid in")
+        return self._taken(self._view.set_grid(bool(on)))
+
     _ACTIONS = {
         "hello": _hello,
         "gripper": _gripper,
@@ -202,9 +241,12 @@ class WebBridge:
         "pose": _pose,
         "place": _place,
         "place_at": _place_at,
+        "table_point": _table_point,
+        "add_targets": _add_targets,
         "run": _run_cycles,
         "stop": _stop,
         "camera": _camera,
+        "grid": _grid,
         "say": _say,
         "confirm": _confirm,
         "dismiss": _dismiss,

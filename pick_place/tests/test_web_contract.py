@@ -6,10 +6,12 @@ when what the bridge sends changes; then write the file again and see that the p
     cd web && npm test
 
 The session: hello; two cycles (one dropped, with a warning before it); another object; a start pose;
-the blue spot; a cycle stopped, with a request refused while it runs and the camera switched; another
-gripper; a point on the table; a cycle with nothing measured by the camera; a point clicked in the
-view; a sentence read as a move to another object and spot, confirmed and run; a sentence the
-instruction service did not answer; a camera the stage does not have; a point off the table, given
+the blue spot; a cycle stopped, with a request and a sentence refused while it runs and the camera
+switched; another gripper; a point on the table; a cycle with nothing measured by the camera; a
+point clicked in the view; a point of the view checked as a target, on the table and by the pick spot; two targets
+added, and one of them chosen; a sentence read as a move to another object and spot, with the controls
+refused while Claude reads it, confirmed and run; a sentence the
+instruction service did not answer; a plan of two moves proposed and dismissed; a camera the stage does not have; a point off the table, given
 and clicked; nothing to dismiss; an unknown action; hello again, as a page that reloads.
 """
 
@@ -21,6 +23,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import cell_layout  # noqa: E402
 from cell_control import CellControl  # noqa: E402
 from conversation import Conversation  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
@@ -38,8 +41,15 @@ async def session() -> list[dict]:
     cell = FakeCell()
     control = CellControl(cell, MENU, LABELS, "camera")
     clock = itertools.count(1_795_000_000)
-    service = FakeService({"reply": "I'll put the valve on the red spot.", "action": place("valve", spot="red")},
-                          ConnectionRefusedError("[WinError 10061] the connection was refused"))
+    service = FakeService({"reply": "I'll put the valve on the red spot.", "action": place("valve", spot="red"),
+                           "details": {"model": "claude-opus-5-5", "seconds": 2.41, "tries": [
+                               {"model": "claude-opus-5-5", "stop": "end_turn", "input_tokens": 1830, "output_tokens": 96,
+                                "action": place("valve", spot="purple"), "sent_back": "there is no spot 'purple'"},
+                               {"model": "claude-opus-5-5", "stop": "end_turn", "input_tokens": 1962, "output_tokens": 88,
+                                "action": place("valve", spot="red")}]}},
+                          ConnectionRefusedError("[WinError 10061] the connection was refused"),
+                          {"reply": "The toy to the blue spot, then the valve to t2?",
+                           "action": {"kind": "plan", "moves": [place("toy", spot="blue"), place("valve", spot="t2")]}})
     bridge = WebBridge(control, lambda kind, payload: steps.append({"receive": {"event_type": kind, "payload": payload}}),
                        clock=lambda: float(next(clock)), view=ViewportCameras(FakeViewport()),
                        talk=Conversation(control, service))
@@ -69,7 +79,9 @@ async def session() -> list[dict]:
     ask("run", n=5)
     await asyncio.sleep(0)
     ask("object", name="jar")  # refused: busy
+    ask("say", text="and the jar", language="en-GB")  # refused: busy
     ask("camera", path=WRIST_CAMERA)  # taken: only what the stream shows
+    ask("grid", on=True)  # taken too
     ask("stop")
     cell.gate.set()
     await done()
@@ -83,19 +95,32 @@ async def session() -> list[dict]:
     await done()
     ask("place_at", u=0.6, v=0.3)  # the fake viewport looks straight down on the table
     await done()
+    ask("table_point", u=0.6, v=0.3)
+    ask("table_point", u=0.625, v=0.7333)  # by the pick spot: no target there
+    ask("add_targets", targets=[{"name": "T1", "x": 0.7, "y": 0.3, "colour": "#f2c12e"},
+                                {"name": "t2", "x": 0.4, "y": 0.4, "colour": "#2ec4c4"}])
+    await done()
+    ask("place", spot="t1")
+    await done()
     ask("say", text="put the valve on the red marker", language="en-GB")
+    ask("run", n=1)  # refused: Claude reads
     await done()
     ask("confirm")
     await done()
     ask("say", text="and again", language="en-GB")
     await done()
+    ask("say", text="the toy to blue, then the valve to t2", language="en-GB")
+    await done()
+    ask("dismiss")
     ask("camera", path="/World/nothing")
     ask("place", x=1.3, y=0.0)
     ask("place_at", u=1.0, v=0.5)
-    ask("dismiss")
+    ask("dismiss")  # refused: nothing to dismiss
     ask("fly")
     ask("hello")
     bridge.close()
+    for name in list(cell_layout.added_spots()):  # the spots are the process's: as they were, for the next session
+        cell_layout.remove_spot(name)
     return json.loads(json.dumps(steps))
 
 

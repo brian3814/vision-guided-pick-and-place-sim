@@ -18,8 +18,11 @@
 // 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
 // 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action;
 // 5: the place_at action, a point of the view put on the table; 6: the conversation (`conversation`, the say,
-// confirm and dismiss actions, the said and reply events)
-export const PROTOCOL = 6;
+// confirm and dismiss actions, the said and reply events); 7: the state says for whom the cell is busy (`by`) and
+// why the controls are held (`held`), and the controls and the conversation are refused while the other acts; the
+// conversation's scene in the state, and the confirmed and dismissed events, for the page's chat; the table_point
+// and add_targets actions, the targets event, and each spot's colour in the state; the grid action, and `view.grid`
+export const PROTOCOL = 7;
 export const REQUEST = 'cell:request';
 export const RESPONSE = 'cell:response';
 export const EVENT = 'cell:event';
@@ -28,10 +31,12 @@ export const STATE = 'cell:state';
 /** The actions, and what each takes: hello, gripper {name}, object {name}, pose {pose}, place {spot}
  * or {x, y} (a point on the table, in metres), place_at {u, v} (a point of the view, from its left and
  * top, as shares of its width and height: the point of the table Kit's viewport shows there), run {n},
- * stop, camera {path}; with an instruction service, say {text, language}, confirm, dismiss. */
+ * stop, camera {path}, grid {on}; table_point {u, v} (where a point of the view is on the table, and whether it can be a
+ * spot: nothing changes), add_targets {targets: [{name, x, y, colour: '#rrggbb'}]} (spots of the operator's own,
+ * all or none); with an instruction service, say {text, language}, confirm, dismiss. */
 export type Action =
-    | 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'place_at' | 'run' | 'stop' | 'camera'
-    | 'say' | 'confirm' | 'dismiss';
+    | 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'place_at' | 'run' | 'stop' | 'camera' | 'grid'
+    | 'table_point' | 'add_targets' | 'say' | 'confirm' | 'dismiss';
 
 export interface Choice {
     name: string;
@@ -60,25 +65,52 @@ export interface PlaceState {
     text: string;
 }
 
-/** A named spot the object can be put down on. */
+/** A named spot the object can be put down on: the cell's three, and those added while Kit runs. */
 export interface PlaceChoice extends Choice {
     xy: [number, number];
+    /** Its marker's colour: red, green and blue, each 0 to 1. */
+    colour: [number, number, number];
+    /** Added while Kit runs (add_targets), not one of the cell's three. */
+    added: boolean;
 }
 
 /** A move read from what was said, for the operator to confirm: the object put down at the place, in one cycle. */
 export interface MoveState {
     object: string;
+    /** What the object is, from its name: "toy block". */
+    kind: string;
     place: { spot: string | null; xy: [number, number] };
-    /** "toy to the blue spot" */
+    /** The place in words: "the blue spot", "(0.950, 0.150)". */
+    where: string;
+    /** "toy_block_6MPL7NVFVU to the blue spot" */
     text: string;
+}
+
+/** Moves to confirm, in order, one cycle each (each starts the object at its start spot). */
+export interface PlanState {
+    moves: MoveState[];
+    /** "toy to the blue spot, then mug to (0.500, 0.650)" */
+    text: string;
+}
+
+/** What Claude is told of the cell with each sentence (Conversation.scene), as it is now. */
+export interface SceneState {
+    objects: { name: string; kind: string }[];
+    spots: { name: string; xy: [number, number] }[];
+    /** Where on the table a free point may be, in metres. */
+    table: { x: [number, number]; y: [number, number] };
+    /** What x and y mean, in words. */
+    frame: string;
+    current: { gripper: string; object: string; place: string };
 }
 
 /** The conversation with the cell (Conversation.state). */
 export interface ConversationState {
     /** What was said is being read: nothing else can be said until the reply. */
     waiting: boolean;
-    /** The move the last reply read, until confirmed or dismissed. */
-    proposal: MoveState | null;
+    /** The moves the last reply read, until confirmed or dismissed. */
+    proposal: PlanState | null;
+    scene: SceneState;
 }
 
 /** The viewport's cameras, and the stage's unit (ViewportCameras.state). */
@@ -90,6 +122,8 @@ export interface ViewState {
     /** The stage's unit of length as Kit's unit box names it ("m"), or "0.5 m" for one it does not
      * name; null without a stage. */
     unit: string | null;
+    /** Whether Kit draws its grid; null when that cannot be told (no viewport). */
+    grid: boolean | null;
 }
 
 /** What the controls show (CellControl.state), and the viewport's cameras. */
@@ -103,6 +137,11 @@ export interface CellState {
     pose: number;
     /** Cycles run, or the cell is being built: the controls are off. */
     busy: boolean;
+    /** For whom the cell is busy: the manual controls, or the conversation (a confirmed move); null when it is not. */
+    by: 'controls' | 'conversation' | null;
+    /** Why the manual controls are held, though the cell is not busy (Claude reads what was said); null when they
+     * are not. */
+    held: string | null;
     stopping: boolean;
     fixed_gripper: boolean;
     /** The cycle's latest step, or what the window says. */
@@ -155,23 +194,69 @@ export interface WarningEvent extends Stamped {
     text: string;
 }
 
-/** What the operator said, as the results list shows it ("you: ..."). */
+/** What the operator said: the line for a log ("you: ..."), and the sentence alone. */
 export interface SaidEvent extends Stamped {
     type: 'said';
     text: string;
+    said: string;
 }
 
-/** Claude's answer to it: the line ("Claude: ...", with why a move was not taken), the reply alone, and the move
- * proposed, if any. */
+/** One request to Claude for a sentence (pick_place/instruction_server.py): a move it made the service sent back is
+ * asked again. */
+export interface LlmTry {
+    model: string;
+    /** end_turn, or refusal (declined), max_tokens (cut off). */
+    stop: string;
+    input_tokens: number | null;
+    output_tokens: number | null;
+    /** The action as Claude wrote it; missing when it declined, or its answer was not in the agreed form. */
+    action?: unknown;
+    /** Why the service sent that move back. */
+    sent_back?: string;
+}
+
+/** How the instruction service read a sentence. */
+export interface LlmDetails {
+    model: string;
+    seconds: number;
+    tries: LlmTry[];
+}
+
+/** Claude's answer to it: the line ("Claude: ...", with why a move was not taken), the reply alone, the move
+ * proposed, if any, and how the service got it (null when it did not answer). */
 export interface ReplyEvent extends Stamped {
     type: 'reply';
     text: string;
     reply: string;
-    move: MoveState | null;
+    /** The moves proposed, in order. */
+    moves: MoveState[] | null;
     problem: string | null;
+    details: LlmDetails | null;
 }
 
-export type CellEvent = HeadingEvent | ResultEvent | WarningEvent | SaidEvent | ReplyEvent;
+/** Spots added (add_targets), each marked on the table in its colour. */
+export interface TargetsEvent extends Stamped {
+    type: 'targets';
+    text: string;
+    targets: { name: string; xy: [number, number]; colour: [number, number, number] }[];
+}
+
+/** Proposed moves confirmed: their cycles' headings and results come next. */
+export interface ConfirmedEvent extends Stamped {
+    type: 'confirmed';
+    text: string;
+    moves: MoveState[];
+}
+
+/** Proposed moves dismissed: nothing was done. */
+export interface DismissedEvent extends Stamped {
+    type: 'dismissed';
+    text: string;
+    moves: MoveState[];
+}
+
+export type CellEvent =
+    | HeadingEvent | ResultEvent | WarningEvent | TargetsEvent | SaidEvent | ReplyEvent | ConfirmedEvent | DismissedEvent;
 
 /** Kit's answer to a request, with the request's `request_id`. `ok` is missing when the request failed in
  * Kit's messaging itself. */
@@ -182,5 +267,7 @@ export interface Answer {
     state?: CellState;
     /** hello: the protocol Kit speaks, and the events so far. */
     protocol?: number;
+    /** table_point: where the point of the view is on the table (x, y in metres), even when it cannot be a spot. */
+    point?: [number, number];
     log?: CellEvent[];
 }

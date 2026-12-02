@@ -10,6 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import cell_layout  # noqa: E402
 import web_bridge  # noqa: E402
 from cell_control import BUSY, CellControl  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
@@ -167,6 +168,18 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((answer["ok"], answer["error"]), (False, "the stage has no camera /World/nothing"))
         self.assertEqual(answer["state"]["view"]["camera"], WRIST_CAMERA)
 
+    async def test_the_grid_is_turned_on_and_off_at_any_time(self):
+        self.cell.gate = asyncio.Event()
+        self.bridge.handle("run", {"n": 1})
+        answer = self.bridge.handle("grid", {"on": True})
+        self.assertEqual((answer["ok"], answer["state"]["view"]["grid"], answer["state"]["busy"]), (True, True, True))
+        self.cell.gate.set()
+        await self.control.settled()
+        self.assertFalse(self.bridge.handle("grid", {"on": False})["state"]["view"]["grid"])
+        bridge = WebBridge(self.control)
+        self.assertEqual(bridge.handle("grid", {"on": True})["error"], "no viewport to draw a grid in")
+        bridge.close()
+
     async def test_the_camera_can_be_switched_while_cycles_run(self):
         self.cell.gate = asyncio.Event()
         self.bridge.handle("run", {"n": 1})
@@ -198,7 +211,9 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
         bridge = WebBridge(self.control, lambda kind, payload: self.sent.append((kind, payload)),
                            clock=lambda: float(next(self.clock)), talk=Conversation(self.control, service))
         answer = bridge.handle("say", {"text": "toy to blue", "language": "en-GB"})
-        self.assertEqual((answer["ok"], answer["state"]["conversation"]), (True, {"waiting": True, "proposal": None}))
+        conversation = answer["state"]["conversation"]
+        self.assertEqual((answer["ok"], conversation["waiting"], conversation["proposal"]), (True, True, None))
+        self.assertEqual(conversation["scene"]["current"]["object"], "mug")
         await self.control.settled()
         self.assertEqual(service.bodies[0]["language"], "en-GB")
         self.assertEqual([p["event"]["type"] for p in self.of(EVENT)], ["said", "reply"])
@@ -209,10 +224,25 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(answer["state"]["busy"])
         self.assertIsNone(answer["state"]["conversation"]["proposal"])
         await self.control.settled()
-        self.assertEqual([p["event"]["type"] for p in self.of(EVENT)], ["said", "reply", "heading", "result"])
-        self.assertEqual([e["type"] for e in bridge.handle("hello")["log"]][-4:], ["said", "reply", "heading", "result"])
+        self.assertEqual([p["event"]["type"] for p in self.of(EVENT)], ["said", "reply", "confirmed", "heading", "result"])
+        self.assertEqual([e["type"] for e in bridge.handle("hello")["log"]][-5:], ["said", "reply", "confirmed", "heading", "result"])
         self.assertEqual(bridge.handle("dismiss")["error"], "nothing to dismiss")
         bridge.close()
+
+    async def test_targets_clicked_in_the_view_are_checked_then_added(self):
+        self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
+        self.assertEqual({k: v for k, v in self.bridge.handle("table_point", {"u": 0.6, "v": 0.3}).items() if k != "state"},
+                         {"ok": True, "point": [0.7, 0.3]})
+        answer = self.bridge.handle("add_targets", {"targets": [{"name": "T1", "x": 0.7, "y": 0.3, "colour": "#ff8000"}]})
+        self.assertTrue(answer["ok"])
+        self.assertEqual([(p["name"], p["colour"]) for p in answer["state"]["places"]][-1], ("t1", [1.0, 0.502, 0.0]))
+        await self.control.settled()
+        for args, error in [({"targets": [{"name": "t2", "x": 0.4, "y": 0.4, "colour": "orange"}]},
+                             "add_targets: 'orange' is not a colour #rrggbb"),
+                            ({"targets": [{"name": "t2", "x": 0.4}]}, "add_targets: 'y'"),
+                            ({"targets": [{"name": "t1", "x": 0.4, "y": 0.4, "colour": "#ffffff"}]}, "there is a spot 't1' already")]:
+            self.assertEqual(self.bridge.handle("add_targets", args)["error"], error)
+        self.assertEqual(list(cell_layout.added_spots()), ["t1"])
 
     async def test_without_an_instruction_service_there_is_no_conversation(self):
         self.assertIsNone(self.bridge.handle("hello")["state"]["conversation"])
