@@ -19,6 +19,9 @@ All results are **simulated**, like the grasp matrix's.
 C:\issacsim-6-2\python.bat pick_place\run_cell.py --object mug_A07RDPW843
 # headless, more cycles
 C:\issacsim-6-2\python.bat pick_place\run_cell.py --object mug_A07RDPW843 --cycles 10 --headless
+# put it somewhere else: another spot (blue, red), or any point on the table, x,y in metres
+C:\issacsim-6-2\python.bat pick_place\run_cell.py --object mug_A07RDPW843 --place blue --headless
+C:\issacsim-6-2\python.bat pick_place\run_cell.py --object mug_A07RDPW843 --place 0.6,0.0 --headless
 # several objects, one after another, then the report
 .venv\Scripts\python.exe pick_place\run_batch.py --objects toy_block_6MPL7NVFVU,mug_A07RDPW843 --cycles 6
 .venv\Scripts\python.exe pick_place\report.py
@@ -39,7 +42,8 @@ tracking and contacts for the first N steps of every move.
 
 | File | What it does |
 |---|---|
-| `cell.py` | Builds the cell: table, UR10, gripper mounted on the flange, object, place marker |
+| `cell.py` | Builds the cell: table, UR10, gripper mounted on the flange, object, place marker (moved to where the object is to go) |
+| `cell_layout.py` | Where things are on the table, without Kit: the table, the pick spot, the named place spots, and which free points the object may be put down on (`--place`; tests: `tests/test_cell_layout.py`) |
 | `planner.py` | Motion planning, as Kit's processes use it: hands everything to the planning process (cuMotion must not run in Kit's process: `docs/web-stream-cumotion-crash.md`) |
 | `cumotion_planner.py`, `planner_process.py` | cuMotion's trajectory optimizer (the UR10 plus collision spheres for the gripper, box obstacles), and the process it runs in (tests: `tests/test_planner_process.py`) |
 | `controller.py` | One pick-and-place cycle as a phase machine, stepped once per physics step; the simulation pauses while it waits for a plan |
@@ -77,11 +81,16 @@ and compared with the study's previous run:
 .venv\Scripts\python.exe pick_place\run_study.py plan pick_place\studies\benchmark.toml   # what it would run, and how long
 .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\benchmark.toml
 .venv\Scripts\python.exe pick_place\run_study.py report 3 --baseline 2   # a report again, against another run
+.venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\smolvla_wrist_rtc.toml --window   # with Isaac Sim's window, to watch
 ```
+
+`--window` opens Isaac Sim's window for each candidate. Windowed runs need not repeat headless ones
+(see [The interactive window](#the-interactive-window)), so the measured results are the headless
+runs'.
 
 A spec is a TOML file: `[fixed]` settings for every candidate and `[variables]`, lists whose every
 combination is a candidate. The keys are `run_cell.py`'s options with underscores (`gripper`,
-`object`, `seed`, `cycles`, `perception`, `look_first`, `arm_window`, `policy`, ...; `study.OPTIONS`); gripper, object, seed
+`object`, `seed`, `cycles`, `perception`, `look_first`, `arm_window`, `grasp_order`, `policy`, ...; `study.OPTIONS`); gripper, object, seed
 and cycles must be given, so the spec says everything that decides its results.
 `studies/benchmark.toml` is the cell's benchmark: the five batch objects with the 2F-140, the pose
 from the simulation and from the camera, ten cycles each (100 cycles, about 45 minutes).
@@ -217,6 +226,165 @@ frames, 0.09 GB, in 36 minutes, read back as exactly. The cycles are shorter (11
 the base's angle is 0.38 rad instead of 1.76, the elbow's 0.30 instead of 1.58. Only wrist 3 still
 varies as much (1.2 rad), with the object's yaw, as it should.
 
+### Fine-tuning SmolVLA
+
+[SmolVLA](https://huggingface.co/lerobot/smolvla_base) (450M parameters) is fine-tuned on the
+dataset with LeRobot's own trainer, in `.venv-vla`. It starts from `lerobot/smolvla_base` (0.9
+GB, downloaded once into the Hugging Face cache):
+
+```powershell
+$base = .venv-vla\Scripts\python.exe -c "from huggingface_hub import snapshot_download; print(snapshot_download('lerobot/smolvla_base'))"
+.venv-vla\Scripts\lerobot-train.exe --policy.path=$base --policy.load_vlm_weights=false --policy.push_to_hub=false `
+  --dataset.repo_id=local/pick_place_demos --dataset.root=results/lerobot/demos_forward --dataset.video_backend=pyav `
+  --rename_map='{\"observation.images.scene\": \"observation.images.camera1\", \"observation.images.wrist\": \"observation.images.camera2\"}' `
+  --batch_size=32 --steps=20000 --save_freq=2500 --seed=1000 --output_dir=results/policies/smolvla_forward
+```
+
+(The backslashes before the quotes are for Windows PowerShell 5.1, which drops bare quotes inside a
+native command's argument; PowerShell 7 needs them without.)
+
+- **What is trained.** SmolVLA is a vision-language model (SmolVLM2, its first 16 layers) that
+  reads both images, the instruction and the joints, and an action expert (100M parameters) that
+  produces the next 50 actions (5 s) by flow matching: from noise, in 10 steps, attending to the
+  language model's features. Only the action expert and the projections in and out of it are
+  trained; the vision encoder and the language model stay as they are (smolvla_base's defaults).
+  States and actions are normalised with the dataset's mean and spread.
+- **The cameras.** smolvla_base was trained with three camera slots (`camera1` to `camera3`);
+  `--rename_map` puts the scene camera in the first and the wrist camera in the second, and the
+  third is left empty. The checkpoint saves the renaming in its preprocessor, so
+  `lerobot_server.py` sends the dataset's names unchanged.
+- **Without the language model's 2 GB.** smolvla_base's config loads SmolVLM2's weights (2 GB)
+  before its own, which then replace them: its checkpoint holds every weight it uses, the 16
+  language-model layers included. `--policy.load_vlm_weights=false` skips that load; built that way
+  the policy's 500 tensors all come from smolvla_base's file, identical (checked). Only SmolVLM2's
+  config, tokenizer and image processor are downloaded (a few MB).
+- **On Windows**, `--policy.path=lerobot/smolvla_base` fails (LeRobot 0.7.0 turns it into a path,
+  `lerobot\smolvla_base`, which is not a repo id), hence the local folder.
+- **Cost on the RTX 5070** (12 GB): 0.95 s a step at batch 32, 8 to 9 GB of GPU memory, the GPU at
+  100% (reading the videos keeps up with 4 workers). 20,000 steps, about 22 passes over the 29,237
+  frames, take 5.3 hours. Each checkpoint is 1.6 GB (the policy 1.2, the optimizer's state 0.4).
+  Nothing else can use the GPU meanwhile: Isaac Sim does not fit beside it.
+
+The first run (2026-12-01, `results/policies/smolvla_forward`, 5 h 18 min): the training loss went
+from 1.6 to 0.06 in 7,000 steps and ended at 0.030, about flat over the last 3,000; the gradient's
+norm from 8.4 to 0.64. It is measured on the training frames only, so it says the
+demonstrations are imitated closely, not that the cycles will succeed; the study
+`studies/smolvla.toml` measures that, on the benchmark's start poses (seed 1, which no
+demonstration used).
+
+The evaluation (study run 9 of `smolvla`, 2026-12-01, `results/studies/smolvla-9.html`; the
+checkpoint at 20,000 steps served with `--steps 10`, code at dad3e72): **20/50 placed**, against the
+planner's 44/50 on the same start poses (benchmark run 4, pose from the simulation).
+
+| Object | SmolVLA | Planned (run 4) |
+|---|---|---|
+| mug | 6/10 | 10/10 |
+| jar | 6/10 | 10/10 |
+| lemon | 5/10 | 10/10 |
+| beer stein | 2/10 | 4/10 |
+| toy block | 1/10 | 10/10 |
+
+The policy does the whole cycle from the cameras and the joints alone: it reaches, grasps, carries,
+lets go and goes back home. Where it falls short (from the recorded episodes,
+`results/episodes/smolvla_forward_eval`):
+
+- **Precision.** The placed cycles end a median 9.2 mm from the target (the planner's under 1.5
+  mm); 14 cycles put the object down a median 27 mm off (misplaced), and 2 grasps never lifted it.
+- **Wrist 3 turned too fast** (9 safety stops: 3.2 to 4.8 rad/s against the limit of 3.14; no
+  demonstration goes above 1.6). Eight of them came 1.2 to 1.5 s into the cycle, where one chunk
+  starts turning wrist 3 one way and the next turns it back the other way. The demonstrations give
+  it reason to hesitate: the grasp the matrix picks, and with it wrist 3's angle at the grasp, jumps
+  by more than 1.5 rad between objects turned to nearly the same yaw, 2 to 16 times per object
+  (the gripper is symmetric, so a grasp and the same grasp turned half a turn both work). The arm
+  window removed that kind of choice for the arm's configuration; the grasp still has it.
+- **The table** (5 safety stops, all with the toy block, the lowest grasp: the planned tool comes
+  down to 160 to 185 mm, and one or two centimetres lower the fingers would reach the table).
+- **The done rule never fired**, so all 50 cycles ran to 40 s and their cycle times mean nothing.
+  Back home after letting go, the targets still move 9 mrad an action (median; 19 at the 90th
+  percentile, from one sampled chunk to the next and within a chunk alike), against the rule's 2
+  mrad. They do stay at home: 11 mrad from it at the median. The server now ends a cycle once the
+  targets are back near where it started (see [Driven by a policy](#driven-by-a-policy)).
+
+The second round (2026-12-01, the same checkpoint and start poses, the new done rule) tried what
+the wrist's reversals pointed at, how one chunk follows the next:
+
+| Study run | Server | Placed | Misplaced | Wrist-3 stops | Other stops | Placed cycle, median | Placed, error median |
+|---|---|---|---|---|---|---|---|
+| 10, `smolvla` | `--steps 10` | 22/50 | 14 | 9 | 4 | 10.6 s | 12.2 mm |
+| 11, `smolvla_rtc` | `--steps 10 --rtc` | 28/50 | 7 | 8 | 1 | 10.1 s | 9.1 mm |
+| 12, `smolvla_steps50` | `--steps 50` | 18/50 | 16 | 10 | 0 | 10.3 s | 11.3 mm |
+| 4, the planner | | 44/50 | 0 | | | 9.4 s | 0.6 mm |
+
+- **The done rule fired** in every placed or misplaced cycle, so the cycle times now mean
+  something: about a second longer than the planner's. (The other stops: wrist 2 twice and the
+  table twice in run 10, the table once in run 11.)
+- **Real-time chunking** placed the most, mainly by misplacing fewer (7 against 14), with the toy
+  block at 6/10 against 3. On 50 cycles a run, 28 against 22 is within the noise (the difference's
+  95% interval is about ±19 points), so it is a lead, not a result.
+- **Playing the whole chunk** (`--steps 50`) placed the fewest: five seconds without looking cost
+  precision (16 misplaced, 4 dropped).
+- **The wrist's fast turns are inside the chunk, not between chunks.** They came 1.1 to 1.7 s in
+  with every setting: with `--steps 50`, 7 of the 10 within the first chunk itself (its actions 12
+  to 17), where no chunk follows another; with `--rtc`, all 8 although each chunk was steered towards
+  the last. Sampled offline from the cycles' first observation (the arm at home), 171 of 400 first
+  chunks turn wrist 3 faster than 3.14 rad/s somewhere, mostly 0.7 to 1.4 s in; 30 denoising steps
+  instead of 10 bring that to 128 of 400. Where the chunks end up, wrist 3 is spread from 2 rad one
+  way to 2 rad the other: the two grasps half a turn apart, mixed within one sampled trajectory.
+
+The third round (2026-12-02) went at the cause: the demonstrations recorded again with the grasp
+wrist 3 turns least to (`--grasp-order wrist`, see [A cycle](#a-cycle);
+`studies/demos_wrist.toml`, study run 13, the same objects, yaws and window). **281/300 placed**
+(267 before). Wrist 3 at the grasp now jumps by more than 1.5 rad between neighbouring yaws 5 times
+over the five objects, against 44, and stays within 0.6 to 1.1 rad of home (2.2 to 3.1 before);
+turning less, a demonstration is about 10% shorter (100 frames against 110). Exported
+(`results/lerobot/demos_wrist`, 281 episodes, 28,145 frames) and fine-tuned the same way
+(`results/policies/smolvla_wrist`, 20,000 steps, 5 h 24 min, the loss down to 0.03 as before), then
+evaluated on the first round's start poses with `--steps 10` (`studies/smolvla_wrist.toml`, study
+run 14): **35/50 placed**.
+
+| Object | Run 14, `demos_wrist` | Run 10, `--steps 10` | Run 11, `--rtc` | Planned (run 4) |
+|---|---|---|---|---|
+| mug | 10/10 | 5/10 | 6/10 | 10/10 |
+| jar | 8/10 | 6/10 | 7/10 | 10/10 |
+| lemon | 7/10 | 3/10 | 3/10 | 10/10 |
+| beer stein | 6/10 | 5/10 | 6/10 | 4/10 |
+| toy block | 4/10 | 3/10 | 6/10 | 10/10 |
+| **all** | **35/50** | 22/50 | 28/50 | 44/50 |
+
+- **No wrist-3 stop** (9 in run 10). At the grasp wrist 3 is a median 0.25 rad from where the cycle
+  started (1.08 in run 10) and never more than 0.9 (11 of run 10's cycles were over 1.5); its
+  fastest turn in a cycle is a median 1.4 rad/s (1.9), over 2 rad/s in 3 cycles (22).
+- **Against run 10, 13 more placed**: +26 points, 95% interval +7 to +45, so a result, not a lead,
+  and the only change was the demonstrations. Against run 11's real-time chunking +14 (−5 to +33),
+  within the noise, and run 14 had none.
+- **Faster, not more precise.** The placed cycles take a median 8.8 s, under the planner's 9.4 (the
+  shorter demonstrations); they end a median 10.5 mm from the target, about as before, and 6 cycles
+  misplaced the object (median 25 mm off).
+- **The table is what stops it now**: 6 of the 7 safety stops, 5 of them with the toy block (3 of
+  those 2.5 s in, going down 11 to 15 mm too far towards the grasp), plus wrist 1 once (one action
+  at 17.8 rad/s, the lemon). The toy block, the lowest grasp, placed the fewest again.
+
+The same checkpoint with real-time chunking (`studies/smolvla_wrist_rtc.toml`, study run 16, run
+with `--window` to watch it; study run 15 was stopped before its first candidate): **36/50 placed**
+(mug 9, jar 10, lemon 8, beer stein 4, toy block 5).
+
+- **Real-time chunking adds nothing measurable here**: one more than run 14 (+2 points, 95%
+  interval −16 to +20). With the old demonstrations it led by 6; with these, the chunks have less to
+  disagree about. Against run 11, the old demonstrations with it, +16 (−3 to +35). There was little
+  for it to smooth in any run: where one chunk hands over to the next, the largest joint's target
+  moves a median 24 to 35 mrad, 1.2 to 1.4 times a step inside a chunk, and real-time chunking took
+  that down by only 1.6 to 2.5 mrad (runs 14 to 16, 10 to 11). The simulation waits for the policy, so
+  the delay it is built for is not there either.
+- **Fewer stops, more misplaced**: 3 safety stops, all the toy block 1 to 3 mm into the table (7 in
+  run 14), but 9 misplaced (median 49 mm off) against 6. No wrist-3 turn over 2 rad/s in any cycle.
+- The placed cycles take a median 8.5 s and end a median 7.9 mm from the target.
+- Windowed runs need not repeat headless ones (see [Studies](#studies)), so set against the
+  headless runs this one carries that too.
+
+Next: the place, the one thing no round has moved: 8 to 12 mm off when placed (the planner's 0.6),
+and 6 to 16 cycles a run misplaced. Then the beer stein, the planner's hardest too: 6 and 4 placed
+in the last two runs.
+
 ### Driven by a policy
 
 `--policy` hands the arm to a policy, the way a vision-language-action model drives it: from home,
@@ -262,12 +430,19 @@ C:\issacsim-6-2\python.bat pick_place\run_cell.py --object toy_block_6MPL7NVFVU 
   What the cell sends becomes the dataset's features (as `export_lerobot.py` names them), so the
   model sees what it was trained on; an image of another size than the training's is refused. Each
   request predicts a chunk and sends its first `--steps` actions (by default the policy's own
-  `n_action_steps`); the gripper closes where the action's last value is above 0.5. A model never
-  says it is done, so the server does: once the gripper has closed and opened again and the joint targets
-  have then stood still (within `--still-rad`, 2 mrad an action, for `--still-s`, 0.5 s), as the
-  planned cycle ends standing at home. Without that every cycle would run to `--policy-max-s`, and
-  its cycle time would mean nothing. Tested with a stand-in model, and with a tiny ACT checkpoint
-  made with random weights and served on the CPU; not yet with a fine-tuned SmolVLA.
+  `n_action_steps`); the gripper closes where the action's last value is above 0.5. `--rtc`
+  (real-time chunking, guided, for a policy that has it, SmolVLA among them) steers each new chunk,
+  while it is sampled, towards what was left of the last one, so the arm goes on the way it was
+  going where one chunk follows another instead of the next sample picking afresh. A model never
+  says it is done, so the server does: once the gripper has closed and opened again and the joint
+  targets have then stayed back where the cycle started (every joint within `--home-rad`, 0.05 rad,
+  for `--home-s`, 0.5 s), as the planned cycle ends at home. Without that every cycle would run to
+  `--policy-max-s`, and its cycle time would mean nothing. An earlier rule wanted the targets
+  standing still (2 mrad an action) and never fired with the fine-tuned SmolVLA: back home, its
+  targets keep moving about 9 mrad an action, within about 11 mrad of home. Replayed over that
+  evaluation's 50 recorded cycles, the start-pose rule fires in all 34 placed or misplaced ones, 8.6
+  to 18.6 s in, and never before the release. Tested with a stand-in model, and with
+  a tiny ACT checkpoint made with random weights and served on the CPU.
 
 A study compares them with a variable: `policy = ["planned", "replay:results/episodes"]`.
 
@@ -447,6 +622,15 @@ The measured results are the headless batches'.
   code), turned about the vertical by up to 90° and shifted by up to 3 cm, seeded per cycle. The
   stored grasps are moved with it.
 - **Pick spot** (0.75, −0.35) and **place spot** (0.75, 0.35), 0.7 m apart, in front of the robot.
+  The place spot is the green one, the default (the benchmark's and the demonstrations'). `--place`
+  names another, blue (0.50, 0.55) or red (0.95, 0.05), or any point on the table 8 cm or more inside
+  its edge and 0.3 m or more from the arm's base (`cell_layout.py`). The cell has one place marker,
+  moved there in the spot's colour (white for a free point), so on the green spot the scene and every
+  cycle are as before: 10 mug cycles matched an earlier run's in every column, down to the grasp and
+  the cycle time (run 136 against run 95). With the mug, 5/5 were placed on blue, 5/5 on red, 5/5 at
+  (0.6, 0.0) and 2/2 on blue with the camera, within 1.2 mm (2026-12-01, runs 137-140). Each cycle
+  stores its target (`place_x`, `place_y`); the instruction recorded with an episode stays "put it on
+  the place marker", and its meta has the target as `place_xy`.
 - **Physics**: PhysX on the CPU at 60 steps a second, the matrix's step (see 4 below on the solver).
 
 ## A cycle
@@ -503,6 +687,26 @@ stein's). The one object that did worse is the beer stein from the simulation's 
 the side grasp 33 it had chosen three times before was no longer chosen. With the camera the same
 object did better, 9/10 from 7/10. The toy block's two camera failures are new: the tool fell 22
 mm behind the lower's path in one cycle, and ended 6 mm off in the other.
+
+Which robust grasp is taken is left to the planner too (`--grasp-order planner`, the default): it
+takes whichever it reaches best, which the cameras cannot see. With the window, in the forward
+demonstrations, wrist 3 at the grasp still jumped by more than 1.5 rad between objects turned to
+nearly the same yaw, 2 to 16 times per object, each time to another grasp of the matrix (6 to 8 or
+more used per object), and a SmolVLA trained on them turned wrist 3 too fast in the middle of its
+chunks (see [Fine-tuning SmolVLA](#fine-tuning-smolvla)). `--grasp-order wrist` tries them one at a
+time instead, the one wrist 3 turns least to from home first, grasps from the side (the approach
+within about 17° of horizontal) last (`grasp_order.py`). The turn is predicted from the grasp's pose
+without inverse kinematics: the tool's x axis' angle about its own axis, from the arm's sideways
+axis, calibrated on the tool's pose at home. For the grasps the demonstrations used from above it
+is within 0.02 rad of the recorded wrist 3 (median; 0.08 at the 90th percentile, 0.22 at most); the
+planner's own choice was the least-turn one in 16% of them. Ranked so, offline over each object's
+yaws from -90 to 90° (2° apart), the first choice keeps wrist 3 within 0.6 (the lemon) to 1.2 rad
+(the toy block) of home and changes grasp at 4 to 13 fixed yaws, jumping 1.2 to 2.3 rad at most:
+where the next grasp takes over, not at random. (Whether the planner reaches it is only known in
+the cell; where it does not, the next is taken.) Recorded so (`studies/demos_wrist.toml`, 281/300
+placed), wrist 3 at the grasp jumped by more than 1.5 rad 5 times over the five objects instead of
+44, and a SmolVLA trained on them placed 35/50 against 22/50 (see
+[Fine-tuning SmolVLA](#fine-tuning-smolvla)).
 
 ## What it took to make it work
 

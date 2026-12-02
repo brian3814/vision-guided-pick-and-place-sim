@@ -55,6 +55,10 @@ def parser(description: str, db_default: str, headless_option: bool = True) -> a
                    help="the joint ranges the planner may use: 'forward', the arm's configuration at home (facing the "
                         "table, elbow up, wrist down, cell.ARM_WINDOW), so that every cycle moves alike; 'full', the "
                         "UR10's own ranges, as the cell planned before 2026-11-30")
+    p.add_argument("--grasp-order", choices=["planner", "wrist"], default="planner",
+                   help="which robust grasp to take: 'planner', whichever the planner reaches best; 'wrist', the one wrist 3 "
+                        "turns least to from home that can be planned, tried one at a time (grasp_order.py), so that the "
+                        "choice follows the object's pose as the cameras see it")
     p.add_argument("--look-first", action="store_true",
                    help="truth: move to the camera's look pose before choosing a grasp, with the camera's housing in "
                         "the planner's model, as in the camera mode (to compare the two on equal terms)")

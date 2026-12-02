@@ -19,11 +19,20 @@ An image of another size than the policy was trained on is refused; the sizes ar
 from where the checkpoint's train_config.json says it is (see trained_image_shapes).
 
 Each /act predicts a chunk and sends its first --steps actions (by default the policy's own
-n_action_steps); the cell plays them a tenth of a second each and asks again. The policy never says
-it is done; the server does: once the gripper has closed and opened again (the object let go) and
-the joint targets have then stayed within --still-rad of each other for --still-s (the planned
-cycle ends at home, standing). Without that the cell would run every cycle to --policy-max-s, and
-its cycle times would mean nothing.
+n_action_steps); the cell plays them a tenth of a second each and asks again. Where one chunk's
+actions end and the next one's begin, the two need not agree: a policy that learnt two ways of doing
+the same thing (two grasps half a turn of the wrist apart) can pick one, then the other. With --rtc
+(real-time chunking, guided: LeRobot's RTCProcessor, for policies that have it, SmolVLA among them)
+each new chunk is steered, while it is sampled, towards what was left of the last one, most strongly
+at its start; the simulation is paused while the policy thinks, so no action is played meanwhile
+(an inference delay of 0).
+
+The policy never says it is done; the server does: once the gripper has closed and opened again (the
+object let go) and the joint targets have then stayed within --home-rad of where the arm stood at the
+cycle's first request for --home-s (the planned cycle ends there, at home). Without that the cell would
+run every cycle to --policy-max-s, and its cycle times would mean nothing. A rule that wanted the
+targets standing still instead never fired: a SmolVLA back at home keeps them moving by about 9 mrad
+an action, all within about 11 mrad of home.
 """
 
 from __future__ import annotations
@@ -32,6 +41,7 @@ import argparse
 import json
 import pathlib
 import sys
+from typing import Any
 
 import numpy as np
 
@@ -78,19 +88,22 @@ def size(shape: tuple) -> str:
 class Model:
     """What LeRobotPolicy needs of a model: reset() at a cycle's start, and chunk() the actions
     (n, 7) from one observation, as named in the dataset ({SCENE, WRIST: uint8 HWC, STATE: float32
-    (7,)}) and the instruction. LeRobotModel is the real one; the tests use a stand-in."""
+    (7,)}) and the instruction. played: how many of the last chunk's actions the cell has played
+    since it was given (None for a cycle's first). LeRobotModel is the real one; the tests use a
+    stand-in."""
 
     def reset(self) -> None:
         pass
 
-    def chunk(self, observation: dict[str, np.ndarray], task: str) -> np.ndarray:
+    def chunk(self, observation: dict[str, np.ndarray], task: str, played: int | None = None) -> np.ndarray:
         raise NotImplementedError
 
 
 class LeRobotModel(Model):
-    """A LeRobot checkpoint, with the processors saved beside it (normalisation, tokenizer)."""
+    """A LeRobot checkpoint, with the processors saved beside it (normalisation, tokenizer).
+    rtc: steer each chunk towards what is left of the last one (see the module's docstring)."""
 
-    def __init__(self, checkpoint: pathlib.Path, device: str | None = None):
+    def __init__(self, checkpoint: pathlib.Path, device: str | None = None, rtc: bool = False):
         import torch
         from lerobot.configs.policies import PreTrainedConfig
         from lerobot.policies.factory import get_policy_class, make_pre_post_processors
@@ -108,11 +121,21 @@ class LeRobotModel(Model):
         # (H, W, C) of each image as trained on, for clear errors when the cell sends another size
         self.image_shapes, self.image_source = trained_image_shapes(
             pathlib.Path(checkpoint), {k: tuple(f.shape) for k, f in config.input_features.items()})
+        self.rtc = rtc
+        if rtc:
+            if not (callable(getattr(self.policy, "supports_rtc", None)) and self.policy.supports_rtc()):
+                raise ValueError(f"a {config.type} policy has no real-time chunking")
+            from lerobot.policies.rtc.configuration_rtc import RTCConfig
+
+            config.rtc_config = RTCConfig()  # guided, LeRobot's defaults; the horizon is given with each chunk
+            self.policy.init_rtc_processor()
+        self.last: Any = None  # the last chunk in the policy's own (normalised) terms, a tensor, for rtc
 
     def reset(self) -> None:
         self.policy.reset()
+        self.last = None
 
-    def chunk(self, observation: dict[str, np.ndarray], task: str) -> np.ndarray:
+    def chunk(self, observation: dict[str, np.ndarray], task: str, played: int | None = None) -> np.ndarray:
         from lerobot.policies.utils import prepare_observation_for_inference
         from lerobot.processor import policy_output_to_transition, transition_to_policy_action
 
@@ -120,19 +143,27 @@ class LeRobotModel(Model):
             if observation[key].shape != shape:
                 raise policy.PolicyError(f"{CAMERAS[key]} is {size(observation[key].shape)}; the policy was "
                                          f"trained on {size(shape)}")
-        with self.torch.inference_mode():
+        steer = {}
+        if self.rtc and self.last is not None and played is not None and played < len(self.last):
+            left = self.last[played:]  # what the cell would have played next, all of it steered towards
+            steer = {"inference_delay": 0, "prev_chunk_left_over": left, "execution_horizon": len(left)}
+        # guided rtc takes gradients while sampling: no inference mode, as LeRobot's own loop does it
+        with self.torch.inference_mode(not self.rtc), self.torch.no_grad():
             batch = prepare_observation_for_inference(dict(observation), self.torch.device(self.device), task)
-            actions = self.policy.predict_action_chunk(self.pre(batch))
-            actions = self.post(transition_to_policy_action(policy_output_to_transition(actions)))
+            actions = self.policy.predict_action_chunk(self.pre(batch), **steer)
+            actions = transition_to_policy_action(policy_output_to_transition(actions))
+            if self.rtc:
+                self.last = actions[0].detach().clone()  # before the postprocessor, which may change it in place
+            actions = self.post(actions)
         return actions[0].float().cpu().numpy()
 
 
 class LeRobotPolicy(policy.Policy):
     """The protocol's side of a Model: observations in, chunks of actions out, and when it is done."""
 
-    def __init__(self, model: Model, steps: int | None = None, still_rad: float = 0.002, still_s: float = 0.5):
+    def __init__(self, model: Model, steps: int | None = None, home_rad: float = 0.05, home_s: float = 0.5):
         self.model, self.steps = model, steps
-        self.still_rad, self.still_for = still_rad, max(1, round(still_s / INTERVAL_S))
+        self.home_rad, self.home_for = home_rad, max(1, round(home_s / INTERVAL_S))
         self.started = False
         self.clear()
 
@@ -143,8 +174,9 @@ class LeRobotPolicy(policy.Policy):
 
     def clear(self) -> None:
         self.closed = self.released = self.finished = False
-        self.last: np.ndarray | None = None  # the last joint target sent
-        self.still = 0  # actions in a row since the release that moved the joints less than still_rad
+        self.start: np.ndarray | None = None  # the joints at the cycle's first request
+        self.played: int | None = None  # actions sent with the last chunk
+        self.home = 0  # actions in a row since the release with every joint target within home_rad of start
 
     @staticmethod
     def observation(obs: dict) -> dict[str, np.ndarray]:
@@ -165,7 +197,10 @@ class LeRobotPolicy(policy.Policy):
             raise policy.PolicyError("act before reset")
         if self.finished:
             return {"actions": [], "done": True}
-        chunk = np.asarray(self.model.chunk(self.observation(obs), obs["instruction"]), dtype=float)
+        observation = self.observation(obs)
+        if self.start is None:
+            self.start = observation[STATE][:6].astype(float)
+        chunk = np.asarray(self.model.chunk(observation, obs["instruction"], self.played), dtype=float)
         if chunk.ndim != 2 or chunk.shape[1] != 7 or not len(chunk) or not np.isfinite(chunk).all():
             raise policy.PolicyError(f"the model gave actions of shape {chunk.shape}, not (n, 7) and finite")
         steps = self.steps or getattr(self.model, "steps", None) or len(chunk)
@@ -176,6 +211,7 @@ class LeRobotPolicy(policy.Policy):
             if self.done_after(q, close):
                 self.finished = True
                 break
+        self.played = len(actions)
         return {"actions": actions, "done": self.finished}
 
     def done_after(self, q: np.ndarray, close: bool) -> bool:
@@ -184,12 +220,10 @@ class LeRobotPolicy(policy.Policy):
             self.closed = True
         elif self.closed:
             self.released = True
-        moved = None if self.last is None else float(np.max(np.abs(q - self.last)))
-        self.last = q
-        if not self.released or moved is None:
+        if not self.released:
             return False
-        self.still = self.still + 1 if moved < self.still_rad else 0
-        return self.still >= self.still_for
+        self.home = self.home + 1 if float(np.max(np.abs(q - self.start))) < self.home_rad else 0
+        return self.home >= self.home_for
 
 
 def main() -> None:
@@ -199,14 +233,20 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--device", help="cuda or cpu (default: cuda if there is one)")
     p.add_argument("--steps", type=int, help="actions sent per request (default: the policy's n_action_steps)")
-    p.add_argument("--still-rad", type=float, default=0.002, help="done: joint targets within this, per action, ...")
-    p.add_argument("--still-s", type=float, default=0.5, help="... for this long, after the gripper let go")
+    p.add_argument("--rtc", action="store_true", help="real-time chunking: steer each chunk towards what is left of the last")
+    p.add_argument("--home-rad", type=float, default=0.05,
+                   help="done: every joint target within this of where the cycle started (rad), ...")
+    p.add_argument("--home-s", type=float, default=0.5, help="... for this long, after the gripper let go")
     a = p.parse_args()
     if not (a.checkpoint / "config.json").is_file():
         sys.exit(f"{a.checkpoint} has no config.json: give the pretrained_model folder of a checkpoint")
-    model = LeRobotModel(a.checkpoint, a.device)
-    srv = policy.server(LeRobotPolicy(model, a.steps, a.still_rad, a.still_s), a.host, a.port)
-    print(f"[policy] {model.config.type} {a.checkpoint} on {model.device}, {a.steps or model.steps} actions a request,"
+    try:
+        model = LeRobotModel(a.checkpoint, a.device, rtc=a.rtc)
+    except ValueError as e:
+        sys.exit(str(e))
+    srv = policy.server(LeRobotPolicy(model, a.steps, a.home_rad, a.home_s), a.host, a.port)
+    print(f"[policy] {model.config.type} {a.checkpoint} on {model.device}, {a.steps or model.steps} actions a request"
+          f"{', real-time chunking' if a.rtc else ''}, done back within {a.home_rad} rad of the start for {a.home_s} s,"
           f" at http://{a.host}:{srv.server_address[1]}", flush=True)
     if model.image_shapes:
         sizes = ", ".join(f"{CAMERAS[k]} {size(s)}" for k, s in model.image_shapes.items())

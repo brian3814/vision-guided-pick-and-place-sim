@@ -1,0 +1,19 @@
+# smolvla.toml with the whole chunk played before the policy is asked again (50 actions, five
+# seconds): fewer places where one chunk follows another, so fewer chances to switch between the two
+# grasps the demonstrations hold half a turn of the wrist apart; but five seconds without looking.
+#
+#   .venv-vla\Scripts\python.exe pick_place\lerobot_server.py results\policies\smolvla_forward\checkpoints\020000\pretrained_model --steps 50
+#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\smolvla_steps50.toml --baseline <smolvla's study run>
+
+name = "smolvla_steps50"
+description = "SmolVLA fine-tuned on the forward demos drives the cell, the whole 50-action chunk a request."
+
+[fixed]
+gripper = "robotiq_2f_140"
+seed = 1
+cycles = 10
+policy = "http://127.0.0.1:8765"
+record = "results/episodes/smolvla_steps50"
+
+[variables]
+object = ["toy_block_6MPL7NVFVU", "mug_A07RDPW843", "jar_2CKZZHE3PV", "beer_stein_K58BL2P1CR", "lemon_8SUCD6125H"]

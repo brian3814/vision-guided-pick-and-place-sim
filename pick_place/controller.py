@@ -40,6 +40,7 @@ import omni.physx
 import camera_model
 import cell
 import gm_config
+import grasp_order as grasp_order_mod
 import perception
 import planner as planner_mod
 
@@ -149,14 +150,19 @@ class Cycle:
     grasp choice starts where it does with the camera (for comparisons).
     assumed: blind, without a Vision: (body pose, place shift) the robot takes for granted instead
     of the true ones, those of the object's nominal start pose. Grasps, the planner's obstacle and
-    the place pose come from them; no slip correction (it needs the true pose)."""
+    the place pose come from them; no slip correction (it needs the true pose).
+    grasp_order: "planner", the planner picks whichever robust grasp it reaches best; "wrist", they
+    are tried one at a time, the one wrist 3 turns least to from home first (grasp_order.py)."""
 
     def __init__(self, robot, c: cell.Cell, plan: planner_mod.Planner, grasps: list[dict],
                  object_start: np.ndarray, place_shift: np.ndarray, dt: float, speed: float = SPEED,
                  on_phase=None, vision: Vision | None = None, slip_correction: bool = True,
-                 look_first: bool = False, assumed: tuple[np.ndarray, np.ndarray] | None = None):
+                 look_first: bool = False, assumed: tuple[np.ndarray, np.ndarray] | None = None,
+                 grasp_order: str = "planner"):
         assert vision is None or assumed is None
+        assert grasp_order in ("planner", "wrist")
         self.robot, self.cell, self.planner, self.grasps = robot, c, plan, grasps
+        self.grasp_order = grasp_order
         self.on_phase = on_phase  # called with each phase's name when it ends (e.g. to take a picture)
         self.object_start, self.place_shift, self.dt, self.speed = object_start, place_shift, dt, speed
         self.vision, self.slip_correction = vision, slip_correction and vision is None and assumed is None
@@ -417,24 +423,40 @@ class Cycle:
         pl.add_cuboid("object", size=[s + 0.02 for s in size], pose=seen @ translation(list(centre)))
 
         # 1. Choose a grasp: the planner picks the robust grasp whose pre-grasp pose it reaches
-        # best; then every straight move of the cycle is planned from there before the arm moves.
-        # If one cannot be planned, that grasp is ruled out and the planner picks again.
+        # best (or, with grasp_order "wrist", is given them one at a time, the least turn of wrist 3
+        # from home first); then every straight move of the cycle is planned from there before the
+        # arm moves. If one cannot be planned, that grasp is ruled out and the next is tried.
         pre = [backed(g, PRE_GRASP_M) for g in grasps]
+        order, turn = None, None
+        if self.grasp_order == "wrist":
+            turn = grasp_order_mod.WristTurn(pl.tool_pose(cell.HOME_Q), cell.HOME_Q)
+            order = grasp_order_mod.by_wrist_turn(pre, turn)
         ruled_out: dict[int, str] = {}
         while True:
-            candidates = [i for i in range(len(grasps)) if i not in ruled_out]
+            if order is None:
+                candidates = [i for i in range(len(grasps)) if i not in ruled_out]
+            else:
+                candidates = [i for i in order if i not in ruled_out][:1]
             pl.set_enabled("table", True)
             pl.set_enabled("object", True)
             p = None
             if candidates:
                 p = yield from self.plan("to pre-grasp", lambda q: pl.plan_goalset(q, [pre[i] for i in candidates]))
+            if p is None and order is not None and candidates and len(ruled_out) < MAX_GRASP_TRIES:
+                ruled_out[candidates[0]] = "pre-grasp"
+                self.log(f"grasp {self.grasps[candidates[0]]['index']}: no motion to its pre-grasp; trying the next")
+                continue
             if p is None or len(ruled_out) >= MAX_GRASP_TRIES:
                 r["rejected_grasps"] = len(ruled_out)
-                if p is not None:
+                reasons = ", ".join(sorted(set(ruled_out.values())))
+                if order is not None:
+                    detail = (f"gave up after ruling out the {len(ruled_out)} of {len(grasps)} robust grasps with the "
+                              f"least wrist turn ({reasons})")
+                elif p is not None:
                     detail = f"gave up after ruling out {len(ruled_out)} grasps"
                 elif ruled_out:
                     detail = (f"{len(ruled_out)} of {len(grasps)} robust grasps ruled out by a later move "
-                              f"({', '.join(sorted(set(ruled_out.values())))}); no motion to any other")
+                              f"({reasons}); no motion to any other")
                 else:
                     detail = f"no motion to any of {len(grasps)} robust grasps"
                 return self.fail("unreachable", detail)
@@ -446,7 +468,9 @@ class Cycle:
             self.log(f"grasp {self.grasps[chosen]['index']}: its {blocked} cannot be planned; choosing another")
         choice, grasp = self.grasps[chosen], grasps[chosen]
         r["grasp_index"], r["approach_z"], r["rejected_grasps"] = choice["index"], choice["approach_z"], len(ruled_out)
-        self.log(f"grasp {choice['index']} (approach z {choice['approach_z']:.2f}) of {len(grasps)}")
+        self.log(f"grasp {choice['index']} (approach z {choice['approach_z']:.2f}) of {len(grasps)}"
+                 + (f", wrist 3 turns {turn(pre[chosen]):+.2f} rad (planned {p.final()[5] - cell.HOME_Q[5]:+.2f})"
+                    if turn is not None else ""))
         yield from self.follow(p, pre[chosen], "to pre-grasp")
         if r["outcome"]:
             return

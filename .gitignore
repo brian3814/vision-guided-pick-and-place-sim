@@ -25,6 +25,7 @@ results/logs/
 results/studies/
 results/episodes/
 results/lerobot/
+results/policies/
 results/perception/captures/
 results/perception/overlays/
 *.sqlite-wal

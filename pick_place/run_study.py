@@ -3,6 +3,7 @@ Sim process after another; then the report, ranked and compared with the study's
 
     .venv/Scripts/python.exe pick_place/run_study.py plan pick_place/studies/benchmark.toml   # what it would run
     .venv/Scripts/python.exe pick_place/run_study.py run pick_place/studies/benchmark.toml
+    .venv/Scripts/python.exe pick_place/run_study.py run pick_place/studies/benchmark.toml --window   # to watch it
     .venv/Scripts/python.exe pick_place/run_study.py report 3 --baseline 2                   # again, from the database
 
 The report goes to results/studies/<name>-<run>.html, and the same content as JSON next to it. The
@@ -54,10 +55,12 @@ def cell_run_from_log(text: str) -> int | None:
     return int(found[-1]) if found else None
 
 
-def run_candidate(candidate: dict, isaac_sim: pathlib.Path, db: str, log_path: pathlib.Path) -> int | None:
-    """One candidate: run_cell.py headless in its own Isaac Sim process. Returns its cell run."""
+def run_candidate(candidate: dict, isaac_sim: pathlib.Path, db: str, log_path: pathlib.Path,
+                  window: bool = False) -> int | None:
+    """One candidate: run_cell.py in its own Isaac Sim process, headless unless the window is asked
+    for. Returns its cell run."""
     cmd = ["cmd", "/c", str(isaac_sim / "python.bat"), str(ROOT / "pick_place/run_cell.py"),
-           *study.cell_options(candidate), "--headless", "--db", db]
+           *study.cell_options(candidate), *([] if window else ["--headless"]), "--db", db]
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8", errors="replace") as log:
         proc = subprocess.Popen(cmd, cwd=ROOT, env=dict(os.environ, OMNI_KIT_ACCEPT_EULA="YES"), stdout=log,
@@ -122,7 +125,9 @@ def main() -> int:
     p_run.add_argument("spec")
     p_run.add_argument("--isaac-sim", default=os.environ.get("ISAAC_SIM_DIR", r"C:\issacsim-6-2"))
     p_run.add_argument("--baseline", default="latest", help="'latest' (default), a study run id, or 'none'")
-    p_report = sub.add_parser("report", help="write a study run's report again")
+    p_run.add_argument("--window", action="store_true",
+                       help="open Isaac Sim's window for each candidate, to watch it (windowed runs need not repeat headless ones)")
+    p_report =sub.add_parser("report", help="write a study run's report again")
     p_report.add_argument("study_run", type=int)
     p_report.add_argument("--baseline", default="latest", help="'latest' (default), a study run id, or 'none'")
     args = parser.parse_args()
@@ -167,11 +172,12 @@ def command(args, conn) -> int:
     commit, dirty = git_state()
     run_id = study.start_run(conn, spec, commit, dirty, now())
     print(f"study {spec.name}, run {run_id}: {len(candidates)} candidates"
+          + (", with Isaac Sim's window" if args.window else "")
           + (" (tracked files differ from the commit)" if dirty else ""), flush=True)
     for i, c in enumerate(candidates, 1):
         log_path = ROOT / f"results/logs/study_{spec.name}_{run_id}_{i}.log"
         t0 = time.perf_counter()
-        cell_run = run_candidate(c, pathlib.Path(args.isaac_sim), args.db, log_path)
+        cell_run = run_candidate(c, pathlib.Path(args.isaac_sim), args.db, log_path, window=args.window)
         if cell_run is not None:
             row = conn.execute("SELECT gripper, object FROM cell_runs WHERE run_id=?", (cell_run,)).fetchone()
             if row is None or (row["gripper"], row["object"]) != (c["gripper"], c["object"]):

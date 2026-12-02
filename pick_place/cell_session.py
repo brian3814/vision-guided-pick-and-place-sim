@@ -323,6 +323,8 @@ class CellSession:
             settings.update(policy=a.policy, policy_hz=a.policy_hz, policy_max_s=a.policy_max_s)
         if getattr(a, "arm_window", "full") != "full":  # the runs before 2026-11-30 planned with the full ranges
             settings.update(arm_window=a.arm_window)
+        if getattr(a, "grasp_order", "planner") != "planner":  # nor did they store how the grasp was chosen
+            settings.update(grasp_order=a.grasp_order)
         settings.update(extra)
         version = (pathlib.Path(sys.executable).resolve().parents[2] / "VERSION")
         self.run_id = self.conn.execute(
@@ -395,7 +397,8 @@ class CellSession:
         else:
             cyc = controller.Cycle(self.robot, self.cell, self.planner, cycle_grasps, object_start, place_shift, gm_config.DT,
                                    a.speed, on_phase, vision=vision, slip_correction=not a.no_slip_correction,
-                                   look_first=a.look_first or a.perception == "blind", assumed=assumed)
+                                   look_first=a.look_first or a.perception == "blind", assumed=assumed,
+                                   grasp_order=getattr(a, "grasp_order", "planner"))
         if on_log:
             cycle_log = cyc.log
             cyc.log = lambda msg: (cycle_log(msg), on_log(msg))
@@ -408,7 +411,7 @@ class CellSession:
             rec = recorder.Recorder(max(1, round(1.0 / (a.record_hz * gm_config.DT))), gm_config.DT, {
                 "object": self.object_name, "gripper": self.gripper, "seed": a.seed, "cycle": i,
                 "perception": a.perception, "policy": getattr(a, "policy", "planned"),
-                "arm_window": getattr(a, "arm_window", "full"),
+                "arm_window": getattr(a, "arm_window", "full"), "grasp_order": getattr(a, "grasp_order", "planner"),
                 "instruction": recorder.instruction(self.object_name),
                 "yaw_deg": round(yaw, 2), "pick_xy": [round(float(pick[0]), 4), round(float(pick[1]), 4)],
                 "place_xy": [round(float(v), 4) for v in target],

@@ -1,0 +1,19 @@
+# smolvla.toml for the SmolVLA fine-tuned on demos_wrist.toml's demonstrations (the grasp chosen by
+# the least turn of wrist 3, results/lerobot/demos_wrist): the same five objects and start poses,
+# ten actions a request. Compare with smolvla's study run 10 (the policy trained on demos.toml's).
+#
+#   .venv-vla\Scripts\python.exe pick_place\lerobot_server.py results\policies\smolvla_wrist\checkpoints\020000\pretrained_model --steps 10
+#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\smolvla_wrist.toml --baseline 10
+
+name = "smolvla_wrist"
+description = "SmolVLA fine-tuned on the least-wrist-turn demos drives the cell, ten actions a request."
+
+[fixed]
+gripper = "robotiq_2f_140"
+seed = 1
+cycles = 10
+policy = "http://127.0.0.1:8765"
+record = "results/episodes/smolvla_wrist_steps10"
+
+[variables]
+object = ["toy_block_6MPL7NVFVU", "mug_A07RDPW843", "jar_2CKZZHE3PV", "beer_stein_K58BL2P1CR", "lemon_8SUCD6125H"]

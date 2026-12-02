@@ -1,0 +1,19 @@
+# smolvla.toml with real-time chunking: still ten actions a request, but each chunk is steered,
+# while it is sampled, towards the 40 actions left of the last one (most strongly at its start), so
+# it goes on the way the last was going instead of picking afresh.
+#
+#   .venv-vla\Scripts\python.exe pick_place\lerobot_server.py results\policies\smolvla_forward\checkpoints\020000\pretrained_model --steps 10 --rtc
+#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\smolvla_rtc.toml --baseline <smolvla's study run>
+
+name = "smolvla_rtc"
+description = "SmolVLA fine-tuned on the forward demos drives the cell, ten actions a request, real-time chunking."
+
+[fixed]
+gripper = "robotiq_2f_140"
+seed = 1
+cycles = 10
+policy = "http://127.0.0.1:8765"
+record = "results/episodes/smolvla_rtc"
+
+[variables]
+object = ["toy_block_6MPL7NVFVU", "mug_A07RDPW843", "jar_2CKZZHE3PV", "beer_stein_K58BL2P1CR", "lemon_8SUCD6125H"]

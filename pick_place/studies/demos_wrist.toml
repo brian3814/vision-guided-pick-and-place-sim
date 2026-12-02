@@ -1,0 +1,22 @@
+# demos.toml with the grasp chosen consistently: the robust grasp wrist 3 turns least to from home
+# that can be planned (grasp_order wrist, grasp_order.py), instead of whichever the planner reaches
+# best. In demos.toml's recording (results/episodes/demos_forward) wrist 3 at the grasp jumped by
+# more than 1.5 rad between objects turned to nearly the same yaw, 2 to 16 times per object, each
+# time to another grasp; the SmolVLA trained on it turned wrist 3 faster than its limit in the middle
+# of its chunks, between the two. Same objects, seeds and cycles: 300, about 3 hours.
+#
+#   .venv\Scripts\python.exe pick_place\run_study.py run pick_place\studies\demos_wrist.toml
+
+name = "demos_wrist"
+description = "Demonstrations for a VLA with the grasp chosen by the least turn of wrist 3: the planned cycle on six unseen seeds."
+
+[fixed]
+gripper = "robotiq_2f_140"
+cycles = 10
+arm_window = "forward"
+grasp_order = "wrist"
+record = "results/episodes/demos_wrist"
+
+[variables]
+object = ["toy_block_6MPL7NVFVU", "mug_A07RDPW843", "jar_2CKZZHE3PV", "beer_stein_K58BL2P1CR", "lemon_8SUCD6125H"]
+seed = [2, 3, 4, 5, 6, 7]

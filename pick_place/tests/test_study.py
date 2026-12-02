@@ -243,12 +243,14 @@ class RunStudyTest(unittest.TestCase):
         self.spec_path.write_text('name = "bench"\n[fixed]\ngripper = "robotiq_2f_140"\nseed = 1\ncycles = 4\n'
                                   '[variables]\nobject = ["block", "mug"]\n', encoding="utf-8")
         self.outcomes = {"block": [P, P, P, P], "mug": [P, P, D, P]}
+        self.windows: list[bool] = []
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def run_cli(self, *argv) -> tuple[int, str]:
-        def fake_run_candidate(candidate, isaac_sim, db, log_path):
+        def fake_run_candidate(candidate, isaac_sim, db, log_path, window=False):
+            self.windows.append(window)
             conn = study.connect(db)
             try:
                 if candidate["object"] not in self.outcomes:
@@ -291,6 +293,14 @@ class RunStudyTest(unittest.TestCase):
         status, text = self.run_cli("run", str(self.spec_path), "--baseline", "none")
         self.assertEqual(status, 2, text)
         self.assertIn("did not finish: object=mug", text)
+
+    def test_headless_unless_the_window_is_asked_for(self):
+        status, text = self.run_cli("run", str(self.spec_path))
+        self.assertEqual((status, self.windows), (0, [False, False]), text)
+        self.assertNotIn("window", text)
+        status, text = self.run_cli("run", str(self.spec_path), "--window")
+        self.assertEqual((status, self.windows[2:]), (0, [True, True]), text)
+        self.assertIn("run 2: 2 candidates, with Isaac Sim's window", text)
 
     def test_plan_runs_nothing_and_a_bad_spec_exits_with_3(self):
         status, text = self.run_cli("plan", str(self.spec_path))
