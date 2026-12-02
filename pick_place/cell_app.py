@@ -132,6 +132,29 @@ def offered_objects(gripper: str) -> cell_control.Offer:
     return [n for n in names if counts[n] > 0], counts, tested
 
 
+TARGETS = "/World/Targets"
+TARGET_RADIUS_M = 0.05  # the place marker's is 0.07
+
+
+def draw_targets(stage) -> None:
+    """The added spots' markers (cell_layout.added_spots), each a flat disc in its colour; the ones
+    there before go."""
+    from pxr import Tf
+
+    stage.RemovePrim(TARGETS)
+    targets = cell_layout.added_spots()
+    if not targets:
+        return
+    UsdGeom.Scope.Define(stage, TARGETS)
+    for name, ((x, y), colour) in targets.items():
+        disc = UsdGeom.Cylinder.Define(stage, f"{TARGETS}/{Tf.MakeValidIdentifier(name)}")
+        disc.CreateRadiusAttr(TARGET_RADIUS_M)
+        disc.CreateHeightAttr(0.001)
+        disc.CreateAxisAttr("Z")
+        disc.AddTranslateOp().Set(Gf.Vec3d(x, y, 0.0003))  # under the place marker (0.0006)
+        disc.CreateDisplayColorAttr([Gf.Vec3f(*colour)])
+
+
 class KitCell:
     """The cell in Isaac Sim, as cell_control.CellControl uses it: a CellSession, the objects' rest
     mounts (rests: gripper -> object -> mount), and the simulation's timeline. Every change to the
@@ -166,6 +189,13 @@ class KitCell:
         await stop_simulation()
         self.session.set_place(place)
 
+    async def show_targets(self) -> None:
+        """A marker on each spot added while the window runs, in its colour, under TARGETS: a
+        smaller disc than the place marker, which covers it when the object is to go there. Visual
+        only, as the place marker."""
+        await stop_simulation()
+        draw_targets(self.session.cell.stage)
+
     async def load_object(self, name: str) -> bool:
         s = self.session
         await stop_simulation()
@@ -177,7 +207,9 @@ class KitCell:
         await stop_simulation()
         s.finish_run()
         await next_update()  # show the status first
-        return await s.build(name, self.rests[gripper][name], gripper=gripper)
+        built = await s.build(name, self.rests[gripper][name], gripper=gripper)
+        draw_targets(s.cell.stage)  # a new stage: the added spots' markers again
+        return built
 
     async def show(self, pose: int) -> tuple[float, tuple[float, float]]:
         """The object at the start pose, the arm at home. The stage holds the arm at zero joint angles
@@ -259,14 +291,13 @@ class Panel:
                                  style={"color": DIM})
                     with ui.HStack(spacing=6, height=0):  # one row: the results list keeps its room
                         ui.Label("Place", width=0)
-                        self.spots = [p["name"] for p in state["places"]]  # then a point, given by x and y
-                        self.place_combo = ui.ComboBox(0, *[p["text"] for p in state["places"]], "a point on the table")
+                        self.place_box = ui.HStack(width=0)  # its list grows with the spots added from the web page
+                        self._fill_places(state)
                         ui.Label("x", width=0, tooltip=AXES)
                         self.place_x = ui.FloatField(width=50, tooltip=AXES)
                         ui.Label("y", width=0, tooltip=AXES)
                         self.place_y = ui.FloatField(width=50, tooltip=AXES)
                         ui.Label("m", width=0, tooltip=AXES)
-                    self.place_combo.model.add_item_changed_fn(lambda model, item: self._on_place())
                     for field in (self.place_x, self.place_y):
                         field.model.add_end_edit_fn(lambda model: self._on_point())
                     self.place_problem = ui.Label("", word_wrap=True, visible=False, style={"color": BAD})
@@ -346,16 +377,18 @@ class Panel:
                 self._choose(self.combo, self.objects.index(state["object"]))
             if self.pose.model.as_int != state["pose"]:
                 self.pose.model.set_value(state["pose"])
+            if [p["name"] for p in state["places"]] != self.spots:
+                self._fill_places(state)
             place = state["place"]
             self._choose(self.place_combo, self.spots.index(place["spot"]) if place["spot"] else len(self.spots))
             for field, v in zip((self.place_x, self.place_y), place["xy"]):
                 if abs(field.model.as_float - v) > 1e-9:
                     field.model.set_value(v)
-            idle = not state["busy"]
+            idle = not state["busy"] and not state["held"]  # held: the web page's conversation is at work
             self.combo.enabled = self.pose.enabled = self.run1.enabled = self.run5.enabled = idle
             self.place_combo.enabled = self.place_x.enabled = self.place_y.enabled = idle
             self.gripper_combo.enabled = idle and not state["fixed_gripper"]
-            self.stop.enabled = not idle
+            self.stop.enabled = state["busy"] and state["by"] == "controls"
         finally:
             self.syncing = False
 
@@ -364,6 +397,14 @@ class Panel:
         item = combo.model.get_item_value_model()
         if item.as_int != index:
             item.set_value(index)
+
+    def _fill_places(self, state: dict) -> None:
+        """The place list: the spots, the three and those added, then a point, given by x and y."""
+        self.spots = [p["name"] for p in state["places"]]
+        self.place_box.clear()
+        with self.place_box:
+            self.place_combo = ui.ComboBox(0, *[p["text"] for p in state["places"]], "a point on the table")
+        self.place_combo.model.add_item_changed_fn(lambda model, item: self._on_place())
 
     def _fill_objects(self, state: dict) -> None:
         """The object list for the state's gripper."""
@@ -460,6 +501,8 @@ async def main() -> None:
         kit_viewport = viewport_cameras.KitViewport()
         if not kit_viewport.hide_unit_box():
             log("Kit's unit box was not found to hide; the stream shows it beside the page's legend")
+        if kit_viewport.grid() is not None:
+            kit_viewport.show_grid(False)  # the stream shows it in some frames only; the page turns it on
         view = viewport_cameras.ViewportCameras(kit_viewport)
         talk = conversation.Conversation(control, conversation.HttpService(args.instructions)) if args.instructions else None
         bridge = state["bridge"] = web_bridge.WebBridge(control, view=view, talk=talk)

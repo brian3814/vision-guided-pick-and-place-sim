@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from cell_control import BUSY, CellControl  # noqa: E402
-from conversation import Conversation, HttpService, free_area, kind  # noqa: E402
+from conversation import READING, Conversation, HttpService, free_area, kind  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
 
 
@@ -81,11 +81,39 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
                                          {"reply": "I'll put the toy on the blue spot.", "action": place("toy", spot="blue")}))
         self.assertEqual(self.said(), [("said", "you: put the toy on the blue marker"),
                                        ("reply", "Claude: I'll put the toy on the blue spot.")])
+        self.assertEqual(self.events[0]["said"], "put the toy on the blue marker")
         reply = self.events[-2]
-        self.assertEqual((reply["move"], reply["problem"]),
-                         ({"object": "toy", "place": {"spot": "blue", "xy": [0.5, 0.55]}, "text": "toy to the blue spot"}, None))
-        self.assertEqual(self.talk.state(), {"waiting": False, "proposal": reply["move"]})
+        self.assertEqual((reply["moves"][0], reply["problem"]),
+                         ({"object": "toy", "kind": "toy", "place": {"spot": "blue", "xy": [0.5, 0.55]},
+                           "where": "the blue spot", "text": "toy to the blue spot"}, None))
+        state = self.talk.state()
+        self.assertEqual((state["waiting"], state["proposal"]), (False, {"moves": reply["moves"], "text": "toy to the blue spot"}))
         self.assertEqual(self.cell.calls, [])  # nothing is done until it is confirmed
+
+    async def test_the_services_details_go_with_the_reply(self):
+        details = {"model": "m", "seconds": 1.5, "tries": [{"stop": "end_turn", "action": place("toy", spot="blue")}]}
+        await self.say("toy to blue", {"reply": "ok", "action": place("toy", spot="blue"), "details": details})
+        await self.say("again", ConnectionRefusedError("refused"))
+        self.assertEqual([e["details"] for e in self.events if e["type"] == "reply"], [details, None])
+
+    async def test_a_plan_is_proposed_and_carried_out_one_cycle_a_move(self):
+        plan = {"kind": "plan", "moves": [place("toy", spot="blue"), place("mug", x=0.5, y=0.65)]}
+        await self.say("toy to blue, then the mug 10 cm left of it", {"reply": "ok", "action": plan})
+        proposal = self.talk.state()["proposal"]
+        self.assertEqual(proposal["text"], "toy to the blue spot, then mug to (0.500, 0.650)")
+        self.assertEqual([m["where"] for m in proposal["moves"]], ["the blue spot", "(0.500, 0.650)"])
+        self.assertIsNone(self.talk.confirm())
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"],
+                         [("cycle", 0, "start pose 0 (move 1/2)"), ("cycle", 1, "start pose 1 (move 2/2)")])
+        confirmed = [e for e in self.events if e["type"] == "confirmed"][0]
+        self.assertEqual(confirmed["text"], "confirmed: toy to the blue spot, then mug to (0.500, 0.650), in 2 cycles, one a move")
+
+    async def test_a_plan_with_a_move_the_cell_cannot_take_is_not_proposed(self):
+        plan = {"kind": "plan", "moves": [place("toy", spot="blue"), place("valve", spot="red")]}
+        await self.say("x", {"reply": "ok", "action": plan})
+        self.assertIsNone(self.talk.state()["proposal"])
+        self.assertEqual(self.said()[-1], ("reply", "Claude: ok  (move 2: valve is not offered with the 2F-140)"))
 
     async def test_a_point_is_proposed_as_a_place_on_the_table(self):
         await self.say("10 cm left of blue", {"reply": "ok", "action": place("mug", x=0.5, y=0.65)})
@@ -101,6 +129,46 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         self.service.gate.set()
         await self.control.settled()
         self.assertFalse(self.talk.state()["waiting"])
+
+    async def test_while_claude_reads_the_controls_are_held(self):
+        self.service.gate = threading.Event()
+        self.service.answers.append({"reply": "ok", "action": place("toy", spot="blue")})
+        self.talk.say("toy to blue")
+        self.assertEqual(self.control.state()["held"], READING)
+        for problem in (self.control.run(1), self.control.choose_object("toy"), self.control.choose_place(spot="red"),
+                        self.control.set_pose(4), self.control.choose_gripper("onrobot_rg2")):
+            self.assertEqual(problem, READING)
+        self.service.gate.set()
+        await self.control.settled()
+        self.assertIsNone(self.control.state()["held"])
+        self.assertEqual(self.cell.calls, [])  # nothing reached the cell meanwhile
+        self.assertIsNone(self.control.run(1))  # free again
+        await self.control.settled()
+
+    async def test_nothing_can_be_said_while_cycles_run(self):
+        self.cell.gate = asyncio.Event()
+        self.control.run(1)
+        await asyncio.sleep(0)
+        self.assertEqual(self.talk.say("toy to blue"), BUSY)
+        self.assertEqual([e for e in self.events if e["type"] == "said"], [])
+        self.cell.gate.set()
+        await self.control.settled()
+
+    async def test_nothing_can_be_said_while_a_confirmed_move_runs(self):
+        await self.say("toy to blue", {"reply": "ok", "action": place("toy", spot="blue")})
+        self.cell.gate = asyncio.Event()
+        self.talk.confirm()
+        await asyncio.sleep(0)
+        self.assertEqual(self.control.state()["by"], "conversation")
+        self.assertEqual(self.talk.say("and the mug"), BUSY)
+        self.assertEqual(self.control.run(1), BUSY)
+        self.cell.gate.set()
+        await self.control.settled()
+
+    async def test_an_answer_not_in_the_agreed_form_frees_the_controls_too(self):
+        await self.say("x", {"reply": "ok", "action": "place the toy"})
+        self.assertEqual(self.said()[-1], ("reply", "Claude: ok  (the move is not in the agreed form)"))
+        self.assertEqual((self.control.state()["held"], self.talk.state()["waiting"]), (None, False))
 
     async def test_a_question_back_proposes_nothing_and_drops_the_last_proposal(self):
         await self.say("toy to blue", {"reply": "ok", "action": place("toy", spot="blue")})
@@ -118,7 +186,7 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
             with self.subTest(why=why):
                 await self.say("do it", {"reply": "ok", "action": action})
                 reply = [e for e in self.events if e["type"] == "reply"][-1]
-                self.assertIsNone(reply["move"])
+                self.assertIsNone(reply["moves"])
                 self.assertTrue(reply["problem"].startswith(why), reply["problem"])
                 self.assertTrue(reply["text"].startswith(f"Claude: ok  ({why}"), reply["text"])
                 self.assertIsNone(self.talk.state()["proposal"])
@@ -146,7 +214,9 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.cell.calls, [("load_object", "toy"), ("set_place", "blue"), ("show", 0),
                                            ("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1)])
         self.assertEqual([e["type"] for e in self.events if e["type"] not in ("state",)],
-                         ["said", "reply", "heading", "result"])
+                         ["said", "reply", "confirmed", "heading", "result"])
+        confirmed = [e for e in self.events if e["type"] == "confirmed"][0]
+        self.assertEqual((confirmed["text"], confirmed["moves"][0]["object"]), ("confirmed: toy to the blue spot, in one cycle", "toy"))
         self.assertEqual(self.talk.confirm(), "nothing to confirm")
 
     async def test_a_move_confirmed_while_cycles_run_waits_for_them(self):
@@ -166,7 +236,14 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         await self.say("toy to blue", {"reply": "ok", "action": place("toy", spot="blue")})
         self.assertIsNone(self.talk.dismiss())
         self.assertIsNone(self.talk.state()["proposal"])
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "dismissed"], ["dismissed: toy to the blue spot"])
         self.assertEqual(self.talk.confirm(), "nothing to confirm")
+
+    async def test_the_state_shows_the_scene_claude_gets_next(self):
+        self.assertEqual(self.talk.state()["scene"], self.talk.scene())
+        self.control.choose_place(spot="red")
+        await self.control.settled()
+        self.assertEqual(self.talk.state()["scene"]["current"], {"gripper": "2F-140", "object": "mug", "place": "the red spot"})
 
     async def test_at_start_the_services_conversation_starts_afresh(self):
         await self.talk.start()

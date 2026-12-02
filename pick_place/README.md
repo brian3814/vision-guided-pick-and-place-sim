@@ -505,7 +505,10 @@ agree. Having no Kit menus, the page switches the viewport's camera through `vie
 and names the stage's unit itself, so the stream leaves out Kit's unit box (the `m`). With
 `--instructions <url>`, the URL of a running `instruction_server.py`, the page also takes a
 sentence ("put the mug on the blue marker", in any language): Claude reads it, and the move it
-reads is run, one cycle, once the operator confirms it (`conversation.py`).
+reads is run, one cycle (or a plan of moves in order, one cycle each), once the operator confirms
+it (`conversation.py`). The controls and the conversation never act at once: while Claude reads,
+or confirmed moves run, the controls (Kit's panel's too) are off, and while cycles run from the
+controls nothing can be said.
 Kit streams to one page at a time. Until 2026-11-20 every cycle crashed Isaac Sim while a
 page was connected; the planner now runs in a process of its own (`docs/web-stream-cumotion-crash.md`).
 While a cycle waits for a plan, the simulation pauses and Kit goes on drawing frames, about 10 a

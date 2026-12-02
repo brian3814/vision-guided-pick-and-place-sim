@@ -60,6 +60,9 @@ class FakeCell:
         self.calls.append(("set_place", str(place)))
         self.place = place
 
+    async def show_targets(self):
+        self.calls.append(("show_targets", *sorted(cell_layout.added_spots())))
+
     async def show(self, pose):
         self.calls.append(("show", pose))
         return 10.0 * pose, (0.75, -0.35)

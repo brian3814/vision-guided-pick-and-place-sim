@@ -112,9 +112,10 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
     async def test_the_state_names_the_place_and_the_spots(self):
         state = self.control.state()
         self.assertEqual(state["place"], {"spot": "green", "xy": [0.75, 0.35], "text": "the green spot"})
-        self.assertEqual(state["places"], [{"name": "green", "text": "green   (0.75, 0.35)", "xy": [0.75, 0.35]},
-                                           {"name": "blue", "text": "blue   (0.50, 0.55)", "xy": [0.5, 0.55]},
-                                           {"name": "red", "text": "red   (0.95, 0.05)", "xy": [0.95, 0.05]}])
+        self.assertEqual(state["places"], [
+            {"name": "green", "text": "green   (0.75, 0.35)", "xy": [0.75, 0.35], "colour": [0.2, 0.7, 0.3], "added": False},
+            {"name": "blue", "text": "blue   (0.50, 0.55)", "xy": [0.5, 0.55], "colour": [0.2, 0.4, 0.85], "added": False},
+            {"name": "red", "text": "red   (0.95, 0.05)", "xy": [0.95, 0.05], "colour": [0.8, 0.2, 0.2], "added": False}])
 
     async def test_another_spot_moves_the_marker_heads_the_results_and_shows_the_start(self):
         self.assertIsNone(self.control.choose_place(spot=" Blue"))
@@ -169,7 +170,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([c[0] for c in self.cell.calls], ["set_place", "show", "begin_run", "cycle", "show"])
 
     async def test_a_confirmed_move_chooses_the_object_and_the_place_then_runs_one_cycle(self):
-        self.assertIsNone(self.control.carry_out("toy", cell_layout.spot("blue")))
+        self.assertIsNone(self.control.carry_out([("toy", cell_layout.spot("blue"))]))
         self.assertTrue(self.control.state()["busy"])  # from the start: nothing can come between
         self.assertEqual(self.control.choose_place(spot="red"), BUSY)
         await self.control.settled()
@@ -181,15 +182,15 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((state["object"], state["place"]["spot"], state["busy"]), ("toy", "blue", False))
 
     async def test_a_confirmed_move_to_what_is_chosen_only_runs_the_cycle(self):
-        self.control.carry_out("mug", cell_layout.spot(cell_layout.DEFAULT))
+        self.control.carry_out([("mug", cell_layout.spot(cell_layout.DEFAULT))])
         await self.control.settled()
         self.assertEqual(self.cell.calls, [("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1)])
         self.assertEqual(self.kinds(), ["result"])
 
     async def test_a_confirmed_move_that_cannot_be_carried_out_runs_nothing(self):
-        self.assertEqual(self.control.carry_out("valve", cell_layout.spot("blue")), "valve is not offered with the 2F-140")
+        self.assertEqual(self.control.carry_out([("valve", cell_layout.spot("blue"))]), "valve is not offered with the 2F-140")
         self.cell.unloadable = {"toy"}
-        self.assertIsNone(self.control.carry_out("toy", cell_layout.spot("blue")))
+        self.assertIsNone(self.control.carry_out([("toy", cell_layout.spot("blue"))]))
         await self.control.settled()
         self.assertEqual(self.cell.calls, [("load_object", "toy")])
         state = self.control.state()
@@ -198,9 +199,103 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.cell.gate = asyncio.Event()
         self.control.run(1)
         await asyncio.sleep(0)
-        self.assertEqual(self.control.carry_out("toy", cell_layout.spot("blue")), BUSY)
+        self.assertEqual(self.control.carry_out([("toy", cell_layout.spot("blue"))]), BUSY)
         self.cell.gate.set()
         await self.control.settled()
+
+    async def test_targets_added_are_spots_from_then_on_marked_in_their_colours(self):
+        self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
+        self.assertIsNone(self.control.add_targets([("T1", (0.6, -0.1), (1.0, 0.8, 0.0)), ("t2", (0.4, 0.4), (0.0, 1.0, 1.0))]))
+        await self.control.settled()
+        self.assertEqual(self.cell.calls, [("show_targets", "t1", "t2"), ("show", 0)])  # the arm back at home
+        event = [e for e in self.events if e["type"] == "targets"][0]
+        self.assertEqual(event["text"], "added targets: t1 0.60, -0.10, t2 0.40, 0.40")
+        self.assertEqual(event["targets"][0], {"name": "t1", "xy": [0.6, -0.1], "colour": [1.0, 0.8, 0.0]})
+        places = self.control.state()["places"]
+        self.assertEqual([(p["name"], p["added"]) for p in places],
+                         [("green", False), ("blue", False), ("red", False), ("t1", True), ("t2", True)])
+        self.assertEqual(places[3]["colour"], [1.0, 0.8, 0.0])
+        self.assertIsNone(self.control.choose_place(spot="T1"))  # and chosen as the three are
+        await self.control.settled()
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"][-1], "2F-140 x mug, to the t1 spot")
+
+    async def test_targets_are_added_all_or_none_with_why(self):
+        self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
+        for targets, why in [([], "no targets to add"),
+                             ([("t1", (0.6, -0.1), (1, 1, 0)), ("T1", (0.4, 0.4), (1, 1, 0))], "two targets are named 't1'"),
+                             ([("t1", (0.6, -0.1), (1, 1, 0)), ("t2", (0.1, 0.1), (1, 1, 0))],
+                              "t2: (0.100, 0.100) is within 0.3 m of the arm's base"),
+                             ([("blue", (0.6, -0.1), (1, 1, 0))], "there is a spot 'blue' already")]:
+            with self.subTest(why=why):
+                self.assertEqual(self.control.add_targets(targets), why)
+        self.assertEqual(cell_layout.added_spots(), {})
+        self.assertEqual([e for e in self.events if e["type"] == "targets"], [])
+        self.control.hold("Claude is reading")
+        self.assertEqual(self.control.add_targets([("t1", (0.6, -0.1), (1, 1, 0))]), "Claude is reading")
+        self.control.hold(None)
+
+    async def test_the_state_says_for_whom_the_cell_is_busy(self):
+        self.assertEqual((self.control.state()["by"], self.control.state()["held"]), (None, None))
+        self.cell.gate = asyncio.Event()
+        self.control.run(1)
+        self.assertEqual(self.control.state()["by"], "controls")
+        self.cell.gate.set()
+        await self.control.settled()
+        self.control.carry_out([("toy", cell_layout.spot("blue"))])
+        self.assertEqual(self.control.state()["by"], "conversation")
+        await self.control.settled()
+        self.assertIsNone(self.control.state()["by"])
+        self.control.choose_gripper("onrobot_rg2")
+        await self.control.settled()
+        building = [e["state"] for e in self.events if e["type"] == "state" and e["state"]["status"].startswith("Building")]
+        self.assertEqual((building[0]["busy"], building[0]["by"]), (True, "controls"))
+        self.assertIsNone(self.control.state()["by"])
+
+    async def test_while_another_part_holds_the_controls_their_actions_are_refused_with_why(self):
+        self.control.hold("Claude is reading")
+        self.assertEqual(self.last_state()["held"], "Claude is reading")
+        for problem in (self.control.run(1), self.control.choose_object("toy"), self.control.choose_gripper("onrobot_rg2"),
+                        self.control.set_pose(9), self.control.choose_place(spot="blue"),
+                        self.control.carry_out([("toy", cell_layout.spot("blue"))])):
+            self.assertEqual(problem, "Claude is reading")
+        self.control.hold(None)
+        self.assertIsNone(self.last_state()["held"])
+        self.assertIsNone(self.control.run(1))
+        await self.control.settled()
+
+    async def test_confirmed_moves_run_in_order_one_cycle_each(self):
+        self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
+        t1 = cell_layout.add_spot("t1", (0.6, -0.1), (1.0, 0.8, 0.0))
+        self.assertIsNone(self.control.carry_out([("mug", t1), ("toy", cell_layout.spot("blue")), ("toy", cell_layout.spot("red"))]))
+        await self.control.settled()
+        self.assertEqual(self.cell.calls, [
+            ("set_place", "t1"), ("show", 0), ("begin_run",), ("cycle", 0, "start pose 0 (move 1/3)"),
+            ("load_object", "toy"), ("set_place", "blue"), ("show", 1), ("begin_run",), ("cycle", 1, "start pose 1 (move 2/3)"),
+            ("set_place", "red"), ("show", 2), ("begin_run",), ("cycle", 2, "start pose 2 (move 3/3)"),
+            ("show", 3)])
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"],
+                         ["2F-140 x mug, to the t1 spot", "2F-140 x toy, to the blue spot", "2F-140 x toy, to the red spot"])
+        self.assertEqual(self.kinds().count("result"), 3)
+        self.assertEqual((self.control.state()["busy"], self.control.state()["by"]), (False, None))
+
+    async def test_confirmed_moves_stop_after_the_move_that_runs(self):
+        self.cell.gate = asyncio.Event()
+        self.control.carry_out([("toy", cell_layout.spot("blue")), ("toy", cell_layout.spot("red"))])
+        await asyncio.sleep(0)
+        self.assertIsNone(self.control.stop())
+        self.cell.gate.set()
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"], [("cycle", 0, "start pose 0 (move 1/2)")])
+        self.assertEqual(self.control.state()["place"]["spot"], "blue")
+
+    async def test_a_move_that_cannot_be_loaded_ends_the_moves_with_why(self):
+        self.cell.unloadable = {"jar"}
+        self.control.carry_out([("toy", cell_layout.spot("blue")), ("jar", cell_layout.spot("red"))])
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"], [("cycle", 0, "start pose 0 (move 1/2)")])
+        self.assertEqual(self.control.state()["status"], "jar could not be loaded (no robust grasps): stopped before move 2 of 2")
+        self.assertFalse(self.control.state()["busy"])
+        self.assertEqual(self.control.carry_out([]), "no moves to carry out")
 
     async def test_cycles_run_from_the_start_pose_on_and_are_reported(self):
         self.control.set_pose(2)

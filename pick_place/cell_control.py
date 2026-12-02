@@ -5,21 +5,27 @@ web page is another, through web_bridge.py, so the two cannot drift apart. Nothi
 The cell itself comes in through `Cell` (cell_app.KitCell in Isaac Sim, tests/fake_cell.py in the
 tests).
 
-Actions (choose_gripper, choose_object, set_pose, choose_place, run, stop, and carry_out: a move the
-operator confirmed, the object and the place chosen and one cycle run) return None when taken, or why not. They start the work and return at once; what happens comes as events, to every
+Actions (choose_gripper, choose_object, set_pose, choose_place, run, stop, add_targets: spots of the
+operator's own, with their colours, and carry_out: moves the operator confirmed, each the object and
+the place chosen and one cycle run) return None when taken, or why not. They start the work and return at once; what happens comes as events, to every
 subscriber, in order:
 
     state     {"type": "state", "state": state()}: whenever what the controls show changed
     heading   a gripper x object starts in the results list, or another place for it (named
               in the text when it is not the green spot)
+    targets   spots added (add_targets): each with its name, x and y, and colour
     result    one cycle's result, with the line the views show (`text`) and whether it placed (`ok`)
     warning   something put right before a cycle (the wrist camera moved in the stage)
 
 Every change to the stage waits for the one before it (`lock`). `busy` is set while cycles run or
 the cell is being built with another gripper: the controls are then off, and actions are refused.
+`by` says for whom: "controls" (run, choose_gripper) or "conversation" (carry_out).
 
 Another part of the window (the conversation, conversation.py) can put its own events in the same
-stream (`emit`), in order with these, and start work that `settled` waits for (`spawn`).
+stream (`emit`), in order with these, and start work that `settled` waits for (`spawn`). It can also
+hold the controls (`hold`) while it works without the cell being busy (Claude reading what was
+said): their actions are then refused, with why. So the controls and the conversation never act at
+once: while one works, the other is refused.
 """
 
 from __future__ import annotations
@@ -66,6 +72,8 @@ class Cell(Protocol):
 
     async def set_place(self, place: cell_layout.Place) -> None: ...  # the next cycles' target, the marker there
 
+    async def show_targets(self) -> None: ...  # a marker on each spot added (cell_layout.added_spots), in its colour
+
     async def show(self, pose: int) -> tuple[float, tuple[float, float]]: ...  # the object's turn (deg) and place
 
     async def begin_run(self) -> None: ...  # before cycles: a run in the results database, if none is open
@@ -111,6 +119,8 @@ class CellControl:
         self.pose = pose
         self.place = cell.place
         self.busy = self.stopping = False
+        self.by: str | None = None  # for whom the cell is busy: "controls" or "conversation"
+        self.held: str | None = None  # why another part holds the controls (None: they are free)
         self.status = READY
         self.lock = asyncio.Lock()
         self._listeners: list[Listener] = []
@@ -166,6 +176,8 @@ class CellControl:
             "object": self.cell.object_name,
             "pose": self.pose,
             "busy": self.busy,
+            "by": self.by,
+            "held": self.held,
             "stopping": self.stopping,
             "fixed_gripper": self.fixed_gripper,
             "status": self.status,
@@ -174,14 +186,19 @@ class CellControl:
             "objects": [{"name": n, "text": f"{n}   {counts[n]} grasps{'   (batch-tested)' if n in tested else ''}"}
                         for n in objects],
             "place": {"spot": self.place.spot, "xy": list(self.place.xy), "text": place_text(self.place)},
-            "places": [{"name": name, "text": f"{name}   ({x:.2f}, {y:.2f})", "xy": [x, y]}
-                       for name, ((x, y), _) in cell_layout.SPOTS.items()],
+            "places": [{"name": name, "text": f"{name}   ({x:.2f}, {y:.2f})", "xy": [x, y], "colour": list(colour),
+                        "added": name not in cell_layout.BUILT_IN}
+                       for name, ((x, y), colour) in cell_layout.SPOTS.items()],
         }
 
     # --- actions ---------------------------------------------------------------------------------
+    def refused(self) -> str | None:
+        """Why an action cannot be taken now: the cell is busy, or another part holds the controls."""
+        return BUSY if self.busy else self.held
+
     def choose_gripper(self, gripper: str) -> str | None:
-        if self.busy:
-            return BUSY
+        if problem := self.refused():
+            return problem
         if gripper not in self.menu:
             return f"{gripper} is not offered"
         if self.fixed_gripper and gripper != self.cell.gripper:
@@ -190,8 +207,8 @@ class CellControl:
         return None
 
     def choose_object(self, name: str) -> str | None:
-        if self.busy:
-            return BUSY
+        if problem := self.refused():
+            return problem
         if name not in self.menu[self.cell.gripper][0]:
             return f"{name} is not offered with the {self.labels[self.cell.gripper]}"
         self._spawn(self._switch(name))
@@ -199,8 +216,8 @@ class CellControl:
 
     def set_pose(self, pose: int) -> str | None:
         """The next cycle's start pose (seeded: the same number, the same start), shown at once."""
-        if self.busy:
-            return BUSY
+        if problem := self.refused():
+            return problem
         if int(pose) == self.pose:
             return None
         self.pose = int(pose)
@@ -211,8 +228,8 @@ class CellControl:
     def choose_place(self, spot: str | None = None, xy: tuple[float, float] | None = None) -> str | None:
         """Where the next cycles put the object down: a spot by its name, or a point on the table (x,
         y in metres) clear of its edge and of the arm's base. The place marker goes there."""
-        if self.busy:
-            return BUSY
+        if problem := self.refused():
+            return problem
         if spot is not None and xy is None:
             name = spot.strip().lower()
             if name not in cell_layout.SPOTS:
@@ -233,32 +250,57 @@ class CellControl:
         self._spawn(self._move_place(place))
         return None
 
-    def carry_out(self, name: str, place: cell_layout.Place) -> str | None:
-        """One cycle putting the object `name` down at `place` (a move the operator confirmed): the
-        object and the place chosen first, as their actions would, then the cycle run. Busy from the
-        start, so nothing comes between."""
-        if self.busy:
-            return BUSY
-        if name not in self.menu[self.cell.gripper][0]:
-            return f"{name} is not offered with the {self.labels[self.cell.gripper]}"
-        self.busy, self.stopping = True, False
+    def carry_out(self, moves: list[tuple[str, cell_layout.Place]]) -> str | None:
+        """Moves the operator confirmed, in order, one cycle each: (object, place), the object and
+        the place chosen first, as their actions would, then the cycle run from the start pose (each
+        cycle starts the object there, as every cycle does). Busy from the start, so nothing comes
+        between; stop() ends it after the move that runs. The conversation's: busy `by` it."""
+        if problem := self.refused():
+            return problem
+        if not moves:
+            return "no moves to carry out"
+        for name, _ in moves:
+            if name not in self.menu[self.cell.gripper][0]:
+                return f"{name} is not offered with the {self.labels[self.cell.gripper]}"
+        self.busy, self.stopping, self.by = True, False, "conversation"
         self._changed()
-        self._spawn(self._carry_out(name, place))
+        self._spawn(self._carry_out(list(moves)))
+        return None
+
+    def add_targets(self, targets: list[tuple[str, tuple[float, float], tuple[float, float, float]]]) -> str | None:
+        """Spots of the operator's own, (name, (x, y), (r, g, b)) each: from now on spots like the
+        three, to choose and to name in a sentence, for every cycle while the window runs, each
+        marked on the table in its colour. All are added, or none, with why."""
+        if problem := self.refused():
+            return problem
+        if not targets:
+            return "no targets to add"
+        names = [name.strip().lower() for name, _, _ in targets]
+        if len(set(names)) < len(names):
+            return f"two targets are named {next(n for n in names if names.count(n) > 1)!r}"
+        for name, xy, colour in targets:
+            if problem := cell_layout.spot_problem(name, xy, colour):
+                return problem
+        added = [cell_layout.add_spot(name, xy, colour) for name, xy, colour in targets]
+        self._emit({"type": "targets", "text": "added targets: " + ", ".join(f"{p.spot} {p.xy[0]:.2f}, {p.xy[1]:.2f}" for p in added),
+                    "targets": [{"name": p.spot, "xy": list(p.xy), "colour": list(p.colour)} for p in added]})
+        self._changed()
+        self._spawn(self._mark_targets())
         return None
 
     def run(self, n: int) -> str | None:
         """Run n cycles, from the start pose on (each the next pose)."""
-        if self.busy:
-            return BUSY
+        if problem := self.refused():
+            return problem
         if int(n) < 1:
             return "run at least one cycle"
-        self.busy, self.stopping = True, False
+        self.busy, self.stopping, self.by = True, False, "controls"
         self._changed()
         self._spawn(self._run(int(n)))
         return None
 
     def stop(self) -> str | None:
-        """Stop after the cycle that runs."""
+        """Stop after the cycle that runs: the controls' cycles, or the confirmed moves."""
         if not self.busy:
             return "nothing runs"
         self.stopping = True
@@ -285,6 +327,12 @@ class CellControl:
         """Start another part's work, which settled() waits for. It must catch its own errors."""
         self._spawn(work)
 
+    def hold(self, why: str | None) -> None:
+        """Hold the controls for another part's work (`why`, said when an action is refused), or free
+        them (None)."""
+        self.held = why
+        self._changed()
+
     # --- the work --------------------------------------------------------------------------------
     def _spawn(self, work: Coroutine) -> None:
         task = asyncio.ensure_future(work)
@@ -297,6 +345,7 @@ class CellControl:
         if e is not None:
             traceback.print_exception(e)
             self.busy = self.stopping = False
+            self.by = None
             self._say(f"error: {e}")
 
     async def _locked(self, work: Callable[[], Coroutine]) -> None:
@@ -324,7 +373,7 @@ class CellControl:
                 return
             objects = self.menu[gripper][0]
             name = cell.object_name if cell.object_name in objects else objects[0]
-            self.busy = True
+            self.busy, self.by = True, "controls"
             self._say(f"Building the cell with the {self.labels[gripper]}...")
             ok = False
             try:
@@ -333,36 +382,60 @@ class CellControl:
                 traceback.print_exc()
                 self.status = f"error: {e}"
             finally:
-                self.busy = False
+                self.busy, self.by = False, None
                 self._changed()
             if ok:
                 self._heading()
                 await self._show()
 
-    async def _carry_out(self, name: str, place: cell_layout.Place) -> None:
-        cell, ready = self.cell, False
+    async def _carry_out(self, moves: list[tuple[str, cell_layout.Place]]) -> None:
+        cell, failed, n = self.cell, False, len(moves)
         async with self.lock:
             try:
-                changed = name != cell.object_name or place != self.place
-                if name != cell.object_name and not await cell.load_object(name):
-                    self.status = f"{name} could not be loaded (no robust grasps): nothing was run"
-                else:
+                for k, (name, place) in enumerate(moves):
+                    changed = name != cell.object_name or place != self.place
+                    if name != cell.object_name and not await cell.load_object(name):
+                        self.status = f"{name} could not be loaded (no robust grasps): " + \
+                                      ("nothing was run" if k == 0 else f"stopped before move {k + 1} of {n}")
+                        failed = True
+                        break
                     if place != self.place:
                         self.place = place
                         await cell.set_place(place)
                     if changed:
                         self._heading()
                         await self._show()
-                    ready = True
+                    await cell.begin_run()
+                    await self._cycle(f" (move {k + 1}/{n})" if n > 1 else "")
+                    if self.stopping:
+                        break
             except Exception as e:  # noqa: BLE001  shown in the views; the window stays usable
                 traceback.print_exc()
-                self.status = f"error: {e}"
+                self.status, failed = f"error: {e}", True
             finally:
-                if not ready:
-                    self.busy = False
-                    self._changed()
-        if ready:
-            await self._run(1)
+                self.busy = self.stopping = False
+                self.by = None
+                self._changed()
+            if not failed:
+                await self._show()
+
+    async def _cycle(self, label: str) -> None:
+        """One cycle from the start pose (`label` after the pose in its name), its result reported, and the
+        next start pose taken up."""
+        i = self.pose
+        for text in self.cell.guard():
+            self._emit({"type": "warning", "text": text})
+        r = await self.cell.run_cycle(i, f"start pose {i}{label}", self._on_log)
+        self._emit(self._result(i, r))
+        self.pose = i + 1
+        self._changed()
+
+    async def _mark_targets(self) -> None:
+        """The added spots marked on the table; then the cell as the next cycle starts again: marking
+        them stops the simulation, which leaves the arm at zero joint angles, lying over the table."""
+        async with self.lock:
+            await self.cell.show_targets()
+            await self._show()
 
     async def _move_place(self, place: cell_layout.Place) -> None:
         async with self.lock:
@@ -383,13 +456,7 @@ class CellControl:
             try:
                 await cell.begin_run()
                 for k in range(n):
-                    i = self.pose
-                    for text in cell.guard():
-                        self._emit({"type": "warning", "text": text})
-                    r = await cell.run_cycle(i, f"start pose {i}" + (f" ({k + 1}/{n})" if n > 1 else ""), self._on_log)
-                    self._emit(self._result(i, r))
-                    self.pose = i + 1
-                    self._changed()
+                    await self._cycle(f" ({k + 1}/{n})" if n > 1 else "")
                     if self.stopping:
                         break
             except Exception as e:  # noqa: BLE001  shown in the views; the window stays usable
@@ -397,6 +464,7 @@ class CellControl:
                 self.status, failed = f"error: {e}", True
             finally:
                 self.busy = self.stopping = False
+                self.by = None
                 self._changed()
             if not failed:
                 await self._show()
