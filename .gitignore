@@ -4,6 +4,9 @@ __pycache__/
 .venv/
 .venv-vla/
 
+# Local settings with secrets (the instruction server's ANTHROPIC_API_KEY): never committed
+.env
+
 # Downloaded assets (SimReady objects, the Isaac Sim UR10, gripper USDs): 5.5 GB, and not ours to
 # redistribute. How to download each is in the step READMEs.
 assets/

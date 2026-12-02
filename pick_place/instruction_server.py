@@ -3,9 +3,14 @@ blue spot. A local HTTP service, as policy.py's policies are, that asks Claude t
 against the scene and answers with one move, or with a question back when the sentence leaves
 something open. It only interprets: what is done with the move (checked, confirmed by the operator,
 run by the planner or a policy, judged) is the cell's. Runs in the project's Python (.venv, with
-the `anthropic` package); the key is read from ANTHROPIC_API_KEY, never from a file:
+the `anthropic` package):
 
     .venv\\Scripts\\python.exe pick_place\\instruction_server.py --port 8770
+
+Claude's credentials are the SDK's: ANTHROPIC_API_KEY, or ANTHROPIC_AUTH_TOKEN, or a profile from
+`ant auth login`. Settings the environment does not have are read, best effort, from .env at the
+repository's root (NAME=value lines; git ignores the file); the environment wins. Without any
+credentials the service says so and does not start (exit status 2).
 
     POST /interpret {"session": a name for the conversation (e.g. the page's), "text": what was said,
                      "scene": {"objects": [{"name": "mug_A07RDPW843", "kind": "mug"}, ...],
@@ -37,9 +42,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import pathlib
+import sys
 import threading
+from collections.abc import MutableMapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+DOTENV = pathlib.Path(__file__).resolve().parents[1] / ".env"
 MODEL = "claude-opus-5-5"
 EFFORT = "low"  # a short reading of one sentence: quick answers matter more than deep thought
 MAX_TURNS = 40
@@ -98,6 +108,39 @@ SCHEMA = {
 
 class InstructionError(RuntimeError):
     """A request that cannot be answered (told to the caller as a 400)."""
+
+
+def load_dotenv(path: pathlib.Path, environ: MutableMapping[str, str] = os.environ) -> list[str]:
+    """Best effort: the settings in `path` put into `environ`, but for those it already has (an empty
+    one counts as not had). Lines are NAME=value, the value bare or in quotes, `export ` before the
+    name allowed; blank lines, # comments and lines that are not settings are skipped. The names put
+    in ([] without the file); never the values, which may be secrets."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return []
+    added = []
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
+        name, equals, value = (part.strip() for part in line.partition("="))
+        if not equals or not name.isidentifier():
+            continue
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        else:
+            value = value.split(" #", 1)[0].rstrip()  # a comment after a bare value
+        if not environ.get(name):
+            environ[name] = value
+            added.append(name)
+    return added
+
+
+def has_credentials(client) -> bool:
+    """Whether the SDK's client found a way to sign in: a key, a token, or a profile's credentials.
+    Without one it is made all the same, and fails at the first request."""
+    return bool(client.api_key or client.auth_token or client.credentials is not None)
 
 
 def check_scene(scene: dict) -> None:
@@ -236,19 +279,42 @@ def server(interpreter: Interpreter, host: str = "127.0.0.1", port: int = 0) -> 
     return ThreadingHTTPServer((host, port), Handler)
 
 
-def main() -> None:
+def stop(why: str) -> int:
+    print(f"[instructions] {why}; not starting", file=sys.stderr, flush=True)
+    return 2
+
+
+def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8770)
     p.add_argument("--model", default=MODEL)
     p.add_argument("--effort", default=EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     a = p.parse_args()
-    import anthropic
-
-    srv = server(Interpreter(anthropic.Anthropic(), a.model, a.effort), a.host, a.port)
+    loaded = load_dotenv(DOTENV)
+    if loaded:
+        print(f"[instructions] from {DOTENV}: {', '.join(loaded)}", flush=True)
+    try:
+        import anthropic
+    except ImportError:
+        return stop(f"this Python has no `anthropic` package ({sys.executable}): run it with .venv's")
+    client = anthropic.Anthropic()
+    if not has_credentials(client):
+        return stop(f"no credentials for Claude: set ANTHROPIC_API_KEY in the environment or in {DOTENV} "
+                    "(a line ANTHROPIC_API_KEY=...), or sign in with `ant auth login`")
+    try:
+        srv = server(Interpreter(client, a.model, a.effort), a.host, a.port)
+    except OSError as e:
+        return stop(f"cannot listen on {a.host}:{a.port}: {e}")
     print(f"[instructions] {a.model} (effort {a.effort}) at http://{a.host}:{srv.server_address[1]}", flush=True)
-    srv.serve_forever()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("[instructions] stopped", flush=True)
+    finally:
+        srv.server_close()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

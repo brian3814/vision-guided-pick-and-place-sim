@@ -8,6 +8,7 @@ import copy
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 import urllib.error
 import urllib.request
@@ -191,6 +192,48 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(self.post("/interpret", {"text": "x", "scene": {}}),
                          (400, {"error": "InstructionError: the scene has no objects"}))
         self.assertEqual(self.post("/act", {})[0], 400)
+
+
+class StartTest(unittest.TestCase):
+    """What the service reads before it starts: .env, and whether there are credentials."""
+
+    def dotenv(self, text: str) -> pathlib.Path:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = pathlib.Path(folder.name) / ".env"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_settings_are_read_from_dotenv(self):
+        path = self.dotenv("# Claude\nANTHROPIC_API_KEY=sk-test-1\n\nexport A_QUOTED = \"two words # kept\"\n"
+                           "B_SINGLE='x=y'\nC_BARE=plain # a comment\n")
+        environ = {}
+        self.assertEqual(ins.load_dotenv(path, environ), ["ANTHROPIC_API_KEY", "A_QUOTED", "B_SINGLE", "C_BARE"])
+        self.assertEqual(environ, {"ANTHROPIC_API_KEY": "sk-test-1", "A_QUOTED": "two words # kept",
+                                   "B_SINGLE": "x=y", "C_BARE": "plain"})
+
+    def test_the_environment_wins_unless_it_is_empty(self):
+        path = self.dotenv("ANTHROPIC_API_KEY=from-file\nOTHER=from-file\n")
+        environ = {"ANTHROPIC_API_KEY": "from-environment", "OTHER": ""}
+        self.assertEqual(ins.load_dotenv(path, environ), ["OTHER"])
+        self.assertEqual(environ, {"ANTHROPIC_API_KEY": "from-environment", "OTHER": "from-file"})
+
+    def test_lines_that_are_not_settings_are_skipped(self):
+        path = self.dotenv("just words\n=no name\nbad name=1\n#COMMENTED=1\nGOOD=1\n")
+        environ = {}
+        self.assertEqual(ins.load_dotenv(path, environ), ["GOOD"])
+
+    def test_without_the_file_nothing_is_read(self):
+        environ = {}
+        self.assertEqual(ins.load_dotenv(pathlib.Path(tempfile.gettempdir()) / "no-such-dir" / ".env", environ), [])
+        self.assertEqual(environ, {})
+
+    def test_credentials_are_a_key_a_token_or_a_profile(self):
+        none = {"api_key": None, "auth_token": None, "credentials": None}
+        self.assertFalse(ins.has_credentials(SimpleNamespace(**none)))
+        self.assertFalse(ins.has_credentials(SimpleNamespace(**{**none, "api_key": ""})))
+        for given in ({"api_key": "sk-test"}, {"auth_token": "t"}, {"credentials": object()}):
+            self.assertTrue(ins.has_credentials(SimpleNamespace(**{**none, **given})), given)
 
 
 if __name__ == "__main__":
