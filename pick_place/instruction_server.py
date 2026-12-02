@@ -1,7 +1,7 @@
 """From a sentence to what the cell is to do: "把杯子放到藍色標記上" becomes place the mug on the
 blue spot. A local HTTP service, as policy.py's policies are, that asks Claude to read the sentence
-against the scene and answers with one move, or with a question back when the sentence leaves
-something open. It only interprets: what is done with the move (checked, confirmed by the operator,
+against the scene and answers with one move, or a plan of moves in order ("the mug on t1, then the
+block on t2"), or with a question back when the sentence leaves something open. It only interprets: what is done with the move (checked, confirmed by the operator,
 run by the planner or a policy, judged) is the cell's. Runs in the project's Python (.venv, with
 the `anthropic` package):
 
@@ -22,9 +22,13 @@ credentials the service says so and does not start (exit status 2).
                                  that does not show it, such as 放好, the same in both Chinese scripts)}
                  -> {"reply": what to tell the operator, in their language,
                      "action": {"kind": "place", "object": an object's name,
-                                "target": {"spot": a spot's name} or {"x": metres, "y": metres}}
+                                "target": {"spot": a spot's name} or {"x": metres, "y": metres}},
+                               or {"kind": "plan", "moves": [such moves, 2 to MAX_MOVES, in order]},
                                or null (a question back, or why not),
-                     "problem": why Claude's move was not taken, if it was not}
+                     "problem": why Claude's move was not taken, if it was not,
+                     "details": {"model", "seconds": how long the sentence took, "tries": [what each
+                                 request to Claude gave: its model, stop reason, input and output
+                                 tokens, the action as Claude wrote it, and why it was sent back]}}
     POST /forget    {"session"} -> {"ok": true}       (the conversation starts afresh)
 
 The scene is sent with every sentence, so what Claude reads is the scene as it is now. Its move is
@@ -46,6 +50,7 @@ import os
 import pathlib
 import sys
 import threading
+import time
 from collections.abc import MutableMapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -53,13 +58,15 @@ DOTENV = pathlib.Path(__file__).resolve().parents[1] / ".env"
 MODEL = "claude-opus-5-5"
 EFFORT = "low"  # a short reading of one sentence: quick answers matter more than deep thought
 MAX_TURNS = 40
+MAX_MOVES = 10  # in a plan: each is a cycle
 FALLBACK_BETA = "server-side-fallback-2026-07-01"  # another model takes over if this one declines
 
 SYSTEM = """\
-You turn what an operator says to a robot work cell into one move, or a question back.
+You turn what an operator says to a robot work cell into a move, a plan of moves, or a question back.
 
-The cell is a robot arm at a table. It picks up one object and puts it down at a target on the
-table. Each operator message comes with the scene as it is now, as JSON:
+The cell is a robot arm at a table. In a cycle it picks up one object from its start spot and puts
+it down at a target on the table; every cycle starts with the object back at its start spot. Each
+operator message comes with the scene as it is now, as JSON:
 - objects: what can be picked up, each with a name and a kind ("mug", "toy block", ...);
 - spots: named place targets with their table coordinates [x, y] in metres;
 - table: the x and y ranges, in metres, a free target must lie within;
@@ -73,7 +80,13 @@ Answer with:
   it has. For a question, ask it. Call an object by its kind in the reply ("the mug"), and by its
   name only when two objects share a kind; names are for the action.
 - action: {"kind": "place", "object": the object's name, "target": {"spot": a spot's name} or
-  {"x": ..., "y": ...}}, or {"kind": "none"} when you ask back or cannot make a move.
+  {"x": ..., "y": ...}}; or, when the message asks for several moves in order ("first ..., then
+  ..."), {"kind": "plan", "moves": [such place moves, 2 to 10, in order]}, one cycle each; or
+  {"kind": "none"} when you ask back or cannot make a move.
+
+Since each cycle starts with the object at its start spot, "put it on t1, then move it to t2" is
+two cycles: one putting it on t1, then one putting it on t2, from its start spot again. Plan it so,
+and say so in the reply, briefly.
 
 Make a move only when the message says (or the conversation has made clear) which object and which
 target; with one object in the scene, "it" or "the object" is that one. A target described by a
@@ -89,14 +102,17 @@ TARGET = {"anyOf": [
     {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}},
      "required": ["x", "y"], "additionalProperties": False},
 ]}
+PLACE = {"type": "object",
+         "properties": {"kind": {"const": "place"}, "object": {"type": "string"}, "target": TARGET},
+         "required": ["kind", "object", "target"], "additionalProperties": False}
 SCHEMA = {
     "type": "object",
     "properties": {
         "reply": {"type": "string"},
         "action": {"anyOf": [
-            {"type": "object",
-             "properties": {"kind": {"const": "place"}, "object": {"type": "string"}, "target": TARGET},
-             "required": ["kind", "object", "target"], "additionalProperties": False},
+            PLACE,
+            {"type": "object", "properties": {"kind": {"const": "plan"}, "moves": {"type": "array", "items": PLACE}},
+             "required": ["kind", "moves"], "additionalProperties": False},
             {"type": "object", "properties": {"kind": {"const": "none"}}, "required": ["kind"],
              "additionalProperties": False},
         ]},
@@ -152,8 +168,25 @@ def check_scene(scene: dict) -> None:
             raise InstructionError(f"the scene's table has no {key} range")
 
 
+def check_action(action: dict, scene: dict) -> tuple[dict | None, str | None]:
+    """Claude's action against the scene: (a move, or a plan of them, with the objects' names, or None;
+    the problem). A plan of one move is that move."""
+    if action.get("kind") != "plan":
+        return check_move(action, scene)
+    moves = action.get("moves") or []
+    if not 1 <= len(moves) <= MAX_MOVES:
+        return None, f"a plan has 1 to {MAX_MOVES} moves, not {len(moves)}"
+    checked = []
+    for k, move in enumerate(moves):
+        move, problem = check_move({**move, "kind": "place"}, scene)
+        if problem:
+            return None, f"move {k + 1}: {problem}"
+        checked.append(move)
+    return (checked[0], None) if len(checked) == 1 else ({"kind": "plan", "moves": checked}, None)
+
+
 def check_move(action: dict, scene: dict) -> tuple[dict | None, str | None]:
-    """Claude's action against the scene: (the move, with the object's name, or None; the problem)."""
+    """Claude's move against the scene: (the move, with the object's name, or None; the problem)."""
     if action.get("kind") != "place":
         return None, None
     said, objects = str(action.get("object", "")), scene["objects"]
@@ -202,33 +235,46 @@ class Interpreter:
             raise InstructionError("nothing was said")
         check_scene(scene)
         said = [{"type": "text", "text": f"(The operator's language: {language}.)"}] if language else []
+        started, tries = time.monotonic(), []
         with self.lock:
-            if self.turns.get(session, 0) >= self.max_turns:
-                self.sessions.pop(session, None)
-                self.turns[session] = 0
-            messages = self.sessions.setdefault(session, [])
-            self.turns[session] = self.turns.get(session, 0) + 1
-            messages.append({"role": "user", "content": [
-                {"type": "text", "text": "Scene now:\n" + json.dumps(scene, ensure_ascii=False)},
-                *said, {"type": "text", "text": str(text)}]})
-            answer = self.ask(messages)
+            out = self._interpret(session, text, scene, said, tries)
+        return {**out, "details": {"model": self.model, "seconds": round(time.monotonic() - started, 2), "tries": tries}}
+
+    def _interpret(self, session: str, text: str, scene: dict, said: list, tries: list) -> dict:
+        """The sentence read in its conversation (under self.lock); what each request gave goes on `tries`."""
+        if self.turns.get(session, 0) >= self.max_turns:
+            self.sessions.pop(session, None)
+            self.turns[session] = 0
+        messages = self.sessions.setdefault(session, [])
+        self.turns[session] = self.turns.get(session, 0) + 1
+        messages.append({"role": "user", "content": [
+            {"type": "text", "text": "Scene now:\n" + json.dumps(scene, ensure_ascii=False)},
+            *said, {"type": "text", "text": str(text)}]})
+        answer = self.ask(messages, tries)
+        if answer is None:
+            return {"reply": "Claude declined to answer that.", "action": None, "problem": "declined"}
+        move, problem = check_action(answer["action"], scene)
+        if problem:
+            tries[-1]["sent_back"] = problem
+            messages.append({"role": "user", "content": f"That move cannot be taken: {problem}. Answer again."})
+            answer = self.ask(messages, tries)
             if answer is None:
                 return {"reply": "Claude declined to answer that.", "action": None, "problem": "declined"}
-            move, problem = check_move(answer["action"], scene)
-            if problem:
-                messages.append({"role": "user", "content": f"That move cannot be taken: {problem}. Answer again."})
-                answer = self.ask(messages)
-                if answer is None:
-                    return {"reply": "Claude declined to answer that.", "action": None, "problem": "declined"}
-                move, problem = check_move(answer["action"], scene)
-            return {"reply": answer["reply"], "action": move, "problem": problem}
+            move, problem = check_action(answer["action"], scene)
+        return {"reply": answer["reply"], "action": move, "problem": problem}
 
-    def ask(self, messages: list) -> dict | None:
-        """Claude's answer to the conversation so far, kept in it; None if it declined."""
+    def ask(self, messages: list, tries: list | None = None) -> dict | None:
+        """Claude's answer to the conversation so far, kept in it; None if it declined. What the
+        request gave goes on `tries`."""
         response = self.client.beta.messages.create(
             model=self.model, max_tokens=16000, system=SYSTEM, messages=messages,
             output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
             betas=[FALLBACK_BETA], fallbacks="default")
+        usage = getattr(response, "usage", None)
+        tried = {"model": getattr(response, "model", self.model), "stop": response.stop_reason,
+                 "input_tokens": getattr(usage, "input_tokens", None), "output_tokens": getattr(usage, "output_tokens", None)}
+        if tries is not None:
+            tries.append(tried)
         if response.stop_reason == "refusal":
             messages.pop()  # leave the conversation as if it had not been said
             return None
@@ -244,6 +290,7 @@ class Interpreter:
             messages.pop()
             raise InstructionError(f"Claude's answer is not in the agreed form: {text[:200]!r}") from None
         messages.append({"role": "assistant", "content": response.content})  # thinking blocks too, unchanged
+        tried["action"] = answer["action"]
         return answer
 
 

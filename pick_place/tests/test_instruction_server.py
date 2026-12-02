@@ -71,7 +71,7 @@ class InterpretTest(unittest.TestCase):
 
     def test_a_move_to_a_spot(self):
         out = self.interpret(answer("把 mug 放到 blue 標記上，確認嗎？", place("mug_A07RDPW843", spot="blue")))
-        self.assertEqual(out, {"reply": "把 mug 放到 blue 標記上，確認嗎？",
+        self.assertEqual({k: v for k, v in out.items() if k != "details"}, {"reply": "把 mug 放到 blue 標記上，確認嗎？",
                                "action": place("mug_A07RDPW843", spot="blue"), "problem": None})
 
     def test_an_object_named_by_its_kind(self):
@@ -84,7 +84,8 @@ class InterpretTest(unittest.TestCase):
 
     def test_a_question_back_is_no_move(self):
         out = self.interpret(answer("要放到哪一個標記？綠色或藍色。"), text="把杯子放好")
-        self.assertEqual(out, {"reply": "要放到哪一個標記？綠色或藍色。", "action": None, "problem": None})
+        self.assertEqual({k: v for k, v in out.items() if k != "details"},
+                         {"reply": "要放到哪一個標記？綠色或藍色。", "action": None, "problem": None})
 
     def test_the_conversation_goes_on_with_what_claude_said(self):
         self.interpret(answer("要放到哪一個標記？"), answer("好", place("mug_A07RDPW843", spot="green")),
@@ -103,6 +104,41 @@ class InterpretTest(unittest.TestCase):
         correction = self.claude.requests[1]["messages"][-1]
         self.assertEqual(correction["role"], "user")
         self.assertIn("there is no spot 'red'; the spots are green, blue", correction["content"])
+
+    def test_the_details_say_what_each_request_gave(self):
+        first = answer("ok", place("mug_A07RDPW843", spot="red"))
+        first.usage, first.model = SimpleNamespace(input_tokens=1830, output_tokens=96), "claude-opus-5-5"
+        out = self.interpret(first, answer("ok", place("mug_A07RDPW843", spot="green")))
+        details = out["details"]
+        self.assertEqual(details["model"], ins.MODEL)
+        self.assertGreaterEqual(details["seconds"], 0)
+        self.assertEqual(details["tries"][0], {"model": "claude-opus-5-5", "stop": "end_turn", "input_tokens": 1830,
+                                               "output_tokens": 96, "action": place("mug_A07RDPW843", spot="red"),
+                                               "sent_back": "there is no spot 'red'; the spots are green, blue"})
+        self.assertEqual((details["tries"][1]["action"], "sent_back" in details["tries"][1]),
+                         (place("mug_A07RDPW843", spot="green"), False))
+        json.dumps(out)
+
+    def test_a_declined_sentence_has_details_too(self):
+        out = self.interpret(answer("", stop="refusal"))
+        self.assertEqual([t["stop"] for t in out["details"]["tries"]], ["refusal"])
+
+    def test_a_plan_of_moves_in_order(self):
+        plan = {"kind": "plan", "moves": [place("Mug", spot="green"), place("mug_A07RDPW843", x=0.6, y=0.0)]}
+        out = self.interpret(answer("先放綠色，再放到 (0.6, 0)，每次都從起點開始。", plan), text="杯子先放綠色再放到 0.6, 0")
+        self.assertEqual(out["action"], {"kind": "plan", "moves": [place("mug_A07RDPW843", spot="green"),
+                                                                   place("mug_A07RDPW843", x=0.6, y=0.0)]})
+        self.assertIn("plan", json.dumps(self.claude.requests[0]["output_config"]["format"]["schema"]))
+
+    def test_a_plan_with_a_wrong_move_is_sent_back_with_which(self):
+        bad = {"kind": "plan", "moves": [place("mug_A07RDPW843", spot="green"), place("mug_A07RDPW843", spot="red")]}
+        out = self.interpret(answer("ok", bad), answer("ok", place("mug_A07RDPW843", spot="blue")))
+        self.assertEqual(out["details"]["tries"][0]["sent_back"], "move 2: there is no spot 'red'; the spots are green, blue")
+        self.assertEqual(out["action"], place("mug_A07RDPW843", spot="blue"))
+
+    def test_a_plan_of_one_move_is_that_move(self):
+        out = self.interpret(answer("ok", {"kind": "plan", "moves": [place("mug_A07RDPW843", spot="blue")]}))
+        self.assertEqual(out["action"], place("mug_A07RDPW843", spot="blue"))
 
     def test_two_wrong_moves_make_no_move(self):
         out = self.interpret(answer("ok", place("cup", spot="green")), answer("ok", place("cup", spot="green")))
