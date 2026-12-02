@@ -1,7 +1,8 @@
 """The cell's layout on the table, in plain Python (no Isaac Sim), for the options, the window's
 rules and the instruction service as much as for the cell: the table's extent, where the object is
 picked up, and where it is put down: on a named spot, or at any free point on the table clear of
-its edge and of the arm's base.
+its edge and of the arm's base. The interactive window can add spots of its own while it runs
+(add_spot), each with a colour; they are in SPOTS from then on, for that process only.
 
 Frame: the robot's base at the origin, x forward from it, y to its left, in metres on the tabletop.
 """
@@ -28,6 +29,8 @@ PLACE_XY = SPOTS[DEFAULT][0]
 FREE_COLOUR = (0.9, 0.9, 0.9)  # the marker on a target that is no spot
 EDGE_M = 0.08  # a target this far inside the table's edge: the objects are up to 16 cm across
 BASE_M = 0.30  # and this far from the arm's base, which stands there
+PICK_CLEAR_M = 0.20  # a spot added while the window runs, this far from the pick spot, where the object starts
+BUILT_IN = frozenset(SPOTS)  # the three; others are added while the interactive window runs (add_spot)
 
 
 @dataclass(frozen=True)
@@ -79,3 +82,48 @@ def off_limits(x: float, y: float) -> str | None:
     if math.hypot(x, y) < BASE_M:
         return f"({x:.3f}, {y:.3f}) is within {BASE_M:g} m of the arm's base"
     return None
+
+
+def target_problem(x: float, y: float) -> str | None:
+    """Why (x, y) cannot be a spot of its own, or None if it can: a free point, and clear of the pick spot."""
+    problem = off_limits(x, y)
+    if problem is None and math.dist((x, y), PICK_XY) < PICK_CLEAR_M:
+        problem = f"({x:.3f}, {y:.3f}) is within {PICK_CLEAR_M:g} m of the pick spot, where the object starts"
+    return problem
+
+
+def spot_problem(name: str, xy: tuple[float, float], colour: tuple[float, float, float]) -> str | None:
+    """Why a spot cannot be added with this name, point and colour (RGB, 0 to 1), or None if it can."""
+    name = name.strip().lower()
+    if not name or len(name) > 20 or "," in name:
+        return f"{name!r}: a spot's name is 1 to 20 characters, with no comma"
+    if name in SPOTS:
+        return f"there is a spot {name!r} already"
+    if len(colour) != 3 or not all(0.0 <= c <= 1.0 for c in colour):
+        return f"{name}: a colour is red, green and blue, each from 0 to 1"
+    problem = target_problem(*xy)
+    return None if problem is None else f"{name}: {problem}"
+
+
+def add_spot(name: str, xy: tuple[float, float], colour: tuple[float, float, float]) -> Place:
+    """Another named spot, in this process from now on: the interactive window's targets, added while it
+    runs (the batch runs have the three). Its name is kept in lower case. ValueError says why not."""
+    problem = spot_problem(name, xy, colour)
+    if problem:
+        raise ValueError(problem)
+    name = name.strip().lower()
+    r, g, b = (float(c) for c in colour)
+    SPOTS[name] = ((float(xy[0]), float(xy[1])), (r, g, b))
+    return spot(name)
+
+
+def remove_spot(name: str) -> None:
+    """An added spot taken away again; the three stay."""
+    if name in BUILT_IN:
+        raise ValueError(f"{name} is one of the cell's own spots")
+    SPOTS.pop(name, None)
+
+
+def added_spots() -> dict[str, tuple[tuple[float, float], tuple[float, float, float]]]:
+    """The spots added while the window runs: name -> ((x, y), colour)."""
+    return {name: value for name, value in SPOTS.items() if name not in BUILT_IN}

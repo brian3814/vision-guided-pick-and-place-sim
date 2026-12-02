@@ -62,6 +62,46 @@ class PlaceTest(unittest.TestCase):
         self.assertEqual(p.parse_args(["--place=-0.1,0.5"]).place.xy, (-0.1, 0.5))
 
 
+class AddedSpotTest(unittest.TestCase):
+    """Spots the interactive window adds while it runs: named targets of the operator's own."""
+
+    def tearDown(self):
+        for name in list(layout.added_spots()):
+            layout.remove_spot(name)
+
+    def test_an_added_spot_is_a_spot_like_the_three(self):
+        place = layout.add_spot(" T1 ", (0.6, -0.1), (1.0, 0.8, 0.0))
+        self.assertEqual((place.spot, place.xy, place.colour), ("t1", (0.6, -0.1), (1.0, 0.8, 0.0)))
+        self.assertEqual(layout.spot("t1"), place)
+        self.assertEqual(layout.place("T1"), place)
+        self.assertEqual(layout.added_spots(), {"t1": ((0.6, -0.1), (1.0, 0.8, 0.0))})
+        self.assertEqual(list(layout.SPOTS)[:3], ["green", "blue", "red"])
+
+    def test_what_cannot_be_added_says_why(self):
+        layout.add_spot("t1", (0.6, -0.1), (1.0, 0.8, 0.0))
+        for args, why in [(("green", (0.6, 0.2), (1, 1, 1)), "there is a spot 'green' already"),
+                          (("T1", (0.6, 0.2), (1, 1, 1)), "there is a spot 't1' already"),
+                          (("", (0.6, 0.2), (1, 1, 1)), "'': a spot's name is 1 to 20 characters, with no comma"),
+                          (("0.6,0.2", (0.6, 0.2), (1, 1, 1)), "'0.6,0.2': a spot's name is 1 to 20 characters, with no comma"),
+                          (("t2", (0.6, 0.2), (1, 2, 1)), "t2: a colour is red, green and blue, each from 0 to 1"),
+                          (("t2", (0.1, 0.1), (1, 1, 1)), "t2: (0.100, 0.100) is within 0.3 m of the arm's base"),
+                          (("t2", (1.2, 0.0), (1, 1, 1)), "t2: (1.200, 0.000) is off the table"),
+                          (("t2", (0.8, -0.3), (1, 1, 1)), "t2: (0.800, -0.300) is within 0.2 m of the pick spot")]:
+            with self.subTest(args=args):
+                self.assertTrue(layout.spot_problem(*args).startswith(why), layout.spot_problem(*args))
+                with self.assertRaises(ValueError):
+                    layout.add_spot(*args)
+        self.assertEqual(list(layout.added_spots()), ["t1"])
+
+    def test_an_added_spot_can_be_taken_away_but_not_the_three(self):
+        layout.add_spot("t1", (0.6, -0.1), (1.0, 0.8, 0.0))
+        layout.remove_spot("t1")
+        self.assertNotIn("t1", layout.SPOTS)
+        with self.assertRaises(ValueError):
+            layout.remove_spot("green")
+        self.assertIn("green", layout.SPOTS)
+
+
 class DatabaseTest(unittest.TestCase):
     def test_a_database_from_before_gets_the_targets_columns(self):
         with tempfile.TemporaryDirectory() as folder:
