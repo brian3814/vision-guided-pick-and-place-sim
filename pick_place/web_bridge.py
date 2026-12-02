@@ -10,8 +10,9 @@ messaging extension), with four kinds of JSON message:
     Kit -> page    cell:state      {state}    the controller's state, whenever it changed
 
 Actions, as the panel's widgets call them: hello, gripper {name}, object {name}, pose {pose},
-run {n}, stop. An action starts the work and is answered at once; what the work does comes as
-events and state, as it does to the omni.ui panel.
+place {spot} or {x, y} (a point on the table, in metres), run {n}, stop. An action starts the
+work and is answered at once; what the work does comes as events and state, as it does to the
+omni.ui panel.
 
 The page has no Kit menus, so it also switches the viewport's camera, as Isaac Sim's camera menu
 does: action camera {path}, taken at any time, even while cycles run, since it only changes what
@@ -39,7 +40,9 @@ from collections import OrderedDict, deque
 from collections.abc import Callable
 from typing import Any
 
-PROTOCOL = 3  # 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit
+# 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
+# 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action
+PROTOCOL = 4
 REQUEST = "cell:request"
 RESPONSE = "cell:response"
 EVENT = "cell:event"
@@ -137,6 +140,13 @@ class WebBridge:
     def _pose(self, pose: int) -> dict:
         return self._taken(self._c.set_pose(int(pose)))
 
+    def _place(self, spot: str | None = None, x: float | None = None, y: float | None = None) -> dict:
+        if x is None and y is None:
+            return self._taken(self._c.choose_place(spot=None if spot is None else str(spot)))
+        if x is None or y is None:
+            return self._taken("a point needs both x and y")
+        return self._taken(self._c.choose_place(spot=None if spot is None else str(spot), xy=(float(x), float(y))))
+
     def _run_cycles(self, n: int) -> dict:
         return self._taken(self._c.run(int(n)))
 
@@ -153,6 +163,7 @@ class WebBridge:
         "gripper": _gripper,
         "object": _object,
         "pose": _pose,
+        "place": _place,
         "run": _run_cycles,
         "stop": _stop,
         "camera": _camera,

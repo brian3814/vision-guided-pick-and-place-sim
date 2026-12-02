@@ -6,9 +6,9 @@ when what the bridge sends changes; then write the file again and see that the p
     cd web && npm test
 
 The session: hello; two cycles (one dropped, with a warning before it); another object; a start pose;
-a cycle stopped, with a request refused while it runs and the camera switched; another gripper; a
-cycle with nothing measured by the camera; a camera the stage does not have; an unknown action; hello
-again, as a page that reloads.
+the blue spot; a cycle stopped, with a request refused while it runs and the camera switched; another
+gripper; a point on the table; a cycle with nothing measured by the camera; a camera the stage does
+not have; a point off the table; an unknown action; hello again, as a page that reloads.
 """
 
 import asyncio
@@ -56,6 +56,8 @@ async def session() -> list[dict]:
     await done()
     ask("pose", pose=7)
     await done()
+    ask("place", spot="blue")
+    await done()
     cell.gate = asyncio.Event()
     ask("run", n=5)
     await asyncio.sleep(0)
@@ -67,10 +69,13 @@ async def session() -> list[dict]:
     cell.gate = None
     ask("gripper", name="onrobot_rg2")
     await done()
+    ask("place", x=0.6, y=0.0)
+    await done()
     cell.overrides = {"est_centre_mm": None, "est_rot_deg": None, "detail": None}
     ask("run", n=1)
     await done()
     ask("camera", path="/World/nothing")
+    ask("place", x=1.3, y=0.0)
     ask("fly")
     ask("hello")
     bridge.close()

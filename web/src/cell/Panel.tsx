@@ -1,10 +1,10 @@
 /**
- * The cell's panel, as Kit's (cell_app.py's Panel): gripper, object, start pose, Run 1 cycle,
+ * The cell's panel, as Kit's (cell_app.py's Panel): gripper, object, start pose, place, Run 1 cycle,
  * Run 5 cycles, Stop after this cycle, the cycle's latest step, and the results so far. It draws
  * Kit's state and events; its controls ask Kit to act, and Kit's state then says what happened.
  */
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { FocusEvent, KeyboardEvent } from 'react';
 import type { Kit } from '../kit/useKit';
 import type { Action, CellState } from '../kit/protocol';
 import { details, look } from './results';
@@ -39,6 +39,9 @@ function useShown(actual: string, busy: boolean, stamp: string): [string, (value
     return [shown, setShown];
 }
 
+/** Ask Kit; say why if it would not. `undo` puts back what the control showed. */
+type Act = (action: Action, args?: Record<string, unknown>, undo?: () => void) => void;
+
 function Controls({ kit, state }: { kit: Kit; state: CellState }) {
     const [problem, setProblem] = useState('');
     const [gripper, showGripper] = useShown(state.gripper, state.busy, state.status);
@@ -49,8 +52,7 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
     const live = kit.status === 'live';
     const idle = live && !state.busy;
 
-    /** Ask Kit; say why if it would not. `undo` puts back what the control showed. */
-    const act = (action: Action, args?: Record<string, unknown>, undo?: () => void) => {
+    const act: Act = (action, args, undo) => {
         setProblem('');
         kit.request(action, args)
             .then((answer) => {
@@ -113,6 +115,8 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
                 </label>
                 <span className="dim">seeded: the same number puts the object at the same place and turn</span>
             </div>
+            {/* An older Kit (protocol 3) sends no place. */}
+            {state.place && <PlaceControls state={state} idle={idle} act={act} />}
             <div className="buttons">
                 <button type="button" disabled={!idle} onClick={() => act('run', { n: 1 })}>Run 1 cycle</button>
                 <button type="button" disabled={!idle} onClick={() => act('run', { n: 5 })}>Run 5 cycles</button>
@@ -123,6 +127,74 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
             <p className="status">{state.status}</p>
             {problem && <p className="bad">{problem}</p>}
         </div>
+    );
+}
+
+/** The place list's value for a point given by x and y. */
+const POINT = '';
+
+/** Where the object is put down: a spot from the list, or a point by x and y. */
+function PlaceControls({ state, idle, act }: { state: CellState; idle: boolean; act: Act }) {
+    const [place, showPlace] = useShown(state.place.spot ?? POINT, state.busy, state.status);
+    const [px, py] = state.place.xy;
+    const [x, setX] = useState(String(px));
+    const [y, setY] = useState(String(py));
+    useEffect(() => {
+        setX(String(px));
+        setY(String(py));
+    }, [px, py]);
+
+    /** A spot, or a point: where the spot was, until x and y are given. */
+    const choosePlace = (name: string) => {
+        showPlace(name);
+        act('place', name === POINT ? { x: px, y: py } : { spot: name }, () => showPlace(state.place.spot ?? POINT));
+    };
+    const pointBack = () => {
+        setX(String(px));
+        setY(String(py));
+    };
+    /** The point in x and y, if either changed. */
+    const commitPoint = () => {
+        const [nx, ny] = [Number(x), Number(y)];
+        if (x.trim() === '' || y.trim() === '' || !Number.isFinite(nx) || !Number.isFinite(ny)) pointBack();
+        else if (nx !== px || ny !== py) act('place', { x: nx, y: ny }, pointBack);
+    };
+    const pointKey = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter') commitPoint();
+        if (event.key === 'Escape') pointBack();
+    };
+    /** Sent when x and y are left, not when moving from one to the other. */
+    const leavePoint = (event: FocusEvent<HTMLDivElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) commitPoint();
+    };
+
+    return (
+        <>
+            <label>
+                Place
+                <select value={place} disabled={!idle} onChange={(e) => choosePlace(e.target.value)}>
+                    {state.places.map((p) => (
+                        <option key={p.name} value={p.name}>
+                            {p.text}
+                        </option>
+                    ))}
+                    <option value={POINT}>a point on the table</option>
+                </select>
+            </label>
+            <div className="pose" onBlur={leavePoint}>
+                <label>
+                    x (m)
+                    <input type="number" step={0.01} value={x} disabled={!idle} onChange={(e) => setX(e.target.value)}
+                           onKeyDown={pointKey} />
+                </label>
+                <label>
+                    y (m)
+                    <input type="number" step={0.01} value={y} disabled={!idle} onChange={(e) => setY(e.target.value)}
+                           onKeyDown={pointKey} />
+                </label>
+                <span className="dim">x forward from the arm's base, y to its left; sent on Enter, or when both are left</span>
+            </div>
+        </>
     );
 }
 

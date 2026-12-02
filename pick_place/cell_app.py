@@ -38,7 +38,8 @@ outside, without restarting Isaac Sim (on 127.0.0.1, with a token made at each s
 --script runs steps as if clicked, then stays open (or quits with a 'quit' step):
     --script "mug_A07RDPW843:1,gripper:onrobot_rg2,toy_block_6MPL7NVFVU:2,shot:results/app.png,quit"
 <object>:<n> chooses the object and runs n cycles; gripper:<name> chooses the gripper; pose:<n>
-sets the start pose; shot:<file> saves a picture of the window.
+sets the start pose; place:<spot> or place:<x>;<y> where the object is put down; shot:<file> saves
+a picture of the window.
 """
 
 import asyncio
@@ -64,6 +65,7 @@ app = cell_args.start(args, headless=args.web)
 import cell  # noqa: E402
 import cell_control  # noqa: E402
 import cell_db  # noqa: E402
+import cell_layout  # noqa: E402
 import cell_session  # noqa: E402
 import gm_config  # noqa: E402
 import livestream  # noqa: E402
@@ -85,6 +87,7 @@ token = remote_python.enable() if args.dev else None  # it listens while the cel
 
 REST_MOUNTS = gm_config.ROOT / "results/cell_rest_mounts.json"
 GOOD, BAD, DIM = 0xFF7FD67F, 0xFF6A8CFF, 0xFFA0A0A0  # omni.ui colours are 0xAABBGGRR
+AXES = "a point on the table, in metres: x forward from the arm's base, y to its left"
 LABELS = {k: v.get("label", k) for k, v in gm_config.gripper_config().items()}
 
 
@@ -143,8 +146,19 @@ class KitCell:
     def grasp_count(self) -> int:
         return len(self.session.grasps)
 
+    @property
+    def place(self) -> cell.Place:
+        return self.session.place
+
     def cannot_use(self, gripper: str) -> str | None:
         return self.session.cannot_use(gripper)
+
+    async def set_place(self, place: cell.Place) -> None:
+        """The next cycles' target, and the place marker there (with the simulation stopped, as
+        every change to the stage; show() then puts the arm back at home). The run in the results
+        database goes on: each cycle stores its own target."""
+        await stop_simulation()
+        self.session.set_place(place)
 
     async def load_object(self, name: str) -> bool:
         s = self.session
@@ -207,9 +221,9 @@ class KitCell:
 
 
 class Panel:
-    """The window, a view of the CellControl: gripper, object, start pose, run buttons, the cycle's
-    latest step and the results so far. It draws the controller's state and events; its widgets
-    call the controller's actions."""
+    """The window, a view of the CellControl: gripper, object, start pose, place, run buttons, the
+    cycle's latest step and the results so far. It draws the controller's state and events; its
+    widgets call the controller's actions."""
 
     def __init__(self, control: cell_control.CellControl):
         self.control = control
@@ -219,7 +233,7 @@ class Panel:
         self.syncing = False  # widgets set from the state: not the user's choice
         state = control.state()
 
-        self.window = ui.Window("Pick-and-place cell", width=460, height=660)
+        self.window = ui.Window("Pick-and-place cell", width=460, height=700)
         with self.window.frame:
             with ui.VStack(spacing=6):
                 with ui.VStack(spacing=6, height=0):
@@ -237,6 +251,19 @@ class Panel:
                         self.pose.model.add_value_changed_fn(lambda model: self._on_pose())
                         ui.Label("seeded: the same number puts the object at the same place and turn", word_wrap=True,
                                  style={"color": DIM})
+                    with ui.HStack(spacing=6, height=0):  # one row: the results list keeps its room
+                        ui.Label("Place", width=0)
+                        self.spots = [p["name"] for p in state["places"]]  # then a point, given by x and y
+                        self.place_combo = ui.ComboBox(0, *[p["text"] for p in state["places"]], "a point on the table")
+                        ui.Label("x", width=0, tooltip=AXES)
+                        self.place_x = ui.FloatField(width=50, tooltip=AXES)
+                        ui.Label("y", width=0, tooltip=AXES)
+                        self.place_y = ui.FloatField(width=50, tooltip=AXES)
+                        ui.Label("m", width=0, tooltip=AXES)
+                    self.place_combo.model.add_item_changed_fn(lambda model, item: self._on_place())
+                    for field in (self.place_x, self.place_y):
+                        field.model.add_end_edit_fn(lambda model: self._on_point())
+                    self.place_problem = ui.Label("", word_wrap=True, visible=False, style={"color": BAD})
                     with ui.HStack(spacing=6, height=30):
                         self.run1 = ui.Button("Run 1 cycle", clicked_fn=lambda: control.run(1))
                         self.run5 = ui.Button("Run 5 cycles", clicked_fn=lambda: control.run(5))
@@ -262,6 +289,29 @@ class Panel:
     def _on_pose(self) -> None:
         if not self.syncing:
             self.control.set_pose(self.pose.model.as_int)
+
+    def _on_place(self) -> None:
+        """A spot, or a point: where the spot was, until x and y are given."""
+        if self.syncing:
+            return
+        i = self.place_combo.model.get_item_value_model().as_int
+        place = self.control.place
+        self._placed(self.control.choose_place(spot=self.spots[i]) if i < len(self.spots) else
+                     self.control.choose_place(xy=place.xy))
+
+    def _on_point(self) -> None:
+        """The point in x and y, if either changed."""
+        if self.syncing:
+            return
+        xy = (round(self.place_x.model.as_float, 4), round(self.place_y.model.as_float, 4))
+        if xy != tuple(self.control.place.xy):
+            self._placed(self.control.choose_place(xy=xy))
+
+    def _placed(self, problem: str | None) -> None:
+        """Say why a place was refused, and show the place as it is."""
+        self.place_problem.text, self.place_problem.visible = problem or "", bool(problem)
+        if problem:
+            self._sync(self.control.state())
 
     # --- drawing ---------------------------------------------------------------------------------
     def on_event(self, event: dict) -> None:
@@ -290,8 +340,14 @@ class Panel:
                 self._choose(self.combo, self.objects.index(state["object"]))
             if self.pose.model.as_int != state["pose"]:
                 self.pose.model.set_value(state["pose"])
+            place = state["place"]
+            self._choose(self.place_combo, self.spots.index(place["spot"]) if place["spot"] else len(self.spots))
+            for field, v in zip((self.place_x, self.place_y), place["xy"]):
+                if abs(field.model.as_float - v) > 1e-9:
+                    field.model.set_value(v)
             idle = not state["busy"]
             self.combo.enabled = self.pose.enabled = self.run1.enabled = self.run5.enabled = idle
+            self.place_combo.enabled = self.place_x.enabled = self.place_y.enabled = idle
             self.gripper_combo.enabled = idle and not state["fixed_gripper"]
             self.stop.enabled = not idle
         finally:
@@ -326,6 +382,9 @@ async def run_script(control: cell_control.CellControl, steps: list[str]) -> Non
             problem = control.choose_gripper(step[8:])
         elif step.startswith("pose:"):
             problem = control.set_pose(int(step[5:]))
+        elif step.startswith("place:"):
+            place = cell_layout.place(step[6:].replace(";", ","))
+            problem = control.choose_place(spot=place.spot) if place.spot else control.choose_place(xy=place.xy)
         else:
             name, n = step.rsplit(":", 1)
             problem = control.choose_object(name)

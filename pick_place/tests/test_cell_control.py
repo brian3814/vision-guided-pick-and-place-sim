@@ -13,6 +13,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import cell_control  # noqa: E402
+import cell_layout  # noqa: E402
 from cell_control import BUSY, CellControl  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
 
@@ -108,6 +109,65 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         await self.control.settled()
         self.assertEqual(self.cell.calls, [("show", 4)])
 
+    async def test_the_state_names_the_place_and_the_spots(self):
+        state = self.control.state()
+        self.assertEqual(state["place"], {"spot": "green", "xy": [0.75, 0.35], "text": "the green spot"})
+        self.assertEqual(state["places"], [{"name": "green", "text": "green   (0.75, 0.35)", "xy": [0.75, 0.35]},
+                                           {"name": "blue", "text": "blue   (0.50, 0.55)", "xy": [0.5, 0.55]},
+                                           {"name": "red", "text": "red   (0.95, 0.05)", "xy": [0.95, 0.05]}])
+
+    async def test_another_spot_moves_the_marker_heads_the_results_and_shows_the_start(self):
+        self.assertIsNone(self.control.choose_place(spot=" Blue"))
+        self.assertEqual(self.last_state()["place"], {"spot": "blue", "xy": [0.5, 0.55], "text": "the blue spot"})
+        await self.control.settled()
+        self.assertEqual(self.cell.calls, [("set_place", "blue"), ("show", 0)])
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"], ["2F-140 x mug, to the blue spot"])
+
+    async def test_a_point_on_the_table(self):
+        self.assertIsNone(self.control.choose_place(xy=(0.6, 0.0)))
+        await self.control.settled()
+        self.assertEqual(self.cell.place, cell_layout.Place((0.6, 0.0)))
+        self.assertEqual(self.last_state()["place"], {"spot": None, "xy": [0.6, 0.0], "text": "(0.600, 0.000)"})
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"], ["2F-140 x mug, to (0.600, 0.000)"])
+
+    async def test_back_on_the_green_spot_the_heading_names_no_place(self):
+        self.control.choose_place(spot="red")
+        self.control.choose_place(spot="green")
+        await self.control.settled()
+        self.assertEqual(self.cell.calls, [("set_place", "red"), ("show", 0), ("set_place", "green"), ("show", 0)])
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"],
+                         ["2F-140 x mug, to the red spot", "2F-140 x mug"])
+
+    async def test_the_same_place_does_nothing(self):
+        self.assertIsNone(self.control.choose_place(spot="green"))
+        await self.control.settled()
+        self.assertEqual((self.cell.calls, self.events), ([], []))
+
+    async def test_places_the_object_cannot_go_to_are_refused_with_why(self):
+        for args, problem in (({"spot": "purple"}, "there is no spot 'purple'; the spots are green, blue, red"),
+                              ({"xy": (1.2, 0.0)}, "(1.200, 0.000) is off the table or within 8 cm of its edge (x -0.27 to 1.17, "
+                                                   "y -0.72 to 0.72)"),
+                              ({"xy": (0.2, 0.1)}, "(0.200, 0.100) is within 0.3 m of the arm's base"),
+                              ({"spot": "blue", "xy": (0.6, 0.0)}, "a place is a spot, or a point x, y"),
+                              ({}, "a place is a spot, or a point x, y")):
+            self.assertEqual(self.control.choose_place(**args), problem)
+        await self.control.settled()
+        self.assertEqual((self.cell.calls, self.events), ([], []))
+        self.assertEqual(self.control.state()["place"]["spot"], "green")
+
+    async def test_a_new_gripper_keeps_the_place(self):
+        self.control.choose_place(spot="blue")
+        self.control.choose_gripper("onrobot_rg2")
+        await self.control.settled()
+        self.assertEqual(self.cell.calls[2], ("build", "onrobot_rg2", "toy"))
+        self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"][-1], "RG2 x toy, to the blue spot")
+
+    async def test_cycles_asked_for_at_once_go_to_the_new_place(self):
+        self.control.choose_place(spot="red")
+        self.control.run(1)
+        await self.control.settled()
+        self.assertEqual([c[0] for c in self.cell.calls], ["set_place", "show", "begin_run", "cycle", "show"])
+
     async def test_cycles_run_from_the_start_pose_on_and_are_reported(self):
         self.control.set_pose(2)
         await self.control.settled()
@@ -145,7 +205,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.control.run(5)
         await asyncio.sleep(0)
         for problem in (self.control.run(1), self.control.choose_object("toy"), self.control.choose_gripper("onrobot_rg2"),
-                        self.control.set_pose(9)):
+                        self.control.set_pose(9), self.control.choose_place(spot="blue")):
             self.assertEqual(problem, BUSY)
         self.cell.gate.set()
         await self.control.settled()

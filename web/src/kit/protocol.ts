@@ -12,16 +12,17 @@
  * camera action switches between, at any time, and the stage's unit of length.
  */
 
-// 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit
-export const PROTOCOL = 3;
+// 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
+// 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action
+export const PROTOCOL = 4;
 export const REQUEST = 'cell:request';
 export const RESPONSE = 'cell:response';
 export const EVENT = 'cell:event';
 export const STATE = 'cell:state';
 
-/** The actions, and what each takes: hello, gripper {name}, object {name}, pose {pose}, run {n}, stop,
- * camera {path}. */
-export type Action = 'hello' | 'gripper' | 'object' | 'pose' | 'run' | 'stop' | 'camera';
+/** The actions, and what each takes: hello, gripper {name}, object {name}, pose {pose}, place {spot}
+ * or {x, y} (a point on the table, in metres), run {n}, stop, camera {path}. */
+export type Action = 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'run' | 'stop' | 'camera';
 
 export interface Choice {
     name: string;
@@ -39,6 +40,20 @@ export interface CameraChoice {
     path: string;
     /** As Isaac Sim's camera menu names it: Perspective, Top, Front, Right, or the prim's name. */
     name: string;
+}
+
+/** Where the object is put down: on the table, x forward from the arm's base, y to its left, in metres. */
+export interface PlaceState {
+    /** The spot's name; null for a point given by x and y. */
+    spot: string | null;
+    xy: [number, number];
+    /** As the panel says it: "the blue spot", or "(0.600, 0.000)" for a point. */
+    text: string;
+}
+
+/** A named spot the object can be put down on. */
+export interface PlaceChoice extends Choice {
+    xy: [number, number];
 }
 
 /** The viewport's cameras, and the stage's unit (ViewportCameras.state). */
@@ -70,6 +85,10 @@ export interface CellState {
     grippers: GripperChoice[];
     /** The objects offered with the chosen gripper. */
     objects: Choice[];
+    /** Where the next cycles put the object down. */
+    place: PlaceState;
+    /** The spots; any other point on the table clear of its edge and of the arm's base can be given by x and y. */
+    places: PlaceChoice[];
     view: ViewState;
 }
 
@@ -78,7 +97,8 @@ interface Stamped {
     at: number;
 }
 
-/** A gripper x object starts in the results list. */
+/** A gripper x object starts in the results list, or another place for it (named in the text unless it is
+ * the green spot). */
 export interface HeadingEvent extends Stamped {
     type: 'heading';
     gripper: string;

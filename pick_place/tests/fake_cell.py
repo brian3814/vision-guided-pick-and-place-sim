@@ -1,6 +1,11 @@
 """A fake cell for the tests: cell_control.Cell without Isaac Sim, recording what was asked of it."""
 
 import asyncio
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import cell_layout  # noqa: E402
 
 MENU = {
     "robotiq_2f_140": (["jar", "mug", "toy"], {"jar": 3, "mug": 12, "toy": 40}, {"mug", "toy"}),
@@ -22,6 +27,7 @@ class FakeCell:
 
     def __init__(self, gripper="robotiq_2f_140", object_name="mug"):
         self.gripper, self.object_name = gripper, object_name
+        self.place = cell_layout.spot(cell_layout.DEFAULT)
         self.calls: list[tuple] = []
         self.unusable: dict[str, str] = {}
         self.outcomes: list[str] = []  # the next cycles' outcomes (default: placed)
@@ -46,6 +52,10 @@ class FakeCell:
         self.calls.append(("build", gripper, name))
         self.gripper, self.object_name = gripper, name
         return True
+
+    async def set_place(self, place):
+        self.calls.append(("set_place", str(place)))
+        self.place = place
 
     async def show(self, pose):
         self.calls.append(("show", pose))

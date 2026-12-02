@@ -1,14 +1,17 @@
 """The interactive window's rules, apart from Kit: which gripper and object are chosen, the start
-pose, running cycles and stopping, and what the window says about them. cell_app.py's omni.ui panel
-is a view of it: it calls the actions and draws from the events. A web page is another, through
-web_bridge.py, so the two cannot drift apart. Nothing here imports Kit. The cell itself comes in
-through `Cell` (cell_app.KitCell in Isaac Sim, tests/fake_cell.py in the tests).
+pose, where the object is put down, running cycles and stopping, and what the window says about
+them. cell_app.py's omni.ui panel is a view of it: it calls the actions and draws from the events. A
+web page is another, through web_bridge.py, so the two cannot drift apart. Nothing here imports Kit.
+The cell itself comes in through `Cell` (cell_app.KitCell in Isaac Sim, tests/fake_cell.py in the
+tests).
 
-Actions (choose_gripper, choose_object, set_pose, run, stop) return None when taken, or why not.
-They start the work and return at once; what happens comes as events, to every subscriber, in order:
+Actions (choose_gripper, choose_object, set_pose, choose_place, run, stop) return None when taken,
+or why not. They start the work and return at once; what happens comes as events, to every
+subscriber, in order:
 
     state     {"type": "state", "state": state()}: whenever what the controls show changed
-    heading   a gripper x object starts in the results list
+    heading   a gripper x object starts in the results list, or another place for it (named
+              in the text when it is not the green spot)
     result    one cycle's result, with the line the views show (`text`) and whether it placed (`ok`)
     warning   something put right before a cycle (the wrist camera moved in the stage)
 
@@ -22,6 +25,8 @@ import asyncio
 import traceback
 from collections.abc import Callable, Coroutine
 from typing import Any, Protocol
+
+import cell_layout
 
 READY = "Choose a gripper and an object, and run a cycle."
 BUSY = "busy: wait until the cycles run, or the cell being built, are done"
@@ -47,11 +52,16 @@ class Cell(Protocol):
     @property
     def grasp_count(self) -> int: ...  # robust grasps of the gripper x object
 
+    @property
+    def place(self) -> cell_layout.Place: ...  # where the object is put down
+
     def cannot_use(self, gripper: str) -> str | None: ...  # why the cell cannot be built with it
 
     async def load_object(self, name: str) -> bool: ...  # False: no robust grasps, nothing changed
 
     async def build(self, gripper: str, name: str) -> bool: ...  # the cell again, with another gripper
+
+    async def set_place(self, place: cell_layout.Place) -> None: ...  # the next cycles' target, the marker there
 
     async def show(self, pose: int) -> tuple[float, tuple[float, float]]: ...  # the object's turn (deg) and place
 
@@ -82,6 +92,11 @@ def result_text(pose: int, r: dict) -> str:
     return text
 
 
+def place_text(place: cell_layout.Place) -> str:
+    """Where the object goes, as the window says it: "the blue spot", or "(0.600, 0.000)" for a point."""
+    return f"the {place.spot} spot" if place.spot else str(place)
+
+
 class CellControl:
     """The window's state and actions. labels: gripper -> the name shown; fixed_gripper: the gripper
     cannot change (with ROS 2, whose locator's camera mount comes from its launch file)."""
@@ -91,6 +106,7 @@ class CellControl:
         self.cell, self.menu, self.labels, self.perception = cell, menu, labels, perception
         self.fixed_gripper = perception == "ros" if fixed_gripper is None else fixed_gripper
         self.pose = pose
+        self.place = cell.place
         self.busy = self.stopping = False
         self.status = READY
         self.lock = asyncio.Lock()
@@ -136,7 +152,8 @@ class CellControl:
 
     def state(self) -> dict:
         """What the controls show: the choices, what is chosen, whether the controls are on, and the
-        cycle's latest step (`status`)."""
+        cycle's latest step (`status`). The place: its spot (None for a point), x and y in metres;
+        `places`: the spots to choose from (any other point on the table can be given by x and y)."""
         gripper = self.cell.gripper
         objects, counts, tested = self.menu[gripper]
         return {
@@ -153,6 +170,9 @@ class CellControl:
                          for g in self.menu],
             "objects": [{"name": n, "text": f"{n}   {counts[n]} grasps{'   (batch-tested)' if n in tested else ''}"}
                         for n in objects],
+            "place": {"spot": self.place.spot, "xy": list(self.place.xy), "text": place_text(self.place)},
+            "places": [{"name": name, "text": f"{name}   ({x:.2f}, {y:.2f})", "xy": [x, y]}
+                       for name, ((x, y), _) in cell_layout.SPOTS.items()],
         }
 
     # --- actions ---------------------------------------------------------------------------------
@@ -183,6 +203,31 @@ class CellControl:
         self.pose = int(pose)
         self._changed()
         self._spawn(self._locked(self._show))
+        return None
+
+    def choose_place(self, spot: str | None = None, xy: tuple[float, float] | None = None) -> str | None:
+        """Where the next cycles put the object down: a spot by its name, or a point on the table (x,
+        y in metres) clear of its edge and of the arm's base. The place marker goes there."""
+        if self.busy:
+            return BUSY
+        if spot is not None and xy is None:
+            name = spot.strip().lower()
+            if name not in cell_layout.SPOTS:
+                return f"there is no spot {spot!r}; the spots are {', '.join(cell_layout.SPOTS)}"
+            place = cell_layout.spot(name)
+        elif xy is not None and spot is None:
+            try:
+                place = cell_layout.free(*xy)
+            except ValueError as e:
+                return str(e)
+        else:
+            return "a place is a spot, or a point x, y"
+        if place == self.place:
+            return None
+        self.place = place
+        self._heading()
+        self._changed()
+        self._spawn(self._move_place(place))
         return None
 
     def run(self, n: int) -> str | None:
@@ -269,6 +314,11 @@ class CellControl:
                 self._heading()
                 await self._show()
 
+    async def _move_place(self, place: cell_layout.Place) -> None:
+        async with self.lock:
+            await self.cell.set_place(place)
+            await self._show()
+
     async def _show(self) -> None:
         """Show the cell as the next cycle starts: the object at its start pose, the arm at home."""
         cell, i = self.cell, self.pose
@@ -306,7 +356,10 @@ class CellControl:
 
     def _heading(self) -> None:
         gripper, name = self.cell.gripper, self.cell.object_name
-        self._emit({"type": "heading", "gripper": gripper, "object": name, "text": f"{self.labels[gripper]} x {name}"})
+        text = f"{self.labels[gripper]} x {name}"
+        if self.place.spot != cell_layout.DEFAULT:
+            text += f", to {place_text(self.place)}"
+        self._emit({"type": "heading", "gripper": gripper, "object": name, "text": text})
 
     def _result(self, pose: int, r: dict) -> dict:
         return {"type": "result", "pose": pose, "ok": r["outcome"] == "placed", "text": result_text(pose, r),

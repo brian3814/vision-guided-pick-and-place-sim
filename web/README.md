@@ -60,7 +60,8 @@ while Kit closes the previous stream.
   which the stream leaves out. The stream shows neither Kit's grid nor its axes: without its UI Kit
   hides the axes, and the grid, though in Kit's own pictures of the viewport, is not in the stream.
 - **The panel:** as Kit's (see `pick_place/README.md`, *The interactive window*): gripper, object,
-  start pose (sent on Enter or when the field is left), *Run 1 cycle*, *Run 5 cycles*, *Stop after
+  start pose (sent on Enter or when the field is left), the place (a spot, or a point by x and y in
+  metres, sent on Enter or when both fields are left), *Run 1 cycle*, *Run 5 cycles*, *Stop after
   this cycle*, the cycle's latest step, and the results so far. While cycles run or the cell is
   being built, the controls are off; an action Kit refuses says why under the status.
 - **Reloading the page** keeps the results: the page asks Kit for every event of the session so far.

@@ -283,11 +283,17 @@ C:\issacsim-6-2\python.bat pick_place\cell_app.py --dev                   # with
 ```
 
 Isaac Sim opens with a *Pick-and-place cell* panel (a tab next to *Property*): a gripper list, an
-object list, the start pose number, *Run 1 cycle*, *Run 5 cycles*, *Stop after this cycle*, the
-cycle's latest step, and the results so far. Choosing another object swaps it in the stage while the
-simulation is stopped; the arm, camera, planner and ROS 2 bridge stay as they are. The start pose is
-seeded, as in the batch runs: start pose 3 is the batch's cycle index 3 (logged there as cycle 4/10).
-Changing the number moves the object to that start, so it can be seen before running.
+object list, the start pose number, the place, *Run 1 cycle*, *Run 5 cycles*, *Stop after this
+cycle*, the cycle's latest step, and the results so far. Choosing another object swaps it in the
+stage while the simulation is stopped; the arm, camera, planner and ROS 2 bridge stay as they are.
+The start pose is seeded, as in the batch runs: start pose 3 is the batch's cycle index 3 (logged
+there as cycle 4/10). Changing the number moves the object to that start, so it can be seen before
+running.
+
+The place is where the object is put down: a spot (green, as in the batch runs, blue or red), or a
+point on the table given by x and y in metres (x forward from the arm's base, y to its left; clear
+of the table's edge and of the base, as `--place` takes it). The place marker moves there, and the
+results list starts a heading that names the place; `--place` chooses the first one.
 
 Choosing another gripper builds the cell again on a new stage, which takes a few seconds: the
 gripper is merged into the arm's articulation, and the planner's collision model of it changes. The

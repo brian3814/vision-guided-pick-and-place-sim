@@ -58,6 +58,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -133,6 +167,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -174,7 +242,7 @@
    "event_type": "cell:response",
    "payload": {
     "ok": true,
-    "protocol": 3,
+    "protocol": 4,
     "log": [
      {
       "type": "heading",
@@ -223,6 +291,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -308,6 +410,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -382,6 +518,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -470,6 +640,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -569,6 +773,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -642,6 +880,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -741,6 +1013,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -816,6 +1122,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -889,6 +1229,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -972,6 +1346,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -1064,6 +1472,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -1146,6 +1588,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -1220,6 +1696,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -1298,6 +1808,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "green",
+      "xy": [
+       0.75,
+       0.35
+      ],
+      "text": "the green spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -1330,8 +1874,249 @@
  },
  {
   "send": {
-   "action": "run",
+   "action": "place",
    "request_id": "r5",
+   "spot": "blue"
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "heading",
+     "gripper": "robotiq_2f_140",
+     "object": "toy",
+     "text": "2F-140 x toy, to the blue spot",
+     "at": 1795000005.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "robotiq_2f_140",
+     "object": "toy",
+     "pose": 7,
+     "busy": false,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "jar",
+       "text": "jar   3 grasps"
+      },
+      {
+       "name": "mug",
+       "text": "mug   12 grasps   (batch-tested)"
+      },
+      {
+       "name": "toy",
+       "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
+     "view": {
+      "camera": "/OmniverseKit_Persp",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m"
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:response",
+   "payload": {
+    "ok": true,
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "robotiq_2f_140",
+     "object": "toy",
+     "pose": 7,
+     "busy": false,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "jar",
+       "text": "jar   3 grasps"
+      },
+      {
+       "name": "mug",
+       "text": "mug   12 grasps   (batch-tested)"
+      },
+      {
+       "name": "toy",
+       "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
+     "view": {
+      "camera": "/OmniverseKit_Persp",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m"
+     }
+    },
+    "request_id": "r5"
+   }
+  }
+ },
+ {
+  "send": {
+   "action": "run",
+   "request_id": "r6",
    "n": 5
   }
  },
@@ -1378,6 +2163,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -1456,6 +2275,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -1483,7 +2336,7 @@
       "unit": "m"
      }
     },
-    "request_id": "r5"
+    "request_id": "r6"
    }
   }
  },
@@ -1532,6 +2385,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -1565,7 +2452,7 @@
  {
   "send": {
    "action": "object",
-   "request_id": "r6",
+   "request_id": "r7",
    "name": "jar"
   }
  },
@@ -1616,6 +2503,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/OmniverseKit_Persp",
       "cameras": [
@@ -1643,14 +2564,14 @@
       "unit": "m"
      }
     },
-    "request_id": "r6"
+    "request_id": "r7"
    }
   }
  },
  {
   "send": {
    "action": "camera",
-   "request_id": "r7",
+   "request_id": "r8",
    "path": "/World/UR10/wrist_3_link/WristCamera"
   }
  },
@@ -1700,6 +2621,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -1727,14 +2682,14 @@
       "unit": "m"
      }
     },
-    "request_id": "r7"
+    "request_id": "r8"
    }
   }
  },
  {
   "send": {
    "action": "stop",
-   "request_id": "r8"
+   "request_id": "r9"
   }
  },
  {
@@ -1780,6 +2735,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -1858,6 +2847,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -1885,7 +2908,7 @@
       "unit": "m"
      }
     },
-    "request_id": "r8"
+    "request_id": "r9"
    }
   }
  },
@@ -1906,7 +2929,7 @@
      "grasp_index": 116,
      "detail": "approach: tool 7.0 mm off",
      "cycle_s": 15.2,
-     "at": 1795000005.0
+     "at": 1795000006.0
     }
    }
   }
@@ -1954,6 +2977,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -2029,6 +3086,40 @@
       {
        "name": "toy",
        "text": "toy   40 grasps   (batch-tested)"
+      }
+     ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -2106,6 +3197,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2139,7 +3264,7 @@
  {
   "send": {
    "action": "gripper",
-   "request_id": "r9",
+   "request_id": "r10",
    "name": "onrobot_rg2"
   }
  },
@@ -2189,6 +3314,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2216,7 +3375,7 @@
       "unit": "m"
      }
     },
-    "request_id": "r9"
+    "request_id": "r10"
    }
   }
  },
@@ -2265,6 +3424,40 @@
        "text": "toy   40 grasps   (batch-tested)"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2336,6 +3529,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2374,8 +3601,8 @@
      "type": "heading",
      "gripper": "onrobot_rg2",
      "object": "toy",
-     "text": "RG2 x toy",
-     "at": 1795000006.0
+     "text": "RG2 x toy, to the blue spot",
+     "at": 1795000007.0
     }
    }
   }
@@ -2421,6 +3648,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": "blue",
+      "xy": [
+       0.5,
+       0.55
+      ],
+      "text": "the blue spot"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2453,8 +3714,242 @@
  },
  {
   "send": {
+   "action": "place",
+   "request_id": "r11",
+   "x": 0.6,
+   "y": 0.0
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "heading",
+     "gripper": "onrobot_rg2",
+     "object": "toy",
+     "text": "RG2 x toy, to (0.600, 0.000)",
+     "at": 1795000008.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "toy",
+     "pose": 8,
+     "busy": false,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m"
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:response",
+   "payload": {
+    "ok": true,
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "toy",
+     "pose": 8,
+     "busy": false,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m"
+     }
+    },
+    "request_id": "r11"
+   }
+  }
+ },
+ {
+  "send": {
    "action": "run",
-   "request_id": "r10",
+   "request_id": "r12",
    "n": 1
   }
  },
@@ -2497,6 +3992,40 @@
       {
        "name": "valve",
        "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -2571,6 +4100,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2598,7 +4161,7 @@
       "unit": "m"
      }
     },
-    "request_id": "r10"
+    "request_id": "r12"
    }
   }
  },
@@ -2641,6 +4204,40 @@
       {
        "name": "valve",
        "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -2690,7 +4287,7 @@
      "grasp_index": 116,
      "detail": null,
      "cycle_s": 15.2,
-     "at": 1795000007.0
+     "at": 1795000009.0
     }
    }
   }
@@ -2734,6 +4331,40 @@
       {
        "name": "valve",
        "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -2805,6 +4436,40 @@
       {
        "name": "valve",
        "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
       }
      ],
      "view": {
@@ -2878,6 +4543,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2911,7 +4610,7 @@
  {
   "send": {
    "action": "camera",
-   "request_id": "r11",
+   "request_id": "r13",
    "path": "/World/nothing"
   }
  },
@@ -2958,6 +4657,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -2985,14 +4718,130 @@
       "unit": "m"
      }
     },
-    "request_id": "r11"
+    "request_id": "r13"
+   }
+  }
+ },
+ {
+  "send": {
+   "action": "place",
+   "request_id": "r14",
+   "x": 1.3,
+   "y": 0.0
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:response",
+   "payload": {
+    "ok": false,
+    "error": "(1.300, 0.000) is off the table or within 8 cm of its edge (x -0.27 to 1.17, y -0.72 to 0.72)",
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "toy",
+     "pose": 9,
+     "busy": false,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m"
+     }
+    },
+    "request_id": "r14"
    }
   }
  },
  {
   "send": {
    "action": "fly",
-   "request_id": "r12"
+   "request_id": "r15"
   }
  },
  {
@@ -3038,6 +4887,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -3065,14 +4948,14 @@
       "unit": "m"
      }
     },
-    "request_id": "r12"
+    "request_id": "r15"
    }
   }
  },
  {
   "send": {
    "action": "hello",
-   "request_id": "r13"
+   "request_id": "r16"
   }
  },
  {
@@ -3080,7 +4963,7 @@
    "event_type": "cell:response",
    "payload": {
     "ok": true,
-    "protocol": 3,
+    "protocol": 4,
     "log": [
      {
       "type": "heading",
@@ -3132,6 +5015,13 @@
       "at": 1795000004.0
      },
      {
+      "type": "heading",
+      "gripper": "robotiq_2f_140",
+      "object": "toy",
+      "text": "2F-140 x toy, to the blue spot",
+      "at": 1795000005.0
+     },
+     {
       "type": "result",
       "pose": 7,
       "ok": true,
@@ -3144,14 +5034,21 @@
       "grasp_index": 116,
       "detail": "approach: tool 7.0 mm off",
       "cycle_s": 15.2,
-      "at": 1795000005.0
+      "at": 1795000006.0
      },
      {
       "type": "heading",
       "gripper": "onrobot_rg2",
       "object": "toy",
-      "text": "RG2 x toy",
-      "at": 1795000006.0
+      "text": "RG2 x toy, to the blue spot",
+      "at": 1795000007.0
+     },
+     {
+      "type": "heading",
+      "gripper": "onrobot_rg2",
+      "object": "toy",
+      "text": "RG2 x toy, to (0.600, 0.000)",
+      "at": 1795000008.0
      },
      {
       "type": "result",
@@ -3166,7 +5063,7 @@
       "grasp_index": 116,
       "detail": null,
       "cycle_s": 15.2,
-      "at": 1795000007.0
+      "at": 1795000009.0
      }
     ],
     "state": {
@@ -3206,6 +5103,40 @@
        "text": "valve   2 grasps"
       }
      ],
+     "place": {
+      "spot": null,
+      "xy": [
+       0.6,
+       0.0
+      ],
+      "text": "(0.600, 0.000)"
+     },
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ]
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ]
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ]
+      }
+     ],
      "view": {
       "camera": "/World/UR10/wrist_3_link/WristCamera",
       "cameras": [
@@ -3233,7 +5164,7 @@
       "unit": "m"
      }
     },
-    "request_id": "r13"
+    "request_id": "r16"
    }
   }
  }

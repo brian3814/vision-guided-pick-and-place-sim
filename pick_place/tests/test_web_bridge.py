@@ -79,6 +79,30 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
                          [("load_object", "toy"), ("build", "onrobot_rg2", "toy"), ("begin_run",),
                           ("cycle", 5, "start pose 5 (1/3)")])
 
+    async def test_the_place_action_takes_a_spot_or_a_point(self):
+        answer = self.bridge.handle("place", {"spot": "blue"})
+        self.assertEqual((answer["ok"], answer["state"]["place"]["spot"]), (True, "blue"))
+        await self.control.settled()
+        answer = self.bridge.handle("place", {"x": "0.6", "y": 0})
+        self.assertEqual((answer["ok"], answer["state"]["place"]),
+                         (True, {"spot": None, "xy": [0.6, 0.0], "text": "(0.600, 0.000)"}))
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "set_place"],
+                         [("set_place", "blue"), ("set_place", "(0.600, 0.000)")])
+        self.assertEqual([p["event"]["text"] for p in self.of(EVENT)][-2:], ["2F-140 x mug, to the blue spot",
+                                                                              "2F-140 x mug, to (0.600, 0.000)"])
+
+    async def test_a_place_the_object_cannot_go_to_is_refused_with_why(self):
+        for args, error in [({"x": 0.6}, "a point needs both x and y"),
+                            ({"spot": "blue", "x": 0.6, "y": 0.0}, "a place is a spot, or a point x, y"),
+                            ({"x": 1.5, "y": 0.0}, "(1.500, 0.000) is off the table"),
+                            ({"spot": "purple"}, "there is no spot 'purple'"),
+                            ({"x": "left", "y": 0}, "place: ")]:
+            answer = self.bridge.handle("place", args)
+            self.assertFalse(answer["ok"], args)
+            self.assertTrue(answer["error"].startswith(error), answer["error"])
+            self.assertEqual(answer["state"]["place"]["spot"], "green")
+
     async def test_an_action_refused_says_why_with_the_state(self):
         self.cell.gate = asyncio.Event()
         self.bridge.handle("run", {"n": 1})
