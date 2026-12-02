@@ -18,6 +18,9 @@ The page has no Kit menus, so it also switches the viewport's camera, as Isaac S
 does: action camera {path}, taken at any time, even while cycles run, since it only changes what
 the stream shows (viewport_cameras.py). The state carries the cameras, under `view`: which there
 are, and which one the viewport looks through; and the stage's unit of length, for the page's legend.
+And the place can be chosen by clicking the view: action place_at {u, v} (the click, from the view's
+left and top, as shares of its width and height) finds the point of the table's top the view shows
+there (ViewportCameras.table_point), and is then taken as place {x, y} is.
 
 A page that connects, or reloads, says `hello`. The answer holds the events so far (`log`), so the
 results list comes back as it was, and the state. Every event is stamped with the time it was sent
@@ -41,8 +44,9 @@ from collections.abc import Callable
 from typing import Any
 
 # 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
-# 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action
-PROTOCOL = 4
+# 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action;
+# 5: the place_at action, a point of the view put on the table
+PROTOCOL = 5
 REQUEST = "cell:request"
 RESPONSE = "cell:response"
 EVENT = "cell:event"
@@ -147,6 +151,16 @@ class WebBridge:
             return self._taken("a point needs both x and y")
         return self._taken(self._c.choose_place(spot=None if spot is None else str(spot), xy=(float(x), float(y))))
 
+    def _place_at(self, u: float, v: float) -> dict:
+        u, v = float(u), float(v)
+        if self._view is None:
+            return self._taken("no viewport to point in")
+        try:
+            xy = self._view.table_point(u, v)
+        except ValueError as e:
+            return self._taken(str(e))
+        return self._taken(self._c.choose_place(xy=xy))
+
     def _run_cycles(self, n: int) -> dict:
         return self._taken(self._c.run(int(n)))
 
@@ -164,6 +178,7 @@ class WebBridge:
         "object": _object,
         "pose": _pose,
         "place": _place,
+        "place_at": _place_at,
         "run": _run_cycles,
         "stop": _stop,
         "camera": _camera,

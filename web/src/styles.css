@@ -96,9 +96,32 @@ button:disabled {
     margin: 0;
 }
 
-/* Over the video's top left, as Isaac Sim's camera menu: the menu, and the legend under it. */
+/* Over the video while the place is picked in it: the click is the page's, not Kit's. */
+.pick-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: crosshair;
+    box-shadow: inset 0 0 0 2px var(--good);
+}
+
+.pick-layer p {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 4px 8px;
+    background: rgba(31, 31, 31, 0.85);
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Over the video's top left, as Isaac Sim's camera menu: the menu, and the legend under it; over the pick layer too. */
 .view-corner {
     position: absolute;
+    z-index: 2;
     top: 8px;
     left: 8px;
     display: flex;
@@ -196,6 +219,11 @@ input:disabled {
 
 .pose input {
     width: 72px;
+}
+
+.pose button {
+    flex: none;
+    white-space: nowrap;
 }
 
 .pose span {

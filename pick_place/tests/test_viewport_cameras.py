@@ -4,14 +4,44 @@
 """
 
 import pathlib
+import re
 import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from fake_viewport import WRIST_CAMERA, FakeViewport  # noqa: E402
-from viewport_cameras import PERSPECTIVE, ViewportCameras, unit_name  # noqa: E402
+from fake_viewport import WRIST_CAMERA, FakeViewport, looking_down, pinhole_down  # noqa: E402
+from viewport_cameras import PERSPECTIVE, ViewportCameras, on_table_top, unit_name  # noqa: E402
 
 TOP = "/OmniverseKit_Top"
+# A camera without perspective looking along x at 0.5 m above the table: the view's right along y, its top along z.
+ALONG = [[0.0, 0.75, 0.0, 0.0], [0.0, 0.0, 0.4, 0.0], [2.5, 0.0, 0.0, 0.0], [-2.0, 0.0, 0.5, 1.0]]
+
+
+class OnTableTopTest(unittest.TestCase):
+    def assertPoint(self, point, expected):
+        self.assertIsNotNone(point)
+        for got, want in zip(point, expected, strict=True):
+            self.assertAlmostEqual(got, want, places=9)
+
+    def test_without_perspective_a_point_of_the_view_is_the_one_under_it(self):
+        matrix = looking_down(centre=(0.5, 0.0), half=(1.0, 0.75))
+        self.assertPoint(on_table_top(matrix, 0.5, 0.5), (0.5, 0.0))  # the view's centre
+        self.assertPoint(on_table_top(matrix, 0.75, 0.25), (1.0, 0.375))  # right of it and above it
+        self.assertPoint(on_table_top(matrix, 0.0, 1.0), (-0.5, -0.75))  # the bottom left corner
+
+    def test_with_perspective_a_point_lands_further_off_the_higher_the_camera(self):
+        self.assertPoint(on_table_top(pinhole_down(at=(0.5, 0.0, 2.0), spread=0.5), 0.5, 0.5), (0.5, 0.0))
+        self.assertPoint(on_table_top(pinhole_down(at=(0.5, 0.0, 2.0), spread=0.5), 1.0, 0.0), (1.5, 1.0))
+        self.assertPoint(on_table_top(pinhole_down(at=(0.5, 0.0, 1.0), spread=0.5), 1.0, 0.0), (1.0, 0.5))
+
+    def test_a_table_beyond_the_far_plane_is_not_seen(self):
+        self.assertIsNone(on_table_top(pinhole_down(at=(0.5, 0.0, 2.0), far=1.5), 0.5, 0.5))
+
+    def test_a_camera_under_the_table_looking_down_does_not_see_it(self):
+        self.assertIsNone(on_table_top(pinhole_down(at=(0.5, 0.0, -1.0)), 0.5, 0.5))
+
+    def test_looking_along_the_table_meets_it_nowhere(self):
+        self.assertIsNone(on_table_top(ALONG, 0.5, 0.9))
 
 
 class ViewportCamerasTest(unittest.TestCase):
@@ -89,6 +119,27 @@ class ViewportCamerasTest(unittest.TestCase):
     def test_without_a_viewport_no_camera_is_looked_through(self):
         self.viewport.looking = None
         self.assertIsNone(self.cameras.state()["camera"])
+
+    def test_a_point_of_the_view_is_put_on_the_table_in_metres_to_the_millimetre(self):
+        self.assertEqual(self.cameras.table_point(0.6, 0.3), (0.7, 0.3))
+        self.assertEqual(self.cameras.table_point(0.6004, 0.3), (0.701, 0.3))
+
+    def test_on_a_stage_in_centimetres_the_point_is_still_in_metres(self):
+        self.viewport.mpu = 0.01
+        self.viewport.matrix = looking_down(centre=(50.0, 0.0), half=(100.0, 75.0), height=400.0, depth=500.0)
+        self.assertEqual(self.cameras.table_point(0.6, 0.3), (0.7, 0.3))
+
+    def test_a_point_with_no_table_behind_it_is_refused_with_why(self):
+        for u, v, why in ((1.2, 0.5, "(1.200, 0.500) is not in the view, whose points go from (0, 0) to (1, 1)"),
+                          (0.5, -0.1, "(0.500, -0.100) is not in the view, whose points go from (0, 0) to (1, 1)")):
+            with self.subTest(u=u, v=v), self.assertRaisesRegex(ValueError, f"^{re.escape(why)}$"):
+                self.cameras.table_point(u, v)
+        self.viewport.matrix = ALONG
+        with self.assertRaisesRegex(ValueError, "^the view does not look down on the table's top there$"):
+            self.cameras.table_point(0.5, 0.9)
+        self.viewport.matrix = None
+        with self.assertRaisesRegex(ValueError, "^no viewport to point in$"):
+            self.cameras.table_point(0.5, 0.5)
 
 
 if __name__ == "__main__":

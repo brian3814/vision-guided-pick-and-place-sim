@@ -64,6 +64,13 @@ while Kit closes the previous stream.
   metres, sent on Enter or when both fields are left), *Run 1 cycle*, *Run 5 cycles*, *Stop after
   this cycle*, the cycle's latest step, and the results so far. While cycles run or the cell is
   being built, the controls are off; an action Kit refuses says why under the status.
+- **Picking the place in the view:** *Pick in the view*, then click the table in the viewport. Kit
+  follows the line of sight through that point, from the camera the viewport looks through (any of
+  them), to the table's top, and the place becomes that point, to the millimetre; its x and y show in
+  the fields, to be refined there. The click is the page's, not Kit's: the view neither orbits nor
+  selects, while the camera menu still works. *Cancel*, or Esc, gives up. A click off the table, or
+  where the view does not look down on it (Front and Right look along it), is refused with why. It is
+  as fine as a pixel of the view is on the table: a few millimetres in Top as it opens.
 - **Reloading the page** keeps the results: the page asks Kit for every event of the session so far.
 
 **Fixed on 2026-11-20: cycles crashed Isaac Sim while a page was connected.** The stream's CUDA work
@@ -118,6 +125,19 @@ The unit, accepted on 2026-11-21 with the wrist camera:
 No Python error in Kit's log, only `NVST_R_BUSY` at the reconnects. Kit's own setting for the box
 was left as it was, so it still shows in the window without `--web`.
 
+Picking the place in the view, accepted on 2026-12-02 with the 2F-140 and the mug:
+- Perspective, a click where the blue spot (0.50, 0.55) is: the place became (0.503, 0.548), the
+  marker moved there, and the results list headed "…, to (0.503, 0.548)". The view did not move.
+  *Run 1 cycle*: placed 0.3 mm from that target.
+- Top, a click where the red spot (0.95, 0.05) is: (0.942, 0.047). *Run 1 cycle*: placed 0.1 mm
+  from it.
+- A click on the floor beside the table: refused, "(0.493, -1.058) is off the table or within 8 cm
+  of its edge (…)". In Front: "the view does not look down on the table's top there". Esc gave up.
+- Through Kit's Python server (`--dev`), the spots and a point, seen through Perspective and Top
+  and put back on the table as a click there is, came back to the millimetre.
+
+No Python error in Kit's log.
+
 Tested on 2026-11-20, with the cell offering all six grippers: the page, opened before Isaac Sim,
 connected once the stream was up (Kit was ready 40 s after launch) and showed the viewport and Kit's
 status line; the mouse wheel zoomed Kit's camera; a reload reconnected in 32 s and got the state
@@ -136,7 +156,9 @@ npm run build      # type-check, and bundle into dist/
   stream's status, Kit's state, the events) and says hello once the stream is live; `protocol.ts`
   lists the messages, after `pick_place/web_bridge.py`; `keyboard.ts` keeps what is typed into the
   page out of the stream; `Viewport.tsx` draws the streamed video; `CameraMenu.tsx`, over it,
-  switches the viewport's camera, and `Legend.tsx`, under the menu, names the stage's unit.
+  switches the viewport's camera, and `Legend.tsx`, under the menu, names the stage's unit;
+  `PickLayer.tsx`, over the video while the place is picked in it, takes the click, and `viewPoint.ts`
+  finds where the click falls in Kit's picture, leaving out the bars beside it.
 - `src/cell/`: `Panel.tsx` draws Kit's state and asks Kit to act; `results.ts` turns Kit's events
   into the results list, by the rules of Kit's panel.
 - `src/cell/contract.json` is one session of messages recorded from the real bridge and controller

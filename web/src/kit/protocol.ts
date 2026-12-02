@@ -9,20 +9,24 @@
  *     Kit -> page    cell:state      {state}    the controller's state, whenever it changed
  *
  * The state also carries the viewport's cameras (`view`, pick_place/viewport_cameras.py), which the
- * camera action switches between, at any time, and the stage's unit of length.
+ * camera action switches between, at any time, and the stage's unit of length. The place_at action
+ * puts a point of the view on the table, through the camera the viewport looks through.
  */
 
 // 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
-// 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action
-export const PROTOCOL = 4;
+// 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action;
+// 5: the place_at action, a point of the view put on the table
+export const PROTOCOL = 5;
 export const REQUEST = 'cell:request';
 export const RESPONSE = 'cell:response';
 export const EVENT = 'cell:event';
 export const STATE = 'cell:state';
 
 /** The actions, and what each takes: hello, gripper {name}, object {name}, pose {pose}, place {spot}
- * or {x, y} (a point on the table, in metres), run {n}, stop, camera {path}. */
-export type Action = 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'run' | 'stop' | 'camera';
+ * or {x, y} (a point on the table, in metres), place_at {u, v} (a point of the view, from its left and
+ * top, as shares of its width and height: the point of the table Kit's viewport shows there), run {n},
+ * stop, camera {path}. */
+export type Action = 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'place_at' | 'run' | 'stop' | 'camera';
 
 export interface Choice {
     name: string;

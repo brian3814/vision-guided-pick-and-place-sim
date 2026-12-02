@@ -11,6 +11,8 @@ import type { StreamOptions } from './streamer';
 
 // In index.html, outside React.
 export const VIDEO_ID = 'remote-video';
+/** The viewport's box, for a layer over it drawn from elsewhere (PickLayer). */
+export const VIEWPORT_ID = 'viewport';
 export const AUDIO_ID = 'remote-audio';
 const PARKING_ID = 'stream-parking';
 const SIGNAL_PORT = 49100; // omni.kit.livestream.app's primaryStream.signalPort
@@ -130,7 +132,7 @@ export function Viewport({ link, status, info, children }: Props) {
     useFocusOnlyByPointer(VIDEO_ID);
 
     return (
-        <div className="viewport">
+        <div className="viewport" id={VIEWPORT_ID}>
             <div className="video-frame" ref={frame} />
             {status === 'live' && children}
             {status !== 'live' && (

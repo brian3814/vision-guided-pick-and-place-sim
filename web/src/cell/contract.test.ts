@@ -142,6 +142,7 @@ describe('the page against what the bridge sends (contract.json)', () => {
             'busy: wait until the cycles run, or the cell being built, are done',
             'the stage has no camera /World/nothing',
             '(1.300, 0.000) is off the table or within 8 cm of its edge (x -0.27 to 1.17, y -0.72 to 0.72)',
+            '(1.500, 0.000) is off the table or within 8 cm of its edge (x -0.27 to 1.17, y -0.72 to 0.72)',
             "unknown action: 'fly'",
         ]);
         const switched = answers.find((_answer, i) => asked[i].action === 'camera' && answers[i].ok)!;
@@ -155,7 +156,7 @@ describe('the page against what the bridge sends (contract.json)', () => {
         for (const state of states) expect(stateProblems(state)).toEqual([]);
         expect(states.some((s) => s.busy) && states.some((s) => s.stopping)).toBe(true);
         expect(states.at(-1)).toMatchObject({ gripper: 'onrobot_rg2', object: 'toy', pose: 9, busy: false, stopping: false });
-        expect(states.at(-1)!.place).toEqual({ spot: null, xy: [0.6, 0.0], text: '(0.600, 0.000)' });
+        expect(states.at(-1)!.place).toEqual({ spot: null, xy: [0.7, 0.3], text: '(0.700, 0.300)' });
         expect(states.at(-1)!.places.map((p) => p.name)).toEqual(['green', 'blue', 'red']);
     });
 
@@ -163,9 +164,10 @@ describe('the page against what the bridge sends (contract.json)', () => {
         const { events } = replay();
         for (const event of events) expect(problems(event, EVENTS[event.type])).toEqual([]);
         expect(events.map((e) => e.type)).toEqual(
-            ['heading', 'warning', 'result', 'result', 'heading', 'heading', 'result', 'heading', 'heading', 'result']);
+            ['heading', 'warning', 'result', 'result', 'heading', 'heading', 'result', 'heading', 'heading', 'result', 'heading']);
         expect(events.filter((e) => e.type === 'heading').map((e) => e.text)).toEqual(
-            ['2F-140 x mug', '2F-140 x toy', '2F-140 x toy, to the blue spot', 'RG2 x toy, to the blue spot', 'RG2 x toy, to (0.600, 0.000)']);
+            ['2F-140 x mug', '2F-140 x toy', '2F-140 x toy, to the blue spot', 'RG2 x toy, to the blue spot', 'RG2 x toy, to (0.600, 0.000)',
+             'RG2 x toy, to (0.700, 0.300)']);
         expect(events.filter((e): e is ResultEvent => e.type === 'result').map((e) => e.est_centre_mm)).toEqual([0.6, 0.6, 0.6, null]);
     });
 
@@ -176,7 +178,7 @@ describe('the page against what the bridge sends (contract.json)', () => {
         const reloaded = reduce(EMPTY, { type: 'replace', events: log });
         expect(reloaded.rows.map((r) => r.event)).toEqual(live.rows.map((r) => r.event));
         expect(live.rows.map((r) => look(r.event))).toEqual(
-            ['heading', 'bad', 'good', 'bad', 'heading', 'heading', 'good', 'heading', 'heading', 'good']);
+            ['heading', 'bad', 'good', 'bad', 'heading', 'heading', 'good', 'heading', 'heading', 'good', 'heading']);
         expect(live.rows.map((r) => r.event.text)).toContain('   1   dropped_lift, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116  (approach: tool 7.0 mm off)');
     });
 });

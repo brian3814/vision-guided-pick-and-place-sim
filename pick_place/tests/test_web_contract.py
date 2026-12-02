@@ -7,8 +7,9 @@ when what the bridge sends changes; then write the file again and see that the p
 
 The session: hello; two cycles (one dropped, with a warning before it); another object; a start pose;
 the blue spot; a cycle stopped, with a request refused while it runs and the camera switched; another
-gripper; a point on the table; a cycle with nothing measured by the camera; a camera the stage does
-not have; a point off the table; an unknown action; hello again, as a page that reloads.
+gripper; a point on the table; a cycle with nothing measured by the camera; a point clicked in the
+view; a camera the stage does not have; a point off the table, given and clicked; an unknown action;
+hello again, as a page that reloads.
 """
 
 import asyncio
@@ -74,8 +75,11 @@ async def session() -> list[dict]:
     cell.overrides = {"est_centre_mm": None, "est_rot_deg": None, "detail": None}
     ask("run", n=1)
     await done()
+    ask("place_at", u=0.6, v=0.3)  # the fake viewport looks straight down on the table
+    await done()
     ask("camera", path="/World/nothing")
     ask("place", x=1.3, y=0.0)
+    ask("place_at", u=1.0, v=0.5)
     ask("fly")
     ask("hello")
     bridge.close()

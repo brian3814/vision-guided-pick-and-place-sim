@@ -2,11 +2,14 @@
  * The cell's panel, as Kit's (cell_app.py's Panel): gripper, object, start pose, place, Run 1 cycle,
  * Run 5 cycles, Stop after this cycle, the cycle's latest step, and the results so far. It draws
  * Kit's state and events; its controls ask Kit to act, and Kit's state then says what happened.
+ * The page alone can also pick the place by clicking it in the viewport.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
+import { PickLayer } from '../kit/PickLayer';
 import type { Kit } from '../kit/useKit';
 import type { Action, CellState } from '../kit/protocol';
+import type { ViewPoint } from '../kit/viewPoint';
 import { details, look } from './results';
 import type { Results } from './results';
 
@@ -133,7 +136,10 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
 /** The place list's value for a point given by x and y. */
 const POINT = '';
 
-/** Where the object is put down: a spot from the list, or a point by x and y. */
+/**
+ * Where the object is put down: a spot from the list, a point by x and y, or a point of the table
+ * clicked in the viewport, through whichever camera it looks through (Kit puts the click on the table).
+ */
 function PlaceControls({ state, idle, act }: { state: CellState; idle: boolean; act: Act }) {
     const [place, showPlace] = useShown(state.place.spot ?? POINT, state.busy, state.status);
     const [px, py] = state.place.xy;
@@ -143,6 +149,15 @@ function PlaceControls({ state, idle, act }: { state: CellState; idle: boolean; 
         setX(String(px));
         setY(String(py));
     }, [px, py]);
+    const [picking, setPicking] = useState(false);
+    useEffect(() => {
+        if (!idle) setPicking(false);
+    }, [idle]);
+    const stopPicking = useCallback(() => setPicking(false), []);
+    const pick = (point: ViewPoint) => {
+        setPicking(false);
+        act('place_at', point);
+    };
 
     /** A spot, or a point: where the spot was, until x and y are given. */
     const choosePlace = (name: string) => {
@@ -194,6 +209,13 @@ function PlaceControls({ state, idle, act }: { state: CellState; idle: boolean; 
                 </label>
                 <span className="dim">x forward from the arm's base, y to its left; sent on Enter, or when both are left</span>
             </div>
+            <div className="pose">
+                <button type="button" disabled={!idle} onClick={() => setPicking(!picking)}>
+                    {picking ? 'Cancel' : 'Pick in the view'}
+                </button>
+                <span className="dim">or click the point on the table in the viewport, through any camera</span>
+            </div>
+            {picking && <PickLayer hint="Click the table where the object goes. Esc cancels." onPoint={pick} onCancel={stopPicking} />}
         </>
     );
 }

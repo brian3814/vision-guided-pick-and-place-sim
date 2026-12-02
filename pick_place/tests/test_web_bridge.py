@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import web_bridge  # noqa: E402
 from cell_control import BUSY, CellControl  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
-from fake_viewport import WRIST_CAMERA, FakeViewport  # noqa: E402
+from fake_viewport import WRIST_CAMERA, FakeViewport, pinhole_down  # noqa: E402
 from viewport_cameras import PERSPECTIVE, ViewportCameras  # noqa: E402
 from web_bridge import EVENT, NO_VIEW, PROTOCOL, STATE, WebBridge  # noqa: E402
 
@@ -102,6 +102,30 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(answer["ok"], args)
             self.assertTrue(answer["error"].startswith(error), answer["error"])
             self.assertEqual(answer["state"]["place"]["spot"], "green")
+
+    async def test_a_click_in_the_view_puts_the_object_down_on_the_table_there(self):
+        answer = self.bridge.handle("place_at", {"u": 0.6, "v": "0.3"})  # the fake viewport looks straight down
+        self.assertEqual((answer["ok"], answer["state"]["place"]),
+                         (True, {"spot": None, "xy": [0.7, 0.3], "text": "(0.700, 0.300)"}))
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "set_place"], [("set_place", "(0.700, 0.300)")])
+        self.assertEqual(self.of(EVENT)[-1]["event"]["text"], "2F-140 x mug, to (0.700, 0.300)")
+
+    async def test_a_click_that_is_no_place_on_the_table_is_refused_with_why(self):
+        for args, error in [({"u": 1.0, "v": 0.5}, "(1.500, 0.000) is off the table"),
+                            ({"u": 1.2, "v": 0.5}, "(1.200, 0.500) is not in the view"),
+                            ({"u": 0.5}, "place_at: "),
+                            ({"u": "left", "v": 0.5}, "place_at: ")]:
+            answer = self.bridge.handle("place_at", args)
+            self.assertFalse(answer["ok"], args)
+            self.assertTrue(answer["error"].startswith(error), answer["error"])
+            self.assertEqual(answer["state"]["place"]["spot"], "green")
+        self.viewport.matrix = pinhole_down(at=(0.5, 0.0, -1.0))  # under the table
+        self.assertEqual(self.bridge.handle("place_at", {"u": 0.5, "v": 0.5})["error"],
+                         "the view does not look down on the table's top there")
+        bridge = WebBridge(self.control)
+        self.assertEqual(bridge.handle("place_at", {"u": 0.5, "v": 0.5})["error"], "no viewport to point in")
+        bridge.close()
 
     async def test_an_action_refused_says_why_with_the_state(self):
         self.cell.gate = asyncio.Event()

@@ -14,12 +14,18 @@ Kit's unit box at the viewport's bottom left names it (omni.usd.metrics.assemble
 metres per unit when it is none of the units Kit names. The legend says it in words, so the stream
 leaves the box out (KitViewport.hide_unit_box).
 
+A point of the view can be put on the table, for the page to choose the place by clicking it: the
+line of sight through that point, from the camera the viewport looks through, meets the table's top
+somewhere (or nowhere, above the horizon). Through the arm or the object too: the point is the one
+on the table's plane behind them.
+
 ViewportCameras knows nothing of Kit: the viewport comes in through `Viewport`. KitViewport is
 Isaac Sim's active viewport; it imports Kit only when made.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Protocol
 
 PERSPECTIVE = "/OmniverseKit_Persp"
@@ -28,6 +34,7 @@ KIT_CAMERAS = {PERSPECTIVE: "Perspective", "/OmniverseKit_Top": "Top", "/Omniver
 # The units Kit's unit box names, with their metres per unit, and how near a stage's must be (a share of it).
 UNITS = {"mm": 0.001, "cm": 0.01, "dm": 0.1, "m": 1.0, "km": 1000.0, "in": 0.0254, "ft": 0.3048, "mi": 1609.34}
 UNIT_TOLERANCE = 0.02
+TABLE_TOP_Z = 0.0  # the table's top in the stage: the arm's base stands on it
 
 
 def unit_name(meters_per_unit: float | None) -> str | None:
@@ -38,6 +45,31 @@ def unit_name(meters_per_unit: float | None) -> str | None:
         if abs(meters_per_unit - meters) < meters * UNIT_TOLERANCE:
             return name
     return f"{meters_per_unit:g} m"
+
+
+def _to_world(ndc_to_world: Sequence[Sequence[float]], x: float, y: float, z: float) -> tuple[float, float, float]:
+    row = (x, y, z, 1.0)
+    out = [sum(row[i] * ndc_to_world[i][j] for i in range(4)) for j in range(4)]
+    return out[0] / out[3], out[1] / out[3], out[2] / out[3]
+
+
+def on_table_top(ndc_to_world: Sequence[Sequence[float]], u: float, v: float) -> tuple[float, float] | None:
+    """Where the line of sight through the point (u, v) of the view meets the table's top: (x, y) in
+    the stage's units; None when it does not between the camera's near and far planes (it looks above
+    the table, or along it). (u, v): from the view's left and top, as shares of its width and height.
+
+    `ndc_to_world`: the viewport's matrix from its normalised device coordinates (x and y from -1 to 1,
+    y up; depth -1 on the near plane, 1 on the far) to the world, as USD writes matrices (a point is
+    a row, multiplied on the left)."""
+    x, y = 2.0 * u - 1.0, 1.0 - 2.0 * v
+    near, far = (_to_world(ndc_to_world, x, y, depth) for depth in (-1.0, 1.0))
+    drop = near[2] - far[2]
+    if drop == 0.0:
+        return None
+    t = (near[2] - TABLE_TOP_Z) / drop
+    if not 0.0 <= t <= 1.0:
+        return None
+    return near[0] + t * (far[0] - near[0]), near[1] + t * (far[1] - near[1])
 
 
 class Viewport(Protocol):
@@ -52,6 +84,9 @@ class Viewport(Protocol):
     def look_through(self, path: str) -> None: ...
 
     def meters_per_unit(self) -> float | None: ...  # the stage's metersPerUnit (None: no stage)
+
+    # From the view to the world, as on_table_top takes it, for the camera it looks through now (None: no viewport).
+    def ndc_to_world(self) -> list[list[float]] | None: ...
 
 
 class ViewportCameras:
@@ -79,6 +114,19 @@ class ViewportCameras:
         self.viewport.look_through(path)
         self._looked_through = path
         return None
+
+    def table_point(self, u: float, v: float) -> tuple[float, float]:
+        """The point on the table's top that the view shows at (u, v) (from its left and top, as shares
+        of its width and height): (x, y) in metres, to the millimetre. ValueError says why there is none."""
+        if not (0.0 <= u <= 1.0 and 0.0 <= v <= 1.0):
+            raise ValueError(f"({u:.3f}, {v:.3f}) is not in the view, whose points go from (0, 0) to (1, 1)")
+        matrix, meters = self.viewport.ndc_to_world(), self.viewport.meters_per_unit()
+        if matrix is None or meters is None:
+            raise ValueError("no viewport to point in")
+        point = on_table_top(matrix, u, v)
+        if point is None:
+            raise ValueError("the view does not look down on the table's top there")
+        return round(point[0] * meters, 3), round(point[1] * meters, 3)  # a click is no finer than a millimetre
 
     def _follow_stage(self) -> None:
         """On a new stage, look through the camera looked through on the one before, if this one has
@@ -133,6 +181,13 @@ class KitViewport:
 
         stage = self._context.get_stage()
         return None if stage is None else UsdGeom.GetStageMetersPerUnit(stage)
+
+    def ndc_to_world(self) -> list[list[float]] | None:
+        viewport = self._active()
+        if viewport is None:
+            return None
+        matrix = viewport.ndc_to_world  # Gf.Matrix4d: the camera's view and projection, inverted
+        return [list(matrix.GetRow(i)) for i in range(4)]
 
     def hide_unit_box(self) -> bool:
         """Hide Kit's unit box (the 'm' at the viewport's bottom left) through its viewport layer, as
