@@ -1,0 +1,63 @@
+/**
+ * The Conversation tab drawn from what Kit's bridge really sends (contract.json), without a browser:
+ * the scene card above, the chat below, with a proposed move to confirm and Claude reading.
+ */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import type { CellEvent, CellState, ConversationState } from '../kit/protocol';
+import contract from './contract.json';
+import { Conversation } from './Conversation';
+
+type Message = { event_type: string; payload: { state?: CellState; event?: CellEvent } };
+const received = (contract as unknown as { receive?: Message }[]).flatMap((step) => (step.receive ? [step.receive] : []));
+const states = received.flatMap((m) => (m.event_type === 'cell:state' ? [m.payload.state!] : []));
+const rows = received.flatMap((m) => (m.event_type === 'cell:event' ? [m.payload.event!] : [])).map((event, key) => ({ key, event }));
+
+function draw(conversation: ConversationState, free = true): string {
+    const nothing = () => {};
+    return renderToStaticMarkup(createElement(Conversation, {
+        conversation, rows, live: true, free, active: true, camera: null, spots: ['green', 'blue', 'red'],
+        onSay: nothing, onConfirm: nothing, onDismiss: nothing, running: false, stopping: false, onStop: nothing,
+        ask: () => Promise.resolve({ ok: true }),
+    }));
+}
+
+describe('the Conversation tab', () => {
+    it('shows the scene card above the chat', () => {
+        const html = draw(states.at(-1)!.conversation!);
+        expect(html.indexOf('scene-card')).toBeLessThan(html.indexOf('class="chat"'));
+        for (const text of ['sent with each sentence', 'RG2 · valve · the red spot', 'green (0.75, 0.35)', 'x -0.27 to 1.17 m',
+            'forward from the arm']) {
+            expect(html).toContain(text);
+        }
+    });
+
+    it('draws what was said to the right and Claude to the left, with how the confirmed move went', () => {
+        const html = draw(states.at(-1)!.conversation!);
+        expect(html).toContain('<div class="bubble you">put the valve on the red marker</div>');
+        expect(html).toContain('<div class="bubble claude">I&#x27;ll put the valve on the red spot.<details');
+        expect(html).toContain('<p class="chat-note good">placed, 4.2 mm from the target</p>');
+        expect(html).toContain('<span class="why">the instruction service did not answer');
+    });
+
+    it('folds how Claude read a sentence under its reply: each request, and the move it sent back', () => {
+        const html = draw(states.at(-1)!.conversation!);
+        expect(html).toContain('<details class="llm-details"><summary>details</summary>');
+        expect(html).toContain('claude-opus-5-5 · 2.4 s · 2 requests · 3792 in / 184 out tokens');
+        expect(html).toContain('sent back: there is no spot &#x27;purple&#x27;');
+    });
+
+    it('shows a proposed move as a card to confirm, and Claude reading', () => {
+        const proposing = states.find((s) => s.conversation?.proposal)!.conversation!;
+        expect(draw(proposing)).toContain('the valve to the red spot, in one cycle');
+        expect(draw(proposing)).toMatch(/<button type="button">Confirm<\/button>/);
+        expect(draw(proposing, false)).toMatch(/<button type="button" disabled="">Confirm<\/button>/);
+        const planning = [...states].reverse().find((s) => s.conversation?.proposal)!.conversation!;
+        expect(draw(planning)).toContain('Proposed plan, in 2 cycles, one a move');
+        expect(draw(planning)).toContain('<ol class="plan" title="toy to the blue spot, then valve to the t2 spot"><li>the toy to the blue spot</li>');
+        const reading = states.find((s) => s.conversation?.waiting)!.conversation!;
+        expect(draw(reading)).toContain('Claude is reading it');
+        expect(draw(reading)).toMatch(/<input type="text" disabled=""/);
+    });
+});

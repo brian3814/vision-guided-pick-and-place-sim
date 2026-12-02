@@ -2,6 +2,7 @@ import { useReducer } from 'react';
 import { Panel } from './cell/Panel';
 import { EMPTY, reduce } from './cell/results';
 import { CameraMenu } from './kit/CameraMenu';
+import { GridToggle } from './kit/GridToggle';
 import { Legend } from './kit/Legend';
 import { Viewport } from './kit/Viewport';
 import { useKit } from './kit/useKit';
@@ -18,6 +19,8 @@ export function App() {
                 {kit.state?.view && (
                     <div className="view-corner">
                         <CameraMenu kit={kit} view={kit.state.view} />
+                        {/* null: Kit cannot tell, or an older Kit */}
+                        {typeof kit.state.view.grid === 'boolean' && <GridToggle kit={kit} on={kit.state.view.grid} />}
                         <Legend unit={kit.state.view.unit} />
                     </div>
                 )}

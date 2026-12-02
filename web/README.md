@@ -64,6 +64,9 @@ C:\issacsim-6-2\python.bat pick_place\cell_app.py --web --instructions http://12
   gripper is chosen, the viewport keeps its camera; the wrist camera is on every gripper's cell.
   Top, Front and Right look at the whole stage from far off, as in Isaac Sim; the wheel zooms them,
   slowly.
+- **The grid:** under the camera menu, *Grid* has Kit draw its grid on the table's plane, as Isaac
+  Sim's Show By Type > Grid. It starts off: the stream shows the grid only in the frames Kit draws
+  while the simulation waits for a plan, so it came and went. It can be turned at any time.
 - **The unit:** under the camera menu, the stage's unit of length (`unit m`), from Kit; hovering
   over it says it in full. It stands in for Kit's unit box at the viewport's bottom left (the `m`),
   which the stream leaves out. The stream shows neither Kit's grid nor its axes: without its UI Kit
@@ -80,14 +83,43 @@ C:\issacsim-6-2\python.bat pick_place\cell_app.py --web --instructions http://12
   selects, while the camera menu still works. *Cancel*, or Esc, gives up. A click off the table, or
   where the view does not look down on it (Front and Right look along it), is refused with why. It is
   as fine as a pixel of the view is on the table: a few millimetres in Top as it opens.
-- **Telling the cell what to do** (with `--instructions`): type a sentence under *Say*, in any
-  language ("把杯子放到藍色標記上", "the mug 10 cm left of the red marker"), and Enter. Kit sends it
-  to the instruction service with the scene as it is now, and Claude's reply comes into the results
-  list. A move it reads is shown under the box, to *Confirm* (the object and the place chosen, then
-  one cycle with the planner) or *Dismiss*; nothing is done before. When the sentence leaves
-  something open, Claude asks back, and the next sentence answers it: the conversation goes on
-  until Kit stops. A move the cell cannot take (an object not offered, a point too near the edge or
-  the arm's base) is not proposed, and the reply says why.
+- **Telling the cell what to do** (with `--instructions`): the panel then has two tabs, *Manual*
+  (the controls above) and *Conversation*. One is at work at a time, and a dot marks it: while
+  cycles run or the cell is being built from *Manual*, nothing can be said or confirmed; while
+  Claude reads what was said, or a confirmed move's cycle runs, the manual controls are off (Kit's
+  own panel's too). Kit refuses the other's actions meanwhile, with why; the camera menu works at
+  any time.
+
+  *Conversation* is in two parts. Above, a card shows the scene as Claude gets it with the next
+  sentence: what is chosen now, the objects offered (by kind; the full name on hover), the spots,
+  where on the table a free point may be, and what x and y mean. Below, a chat: type a sentence, in
+  any language ("把杯子放到藍色標記上", "the mug 10 cm left of the red marker"), and Enter. It goes
+  to the right, Claude's reply to the left; while Claude reads, the chat says so. Under each reply,
+  *details* unfolds how it was read: the model, how long it took, and each request to Claude with
+  its tokens and the action as Claude wrote it, with why the service sent a move back. A move it reads
+  comes as a card in the chat, to *Confirm* (the object and the place chosen, then one cycle with
+  the planner) or *Dismiss*; nothing is done before. Several moves asked for in order ("the mug on
+  t1, then the block on t2") come as a plan, numbered on the card, and run one cycle a move once
+  confirmed; *Stop after this move* in the chat ends it early. Each cycle starts the object at its
+  start spot, as every cycle does: "put it on t1, then move it to t2" is two cycles from there. A confirmed move's outcome comes into the chat
+  too ("placed, 0.3 mm from the target"); its cycle goes into the results list as any other, which
+  leaves out the conversation. When a sentence leaves something open, Claude asks back, and the
+  next sentence answers it: the conversation goes on until Kit stops. A move the cell cannot take (an
+  object not offered, a point too near the edge or the arm's base) is not proposed, and the reply
+  says why.
+- **Commands** (in the chat): type `/`, and a list of the chat's commands opens over the box, as
+  `@` opens a file list in a coding agent. Typing filters it; the arrow keys choose, Enter runs the
+  chosen one, Tab writes it out, Escape closes the list. Commands go to the page, never to Claude.
+- **Targets of your own**: the command `/add-target-position`. A card opens, and the
+  viewport takes clicks: each click on the table adds a target to the card, named t1, t2, ... and
+  coloured from a palette, both to change there (or take it off with ×). A click off the table, too
+  near its edge, the arm's base or the pick spot says why on the card. *Confirm* on the card, or
+  確認 typed in the chat, has Kit add them: each gets a disc in its colour on the table, and from
+  then on it is a spot like the three, in the place list, in the scene card and to name in a
+  sentence, for every cycle until Kit stops. *Cancel*, or 取消, drops the card.
+- **The results** are a bar at the panel's bottom edge: how many cycles and the latest result. Click
+  it to open the list upward; drag its top edge (or the arrow keys on it) for its height. Open or
+  closed, and how tall, are kept in the browser.
 - **Reloading the page** keeps the results: the page asks Kit for every event of the session so far,
   the conversation's too.
 
@@ -190,7 +222,9 @@ npm run build      # type-check, and bundle into dist/
   `PickLayer.tsx`, over the video while the place is picked in it, takes the click, and `viewPoint.ts`
   finds where the click falls in Kit's picture, leaving out the bars beside it.
 - `src/cell/`: `Panel.tsx` draws Kit's state and asks Kit to act; `results.ts` turns Kit's events
-  into the results list, by the rules of Kit's panel.
+  into the results list, by the rules of Kit's panel. With an instruction service, `Conversation.tsx`
+  draws the Conversation tab, the scene card and the chat, and `chat.ts` turns the conversation's
+  events into the chat's lines.
 - `src/cell/contract.json` is one session of messages recorded from the real bridge and controller
   (with the tests' fake cell); `contract.test.ts` plays it through the page's link and checks every
   state, event and answer against `protocol.ts`, field by field. The Python test that writes it

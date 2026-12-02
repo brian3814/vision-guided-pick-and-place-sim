@@ -18,6 +18,18 @@ interface Box {
  * `picture.width` x `picture.height` pixels: where it falls in the picture; null on the bars, or
  * before the video has a picture.
  */
+/**
+ * Where a point of Kit's view is drawn on a video `width` x `height` (its client size), from its left
+ * and top: as viewPoint, the other way round. Null before the video has a picture.
+ */
+export function pointAt(point: ViewPoint, box: { width: number; height: number }, picture: { width: number; height: number }):
+    { x: number; y: number } | null {
+    if (picture.width <= 0 || picture.height <= 0 || box.width <= 0 || box.height <= 0) return null;
+    const scale = Math.min(box.width / picture.width, box.height / picture.height);
+    const [width, height] = [picture.width * scale, picture.height * scale];
+    return { x: (box.width - width) / 2 + point.u * width, y: (box.height - height) / 2 + point.v * height };
+}
+
 export function viewPoint(x: number, y: number, box: Box, picture: { width: number; height: number }): ViewPoint | null {
     if (picture.width <= 0 || picture.height <= 0 || box.width <= 0 || box.height <= 0) return null;
     const scale = Math.min(box.width / picture.width, box.height / picture.height);

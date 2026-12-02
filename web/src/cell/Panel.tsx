@@ -1,18 +1,21 @@
 /**
  * The cell's panel, as Kit's (cell_app.py's Panel): gripper, object, start pose, place, Run 1 cycle,
- * Run 5 cycles, Stop after this cycle, the cycle's latest step, and the results so far. It draws
+ * Run 5 cycles, Stop after this cycle, the cycle's latest step, and the results so far (a bar at the
+ * bottom, opened upward: ResultsDrawer.tsx). It draws
  * Kit's state and events; its controls ask Kit to act, and Kit's state then says what happened.
  * The page alone can also pick the place by clicking it in the viewport, and, with an instruction
- * service, tell the cell what to do in a sentence.
+ * service, tell the cell what to do in a sentence: then the panel has two tabs, Manual and
+ * Conversation, and while one is at work the other's controls are off (and Kit refuses them).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
 import { PickLayer } from '../kit/PickLayer';
 import type { Kit } from '../kit/useKit';
-import type { Action, CellState, ConversationState } from '../kit/protocol';
+import type { Action, CellState } from '../kit/protocol';
 import type { ViewPoint } from '../kit/viewPoint';
-import { details, look } from './results';
-import type { Results } from './results';
+import { Conversation } from './Conversation';
+import type { Results, Row } from './results';
+import { ResultsDrawer } from './ResultsDrawer';
 
 interface Props {
     kit: Kit;
@@ -22,10 +25,11 @@ interface Props {
 export function Panel({ kit, results }: Props) {
     return (
         <aside className="panel">
-            <h1>Pick-and-place cell</h1>
-            {kit.state ? <Controls kit={kit} state={kit.state} /> : <p className="faint">{kit.info}</p>}
-            <p className="dim">Results (start pose: outcome, place error; with the camera: how far off the found pose was)</p>
-            <ResultsList results={results} />
+            <div className="panel-body">
+                <h1>Pick-and-place cell</h1>
+                {kit.state ? <Controls kit={kit} state={kit.state} rows={results.rows} /> : <p className="faint">{kit.info}</p>}
+            </div>
+            <ResultsDrawer results={results} />
         </aside>
     );
 }
@@ -46,15 +50,26 @@ function useShown(actual: string, busy: boolean, stamp: string): [string, (value
 /** Ask Kit; say why if it would not. `undo` puts back what the control showed. */
 type Act = (action: Action, args?: Record<string, unknown>, undo?: () => void) => void;
 
-function Controls({ kit, state }: { kit: Kit; state: CellState }) {
-    const [problem, setProblem] = useState('');
-    const [gripper, showGripper] = useShown(state.gripper, state.busy, state.status);
-    const [object, showObject] = useShown(state.object, state.busy, state.status);
-    const [pose, setPose] = useState(String(state.pose));
-    useEffect(() => setPose(String(state.pose)), [state.pose]);
+type Tab = 'manual' | 'talk';
 
+/**
+ * Who acts now: the controls (cycles run, or the cell is being built, from the Manual tab) or the
+ * conversation (Claude reads what was said, or the confirmed move's cycle runs). While one acts,
+ * Kit refuses the other, and its tab's controls are off.
+ */
+function acting(state: CellState): Tab | null {
+    if (state.busy) return state.by === 'conversation' ? 'talk' : 'manual';
+    if (state.conversation?.waiting || state.held) return 'talk';
+    return null;
+}
+
+const NAMES: Record<Tab, string> = { manual: 'Manual', talk: 'Conversation' };
+
+function Controls({ kit, state, rows }: { kit: Kit; state: CellState; rows: Row[] }) {
+    const [problem, setProblem] = useState('');
+    const [tab, setTab] = useState<Tab>('manual');
     const live = kit.status === 'live';
-    const idle = live && !state.busy;
+    const now = acting(state);
 
     const act: Act = (action, args, undo) => {
         setProblem('');
@@ -69,6 +84,61 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
                 undo?.();
             });
     };
+
+    // Null without an instruction service, and an older Kit (protocol 5) sends none: then the manual controls alone.
+    const conversation = state.conversation ?? null;
+    return (
+        <div className="controls">
+            <p className="dim">{state.info}</p>
+            {conversation && (
+                <div className="tabs" role="tablist">
+                    {(['manual', 'talk'] as Tab[]).map((t) => (
+                        <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'tab chosen' : 'tab'}
+                                onClick={() => setTab(t)}>
+                            {NAMES[t]}
+                            {now === t && <span className="acting" title="at work now" />}
+                        </button>
+                    ))}
+                </div>
+            )}
+            {/* Both stay mounted, so what was typed in one is still there on coming back. */}
+            <div hidden={conversation !== null && tab !== 'manual'} className="tab-body">
+                {now === 'talk' && (
+                    <p className="dim">
+                        The conversation is at work ({state.busy ? 'its move runs' : 'Claude is reading'}): the manual controls are off
+                        until it is done.
+                    </p>
+                )}
+                <ManualControls state={state} live={live} act={act} />
+            </div>
+            {conversation && (
+                <div hidden={tab !== 'talk'} className="tab-body grow">
+                    {now === 'manual' && (
+                        <p className="dim">The manual controls are at work: nothing can be said or confirmed until they are done.</p>
+                    )}
+                    <Conversation conversation={conversation} rows={rows} live={live} free={live && !state.busy}
+                                  active={tab === 'talk'} camera={state.view?.camera ?? null} spots={state.places.map((p) => p.name)}
+                                  onSay={(text, undo) => act('say', { text, language: navigator.language }, undo)}
+                                  onConfirm={() => act('confirm')} onDismiss={() => act('dismiss')}
+                                  running={state.busy && state.by === 'conversation'} stopping={state.stopping}
+                                  onStop={() => act('stop')}
+                                  ask={(action, args) => kit.request(action, args)} />
+                </div>
+            )}
+            <p className="status">{state.status}</p>
+            {problem && <p className="bad">{problem}</p>}
+        </div>
+    );
+}
+
+/** Gripper, object, start pose, place, and running cycles: off while the cell is busy or the conversation is at work. */
+function ManualControls({ state, live, act }: { state: CellState; live: boolean; act: Act }) {
+    const [gripper, showGripper] = useShown(state.gripper, state.busy, state.status);
+    const [object, showObject] = useShown(state.object, state.busy, state.status);
+    const [pose, setPose] = useState(String(state.pose));
+    useEffect(() => setPose(String(state.pose)), [state.pose]);
+    // held: an older Kit (protocol 6) sends none.
+    const idle = live && !state.busy && !state.held;
 
     const chooseGripper = (name: string) => {
         showGripper(name);
@@ -89,8 +159,7 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
     };
 
     return (
-        <div className="controls">
-            <p className="dim">{state.info}</p>
+        <>
             <label>
                 Gripper
                 <select value={gripper} disabled={!idle || state.fixed_gripper} onChange={(e) => chooseGripper(e.target.value)}>
@@ -124,55 +193,12 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
             <div className="buttons">
                 <button type="button" disabled={!idle} onClick={() => act('run', { n: 1 })}>Run 1 cycle</button>
                 <button type="button" disabled={!idle} onClick={() => act('run', { n: 5 })}>Run 5 cycles</button>
-                <button type="button" disabled={!live || !state.busy || state.stopping} onClick={() => act('stop')}>
+                <button type="button" disabled={!live || !state.busy || state.by === 'conversation' || state.stopping}
+                        onClick={() => act('stop')}>
                     Stop after this cycle
                 </button>
             </div>
-            <p className="status">{state.status}</p>
-            {problem && <p className="bad">{problem}</p>}
-            {/* Null without an instruction service; an older Kit (protocol 5) sends none. */}
-            {state.conversation && <ConversationControls conversation={state.conversation} live={live} idle={idle} act={act} />}
-        </div>
-    );
-}
-
-/**
- * Telling the cell what to do: what is typed goes to Claude through Kit (sent on Enter), and its
- * reply comes into the results list. A move it reads is shown, to be confirmed (one cycle, with
- * the planner) or dismissed; nothing is done before.
- */
-function ConversationControls({ conversation, live, idle, act }:
-                              { conversation: ConversationState; live: boolean; idle: boolean; act: Act }) {
-    const [text, setText] = useState('');
-    const { waiting, proposal } = conversation;
-    const send = () => {
-        const said = text.trim();
-        if (!said || waiting) return;
-        setText('');
-        act('say', { text: said, language: navigator.language }, () => setText(said));
-    };
-    return (
-        <div className="talk">
-            <label>
-                Say
-                <span className="talk-row">
-                    <input type="text" value={text} disabled={!live || waiting} placeholder="put the mug on the blue spot"
-                           onChange={(e) => setText(e.target.value)}
-                           onKeyDown={(e) => {
-                               if (e.key === 'Enter') send();
-                           }} />
-                    <button type="button" disabled={!live || waiting || !text.trim()} onClick={send}>Send</button>
-                </span>
-            </label>
-            {waiting && <p className="dim">Claude is reading it...</p>}
-            {proposal && (
-                <div className="proposal">
-                    <span>{proposal.text}, in one cycle?</span>
-                    <button type="button" disabled={!idle} onClick={() => act('confirm')}>Confirm</button>
-                    <button type="button" disabled={!live} onClick={() => act('dismiss')}>Dismiss</button>
-                </div>
-            )}
-        </div>
+        </>
     );
 }
 
@@ -260,22 +286,5 @@ function PlaceControls({ state, idle, act }: { state: CellState; idle: boolean; 
             </div>
             {picking && <PickLayer hint="Click the table where the object goes. Esc cancels." onPoint={pick} onCancel={stopPicking} />}
         </>
-    );
-}
-
-function ResultsList({ results }: { results: Results }) {
-    const box = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        // Show the newest line, as a log does.
-        if (box.current) box.current.scrollTop = box.current.scrollHeight;
-    }, [results.next]);
-    return (
-        <div className="results" ref={box}>
-            {results.rows.map(({ key, event }) => (
-                <div key={key} className={`row ${look(event)}`} title={details(event)}>
-                    {event.text}
-                </div>
-            ))}
-        </div>
     );
 }

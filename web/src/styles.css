@@ -149,6 +149,15 @@ button:disabled {
     margin: 0;
 }
 
+.grid-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--dim);
+    cursor: pointer;
+}
+
 .legend {
     margin: 0;
     font-size: 12px;
@@ -158,6 +167,7 @@ button:disabled {
 
 /* ------------------------------------------------------------ panel */
 
+/* The panel: what scrolls above, the results' bar below. */
 .panel {
     display: flex;
     flex-direction: column;
@@ -165,9 +175,17 @@ button:disabled {
     min-width: 320px;
     background: var(--panel-bg);
     border-left: 1px solid #111;
-    padding: 10px;
-    gap: 6px;
     overflow: hidden;
+}
+
+.panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
 }
 
 .panel h1 {
@@ -181,6 +199,7 @@ button:disabled {
 }
 
 .controls {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -246,34 +265,362 @@ input:disabled {
     min-height: 3em;
 }
 
-/* Telling the cell what to do, and the move Claude read, to confirm. */
-.talk {
+/* Manual and Conversation: one at work at a time; a dot on the tab at work. */
+.tabs {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-top: 4px;
-    border-top: 1px solid #333;
+    gap: 2px;
+    border-bottom: 1px solid #444;
 }
 
-.talk-row {
+.tab {
     display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #444;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    background: #2e2e2e;
+    color: var(--dim);
+}
+
+.tab.chosen {
+    background: #3f3f3f;
+    color: var(--text);
+}
+
+.acting {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+}
+
+.tab-body {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
 }
 
-.talk-row input {
-    flex: 1;
-    min-width: 0;
+.tab-body[hidden] {
+    display: none;
 }
 
-.proposal {
+/* The Conversation tab takes the room left, its chat with it. */
+.tab-body.grow,
+.conversation,
+.chat {
+    flex: 1;
+}
+
+/* The Conversation tab: the scene card above, the chat below. */
+.conversation {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.scene-card {
+    border: 1px solid #444;
+    border-radius: 6px;
+    background: #2b2b2b;
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+.scene-card h2 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.scene-card h2 .dim {
+    font-weight: normal;
+}
+
+.scene-card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 10px;
+    margin: 0;
+}
+
+.scene-card dt {
+    color: var(--dim);
+}
+
+.scene-card dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #444;
+    border-radius: 6px;
+    background: #1c1c1c;
+}
+
+.chat-log {
+    border-radius: 6px 6px 0 0;
+}
+
+.chat-log {
+    flex: 1 1 0;
+    min-height: 140px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+}
+
+.chat-empty {
+    margin: auto 8px;
+    text-align: center;
+    color: var(--faint);
+}
+
+.bubble {
+    max-width: 85%;
+    padding: 6px 10px;
+    border-radius: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+
+.bubble.you {
+    align-self: flex-end;
+    background: #2d4a70;
+    border-bottom-right-radius: 3px;
+}
+
+.bubble.claude {
+    align-self: flex-start;
+    background: #333;
+    border-bottom-left-radius: 3px;
+}
+
+.bubble .why {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--bad);
+}
+
+/* How Claude read the sentence, folded under its reply. */
+.llm-details {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--dim);
+}
+
+.llm-details summary {
+    cursor: pointer;
+}
+
+.llm-details p {
+    margin: 4px 0;
+}
+
+.llm-try {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+}
+
+.llm-try pre {
+    margin: 0;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: #262626;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bubble.typing {
+    color: var(--dim);
+    font-style: italic;
+}
+
+.dots::after {
+    content: '...';
+    display: inline-block;
+    width: 1.5em;
+    overflow: hidden;
+    vertical-align: bottom;
+    animation: dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    from {
+        width: 0;
+    }
+}
+
+.chat-note {
+    align-self: center;
+    margin: 0;
+    font-size: 12px;
+    color: var(--dim);
+}
+
+.chat-note.good {
+    color: var(--good);
+}
+
+.chat-note.bad {
+    color: var(--bad);
+}
+
+.proposal-card {
+    align-self: flex-start;
+    max-width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid #4f6b45;
+    border-radius: 8px;
+    background: #232d20;
+}
+
+.proposal-card .dim {
+    font-size: 12px;
+}
+
+/* Targets of the operator's own, as they are clicked in the viewport: colour, name, where; then added. */
+.target-card {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid #6b5a2e;
+    border-radius: 8px;
+    background: #2b2618;
+}
+
+.target-card > .dim {
+    font-size: 12px;
+}
+
+.target-row {
+    display: flex;
     align-items: center;
     gap: 6px;
 }
 
-.proposal span {
-    flex: 1 1 100%;
+.target-row input[type='color'] {
+    width: 28px;
+    height: 24px;
+    padding: 0 2px;
+}
+
+.target-row input[type='text'] {
+    width: 90px;
+}
+
+.target-xy {
+    flex: 1;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.target-row button {
+    padding: 0 8px;
+}
+
+/* Where targets were clicked, while more are picked. */
+.pick-mark {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 2px solid #111;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.pick-mark-label {
+    position: absolute;
+    left: 14px;
+    top: -4px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(17, 17, 17, 0.8);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.plan {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.proposal-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.chat-input {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-top: 1px solid #444;
+    background: #222;
+}
+
+/* What / opens over the chat's input: the commands, the chosen one lit. */
+.command-menu {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: calc(100% + 4px);
+    z-index: 3;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: #2a2a2a;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.command-menu li {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.command-menu li.chosen {
+    background: #3d4a5c;
+}
+
+.command-menu .command-name {
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+.command-menu .dim {
+    font-size: 12px;
+}
+
+.command-menu .command-keys {
+    padding-top: 4px;
+    cursor: default;
+}
+
+.chat-input input {
+    flex: 1;
+    min-width: 0;
 }
 
 .good {
@@ -284,10 +631,61 @@ input:disabled {
     color: var(--bad);
 }
 
-/* The results so far: the rest of the panel, scrolling. */
+/* The results so far: a bar at the panel's bottom edge, opened upward to a list as tall as its handle is dragged. */
+.drawer {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #444;
+    background: #202020;
+}
+
+.drawer-handle {
+    flex: none;
+    height: 7px;
+    margin-top: -4px;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.drawer-handle:hover,
+.drawer-handle:focus-visible {
+    background: #4a4a4a;
+    outline: none;
+}
+
+.drawer-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 0;
+    background: #2a2a2a;
+    text-align: left;
+}
+
+.drawer-bar .last {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.results-legend {
+    font-size: 12px;
+    color: var(--dim);
+}
+
 .results {
     flex: 1;
-    min-height: 80px;
+    min-height: 0;
+    padding: 6px 10px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -302,15 +700,6 @@ input:disabled {
 .row.heading {
     font-size: 16px;
     padding-top: 6px;
-}
-
-.row.said {
-    color: var(--dim);
-    padding-top: 4px;
-}
-
-.row.reply {
-    color: #9cc4ff;
 }
 
 /* Below this width the panel goes under the viewport. */
