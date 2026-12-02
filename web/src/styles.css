@@ -246,6 +246,36 @@ input:disabled {
     min-height: 3em;
 }
 
+/* Telling the cell what to do, and the move Claude read, to confirm. */
+.talk {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+    border-top: 1px solid #333;
+}
+
+.talk-row {
+    display: flex;
+    gap: 6px;
+}
+
+.talk-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.proposal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.proposal span {
+    flex: 1 1 100%;
+}
+
 .good {
     color: var(--good);
 }
@@ -272,6 +302,15 @@ input:disabled {
 .row.heading {
     font-size: 16px;
     padding-top: 6px;
+}
+
+.row.said {
+    color: var(--dim);
+    padding-top: 4px;
+}
+
+.row.reply {
+    color: #9cc4ff;
 }
 
 /* Below this width the panel goes under the viewport. */

@@ -13,7 +13,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import web_bridge  # noqa: E402
 from cell_control import BUSY, CellControl  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
+from conversation import NO_SERVICE, Conversation  # noqa: E402
 from fake_viewport import WRIST_CAMERA, FakeViewport, pinhole_down  # noqa: E402
+from test_conversation import FakeService, place  # noqa: E402
 from viewport_cameras import PERSPECTIVE, ViewportCameras  # noqa: E402
 from web_bridge import EVENT, NO_VIEW, PROTOCOL, STATE, WebBridge  # noqa: E402
 
@@ -188,6 +190,35 @@ class BridgeTest(unittest.IsolatedAsyncioTestCase):
         answer = bridge.handle("camera", {"path": PERSPECTIVE})
         self.assertEqual((answer["ok"], answer["error"]), (False, "no viewport to switch the camera of"))
         bridge.close()
+
+    async def test_the_page_talks_to_the_cell_through_the_conversation(self):
+        service = FakeService({"reply": "I'll put the toy on the blue spot.", "action": place("toy", spot="blue")})
+        self.bridge.close()  # the page's bridge is this one
+        self.sent.clear()
+        bridge = WebBridge(self.control, lambda kind, payload: self.sent.append((kind, payload)),
+                           clock=lambda: float(next(self.clock)), talk=Conversation(self.control, service))
+        answer = bridge.handle("say", {"text": "toy to blue", "language": "en-GB"})
+        self.assertEqual((answer["ok"], answer["state"]["conversation"]), (True, {"waiting": True, "proposal": None}))
+        await self.control.settled()
+        self.assertEqual(service.bodies[0]["language"], "en-GB")
+        self.assertEqual([p["event"]["type"] for p in self.of(EVENT)], ["said", "reply"])
+        proposal = self.of(STATE)[-1]["state"]["conversation"]["proposal"]
+        self.assertEqual(proposal["text"], "toy to the blue spot")
+        answer = bridge.handle("confirm")
+        self.assertTrue(answer["ok"])
+        self.assertTrue(answer["state"]["busy"])
+        self.assertIsNone(answer["state"]["conversation"]["proposal"])
+        await self.control.settled()
+        self.assertEqual([p["event"]["type"] for p in self.of(EVENT)], ["said", "reply", "heading", "result"])
+        self.assertEqual([e["type"] for e in bridge.handle("hello")["log"]][-4:], ["said", "reply", "heading", "result"])
+        self.assertEqual(bridge.handle("dismiss")["error"], "nothing to dismiss")
+        bridge.close()
+
+    async def test_without_an_instruction_service_there_is_no_conversation(self):
+        self.assertIsNone(self.bridge.handle("hello")["state"]["conversation"])
+        for action, args in (("say", {"text": "hi"}), ("confirm", {}), ("dismiss", {})):
+            answer = self.bridge.handle(action, args)
+            self.assertEqual((answer["ok"], answer["error"]), (False, NO_SERVICE), action)
 
     async def test_requests_that_do_not_fit_are_answered_with_an_error(self):
         for action, args, error in [("fly", {}, "unknown action: 'fly'"),

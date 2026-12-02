@@ -22,6 +22,12 @@ And the place can be chosen by clicking the view: action place_at {u, v} (the cl
 left and top, as shares of its width and height) finds the point of the table's top the view shows
 there (ViewportCameras.table_point), and is then taken as place {x, y} is.
 
+With an instruction service (cell_app.py --instructions), the page also talks to the cell
+(conversation.py): say {text, language} sends what the operator said; Claude's reading comes as
+events (said, reply), and a move it proposes is carried out on confirm, or dropped on dismiss. The
+state carries the conversation under `conversation`: whether a sentence is being read, and the
+proposal; None without a service.
+
 A page that connects, or reloads, says `hello`. The answer holds the events so far (`log`), so the
 results list comes back as it was, and the state. Every event is stamped with the time it was sent
 (`at`, seconds since the epoch).
@@ -43,10 +49,13 @@ from collections import OrderedDict, deque
 from collections.abc import Callable
 from typing import Any
 
+from conversation import NO_SERVICE
+
 # 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
 # 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action;
-# 5: the place_at action, a point of the view put on the table
-PROTOCOL = 5
+# 5: the place_at action, a point of the view put on the table; 6: the conversation (`conversation`, the say,
+# confirm and dismiss actions, the said and reply events)
+PROTOCOL = 6
 REQUEST = "cell:request"
 RESPONSE = "cell:response"
 EVENT = "cell:event"
@@ -66,11 +75,13 @@ def jsonable(value: Any) -> Any:
 class WebBridge:
     """The controller's side of the web page. `send(event_type, payload)` puts a message on the stream;
     it can be set later (livestream.connect does). `clock` stamps the events. `view`: the viewport's
-    cameras (viewport_cameras.ViewportCameras)."""
+    cameras (viewport_cameras.ViewportCameras). `talk`: the conversation (conversation.Conversation)."""
 
-    def __init__(self, control, send: Send | None = None, clock: Callable[[], float] = time.time, view=None):
+    def __init__(self, control, send: Send | None = None, clock: Callable[[], float] = time.time, view=None,
+                 talk=None):
         self._c = control
         self._view = view
+        self._talk = talk
         self.send: Send = send or (lambda _type, _payload: None)
         self._clock = clock
         self._log: deque[dict] = deque(maxlen=LOG_KEPT)
@@ -93,7 +104,8 @@ class WebBridge:
         self.send(EVENT, {"event": event})
 
     def _with_view(self, state: dict) -> dict:
-        return jsonable({**state, "view": NO_VIEW if self._view is None else self._view.state()})
+        return jsonable({**state, "view": NO_VIEW if self._view is None else self._view.state(),
+                         "conversation": None if self._talk is None else self._talk.state()})
 
     def _push_state(self, state: dict) -> None:
         state = self._with_view(state)
@@ -161,6 +173,17 @@ class WebBridge:
             return self._taken(str(e))
         return self._taken(self._c.choose_place(xy=xy))
 
+    def _say(self, text: str, language: str | None = None) -> dict:
+        if self._talk is None:
+            return self._taken(NO_SERVICE)
+        return self._taken(self._talk.say(str(text), None if language is None else str(language)))
+
+    def _confirm(self) -> dict:
+        return self._taken(NO_SERVICE if self._talk is None else self._talk.confirm())
+
+    def _dismiss(self) -> dict:
+        return self._taken(NO_SERVICE if self._talk is None else self._talk.dismiss())
+
     def _run_cycles(self, n: int) -> dict:
         return self._taken(self._c.run(int(n)))
 
@@ -182,4 +205,7 @@ class WebBridge:
         "run": _run_cycles,
         "stop": _stop,
         "camera": _camera,
+        "say": _say,
+        "confirm": _confirm,
+        "dismiss": _dismiss,
     }

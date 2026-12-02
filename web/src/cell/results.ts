@@ -1,7 +1,9 @@
 /**
  * The results list, from Kit's events, by the rules of Kit's panel (cell_app.py's Panel.on_event):
  * a heading starts a gripper x object, each result is a line in green when placed (red when not),
- * and a warning is a red line. A page that says hello gets every event so far, which replace the list.
+ * and a warning is a red line. The conversation goes in it too, in order: what was said, and Claude's
+ * reply (red when a move it read was not taken, or the service did not answer). A page that says
+ * hello gets every event so far, which replace the list.
  */
 import type { CellEvent } from '../kit/protocol';
 
@@ -31,10 +33,12 @@ export function reduce(results: Results, action: ResultsAction): Results {
     return { rows: [...base.rows, ...rows], next: base.next + rows.length };
 }
 
-/** How a row is drawn: a heading, or a line that went well (`good`) or did not (`bad`). */
-export function look(event: CellEvent): 'heading' | 'good' | 'bad' {
+/** How a row is drawn: a heading, a line that went well (`good`) or did not (`bad`), or the conversation's. */
+export function look(event: CellEvent): 'heading' | 'good' | 'bad' | 'said' | 'reply' {
     if (event.type === 'heading') return 'heading';
     if (event.type === 'result') return event.ok ? 'good' : 'bad';
+    if (event.type === 'said') return 'said';
+    if (event.type === 'reply') return event.problem === null ? 'reply' : 'bad';
     return 'bad';
 }
 

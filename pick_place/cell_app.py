@@ -25,6 +25,9 @@ The page switches the viewport's camera too (viewport_cameras.py), having no Kit
 names the stage's unit, so the stream leaves out Kit's unit box (the 'm' at the bottom left).
 The page connects once the log says so. Kit's own panel is there too, hidden with the rest of Kit's
 UI; add --/app/window/hideUi=false to stream it with the viewport. Kit streams to one page at a time.
+With --instructions <url> (instruction_server.py's, e.g. http://127.0.0.1:8770), the page can also
+tell the cell what to do in a sentence: Claude reads it there, and the move it reads is run, one
+cycle with the planner, once the operator confirms it (conversation.py).
 
 Each object's resting pose on the grasp matrix's table, which its grasps refer to, is found by
 letting it settle there (cell.rest_mount(): a separate stage, so it cannot be done once the cell
@@ -59,6 +62,8 @@ parser.add_argument("--start-pose", type=int, default=0, help="the first cycle's
 parser.add_argument("--script", help="steps to run as if clicked (see above)")
 parser.add_argument("--web", action="store_true", help="stream the viewport for a web page that draws the panel (see above)")
 parser.add_argument("--dev", action="store_true", help="turn on Kit's Python server, for remote_python.py (see above)")
+parser.add_argument("--instructions", metavar="URL", help="with --web: the instruction service (instruction_server.py) "
+                                                         "the page's sentences go to, e.g. http://127.0.0.1:8770")
 args, _ = parser.parse_known_args()
 app = cell_args.start(args, headless=args.web)
 
@@ -67,6 +72,7 @@ import cell_control  # noqa: E402
 import cell_db  # noqa: E402
 import cell_layout  # noqa: E402
 import cell_session  # noqa: E402
+import conversation  # noqa: E402
 import gm_config  # noqa: E402
 import livestream  # noqa: E402
 import numpy as np  # noqa: E402
@@ -455,8 +461,14 @@ async def main() -> None:
         if not kit_viewport.hide_unit_box():
             log("Kit's unit box was not found to hide; the stream shows it beside the page's legend")
         view = viewport_cameras.ViewportCameras(kit_viewport)
-        bridge = state["bridge"] = web_bridge.WebBridge(control, view=view)
+        talk = conversation.Conversation(control, conversation.HttpService(args.instructions)) if args.instructions else None
+        bridge = state["bridge"] = web_bridge.WebBridge(control, view=view, talk=talk)
         state["disconnect"] = livestream.connect(bridge)
+        if talk is not None:
+            await talk.start()
+            log(f"the page's sentences go to the instruction service at {args.instructions}")
+    elif args.instructions:
+        log("--instructions is for the web page (--web): left out")
     await control.start()
     log(f"ready: {len(menu)} grippers, {sum(len(o[0]) for o in menu.values())} gripper x object pairs; results go to {args.db}")
     if args.web:

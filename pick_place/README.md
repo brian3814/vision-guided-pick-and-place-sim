@@ -51,6 +51,7 @@ tracking and contacts for the first N steps of every move.
 | `cell_app.py` | The cell in a window: choose the gripper and the object, run cycles one at a time (results in `results/pick_place_interactive.sqlite`) |
 | `cell_control.py` | The window's rules without Kit: choices, running and stopping, what it says; the panel draws its state and events (tests: `tests/test_cell_control.py`) |
 | `web_bridge.py` | The window's controller for a web page: the page's requests in, events and state out, over JSON messages (no Kit; tests: `tests/test_web_bridge.py`) |
+| `conversation.py` | The web page's conversation with the cell, for `cell_app.py --web --instructions <url>`: what the operator says goes to `instruction_server.py` with the scene as it is now, and a move read there is run, one cycle with the planner, once confirmed (no Kit; tests: `tests/test_conversation.py`, a stand-in for the service) |
 | `livestream.py` | `web_bridge.py` on Kit's stream, for `cell_app.py --web`: turns on the WebRTC stream and its messaging (Kit only) |
 | `remote_python.py` | Kit's Python from outside while the cell runs: `cell_app.py --dev` turns on Isaac Sim's Python server, and the script sends it code (the client needs only the standard library; tests: `tests/test_remote_python.py`) |
 | `viewport_cameras.py` | The viewport's cameras for the web page, which has no Kit menus: which there are, which one it looks through, switching; and the stage's unit, for the page's legend (`KitViewport` in Kit; tests: `tests/test_viewport_cameras.py`) |
@@ -63,7 +64,7 @@ tracking and contacts for the first N steps of every move.
 | `export_lerobot.py` | Recorded episodes as a LeRobot dataset, to fine-tune a VLA on (run with `.venv-vla`; see [Exporting for LeRobot](#exporting-for-lerobot); tests: `tests/test_export_lerobot.py`) |
 | `lerobot_server.py` | A LeRobot checkpoint (SmolVLA fine-tuned on the demonstrations, or any policy LeRobot trains) as a policy server for `--policy <url>` (run with `.venv-vla`; see [Driven by a policy](#driven-by-a-policy); tests: `tests/test_lerobot_server.py`) |
 | `policy_cycle.py`, `policy.py`, `policy_rules.py` | `--policy`: a cycle driven by a policy from the scene camera instead of the planner; the policy server protocol and the replay policy; the safety shell and the outcomes (see [Driven by a policy](#driven-by-a-policy); tests: `tests/test_policy.py`, need numpy) |
-| `instruction_server.py` | What the operator says ("put the mug on the blue marker", in any language) as one place move checked against the scene, or a question back: a local service that asks Claude, keeping a conversation per page (run with `.venv`, which has `anthropic`; the key from `ANTHROPIC_API_KEY`, in the environment or in `.env` at the repository's root, which git ignores; without one it does not start; not yet wired to the page; tests: `tests/test_instruction_server.py`, a stand-in for Claude, no key) |
+| `instruction_server.py` | What the operator says ("put the mug on the blue marker", in any language) as one place move checked against the scene, or a question back: a local service that asks Claude, keeping a conversation per page (run with `.venv`, which has `anthropic`; the key from `ANTHROPIC_API_KEY`, in the environment or in `.env` at the repository's root, which git ignores; without one it does not start; the web page talks to it through `conversation.py`; tests: `tests/test_instruction_server.py`, a stand-in for Claude, no key) |
 | `cell_db.py` | Database schema, and reading robust grasps from the grasp matrix |
 | `camera_model.py` | Step 4. The wrist camera's optics, its mount on each gripper, look pose and simulated stereo depth (no Isaac Sim needed) |
 | `wrist_camera.py` | Step 4. The camera in the stage, and the object's model points from its mesh |
@@ -501,7 +502,10 @@ it is not there yet.
 page can connect. Kit's own panel runs too, hidden with the rest of Kit's UI
 (`--/app/window/hideUi=false` streams it with the viewport); both draw the same controller, so they
 agree. Having no Kit menus, the page switches the viewport's camera through `viewport_cameras.py`,
-and names the stage's unit itself, so the stream leaves out Kit's unit box (the `m`).
+and names the stage's unit itself, so the stream leaves out Kit's unit box (the `m`). With
+`--instructions <url>`, the URL of a running `instruction_server.py`, the page also takes a
+sentence ("put the mug on the blue marker", in any language): Claude reads it, and the move it
+reads is run, one cycle, once the operator confirms it (`conversation.py`).
 Kit streams to one page at a time. Until 2026-11-20 every cycle crashed Isaac Sim while a
 page was connected; the planner now runs in a process of its own (`docs/web-stream-cumotion-crash.md`).
 While a cycle waits for a plan, the simulation pauses and Kit goes on drawing frames, about 10 a

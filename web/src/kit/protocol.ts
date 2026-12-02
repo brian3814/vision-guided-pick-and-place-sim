@@ -10,13 +10,16 @@
  *
  * The state also carries the viewport's cameras (`view`, pick_place/viewport_cameras.py), which the
  * camera action switches between, at any time, and the stage's unit of length. The place_at action
- * puts a point of the view on the table, through the camera the viewport looks through.
+ * puts a point of the view on the table, through the camera the viewport looks through. With an
+ * instruction service, the page talks to the cell (pick_place/conversation.py): what is said goes to
+ * Claude, and a move it reads there is carried out once confirmed.
  */
 
 // 2: the state carries the viewport's cameras (`view`), and the camera action; 3: `view` names the stage's unit;
 // 4: the state carries where the object goes (`place`) and the spots (`places`), and the place action;
-// 5: the place_at action, a point of the view put on the table
-export const PROTOCOL = 5;
+// 5: the place_at action, a point of the view put on the table; 6: the conversation (`conversation`, the say,
+// confirm and dismiss actions, the said and reply events)
+export const PROTOCOL = 6;
 export const REQUEST = 'cell:request';
 export const RESPONSE = 'cell:response';
 export const EVENT = 'cell:event';
@@ -25,8 +28,10 @@ export const STATE = 'cell:state';
 /** The actions, and what each takes: hello, gripper {name}, object {name}, pose {pose}, place {spot}
  * or {x, y} (a point on the table, in metres), place_at {u, v} (a point of the view, from its left and
  * top, as shares of its width and height: the point of the table Kit's viewport shows there), run {n},
- * stop, camera {path}. */
-export type Action = 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'place_at' | 'run' | 'stop' | 'camera';
+ * stop, camera {path}; with an instruction service, say {text, language}, confirm, dismiss. */
+export type Action =
+    | 'hello' | 'gripper' | 'object' | 'pose' | 'place' | 'place_at' | 'run' | 'stop' | 'camera'
+    | 'say' | 'confirm' | 'dismiss';
 
 export interface Choice {
     name: string;
@@ -58,6 +63,22 @@ export interface PlaceState {
 /** A named spot the object can be put down on. */
 export interface PlaceChoice extends Choice {
     xy: [number, number];
+}
+
+/** A move read from what was said, for the operator to confirm: the object put down at the place, in one cycle. */
+export interface MoveState {
+    object: string;
+    place: { spot: string | null; xy: [number, number] };
+    /** "toy to the blue spot" */
+    text: string;
+}
+
+/** The conversation with the cell (Conversation.state). */
+export interface ConversationState {
+    /** What was said is being read: nothing else can be said until the reply. */
+    waiting: boolean;
+    /** The move the last reply read, until confirmed or dismissed. */
+    proposal: MoveState | null;
 }
 
 /** The viewport's cameras, and the stage's unit (ViewportCameras.state). */
@@ -94,6 +115,8 @@ export interface CellState {
     /** The spots; any other point on the table clear of its edge and of the arm's base can be given by x and y. */
     places: PlaceChoice[];
     view: ViewState;
+    /** Null without an instruction service (cell_app.py --instructions). */
+    conversation: ConversationState | null;
 }
 
 /** Every event carries the time it was sent, in seconds since the epoch. */
@@ -132,7 +155,23 @@ export interface WarningEvent extends Stamped {
     text: string;
 }
 
-export type CellEvent = HeadingEvent | ResultEvent | WarningEvent;
+/** What the operator said, as the results list shows it ("you: ..."). */
+export interface SaidEvent extends Stamped {
+    type: 'said';
+    text: string;
+}
+
+/** Claude's answer to it: the line ("Claude: ...", with why a move was not taken), the reply alone, and the move
+ * proposed, if any. */
+export interface ReplyEvent extends Stamped {
+    type: 'reply';
+    text: string;
+    reply: string;
+    move: MoveState | null;
+    problem: string | null;
+}
+
+export type CellEvent = HeadingEvent | ResultEvent | WarningEvent | SaidEvent | ReplyEvent;
 
 /** Kit's answer to a request, with the request's `request_id`. `ok` is missing when the request failed in
  * Kit's messaging itself. */

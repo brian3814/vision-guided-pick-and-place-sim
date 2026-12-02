@@ -35,6 +35,7 @@ class FakeCell:
         self.fail_cycle: Exception | None = None  # an exception the next cycle raises
         self.gate: asyncio.Event | None = None  # a cycle waits for it
         self.overrides: dict = {}  # fields of the next results, in place of the camera's (None: not measured)
+        self.unloadable: set[str] = set()  # objects load_object fails for
 
     @property
     def grasp_count(self):
@@ -45,6 +46,8 @@ class FakeCell:
 
     async def load_object(self, name):
         self.calls.append(("load_object", name))
+        if name in self.unloadable:
+            return False
         self.object_name = name
         return True
 

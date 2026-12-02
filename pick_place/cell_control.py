@@ -5,8 +5,8 @@ web page is another, through web_bridge.py, so the two cannot drift apart. Nothi
 The cell itself comes in through `Cell` (cell_app.KitCell in Isaac Sim, tests/fake_cell.py in the
 tests).
 
-Actions (choose_gripper, choose_object, set_pose, choose_place, run, stop) return None when taken,
-or why not. They start the work and return at once; what happens comes as events, to every
+Actions (choose_gripper, choose_object, set_pose, choose_place, run, stop, and carry_out: a move the
+operator confirmed, the object and the place chosen and one cycle run) return None when taken, or why not. They start the work and return at once; what happens comes as events, to every
 subscriber, in order:
 
     state     {"type": "state", "state": state()}: whenever what the controls show changed
@@ -17,6 +17,9 @@ subscriber, in order:
 
 Every change to the stage waits for the one before it (`lock`). `busy` is set while cycles run or
 the cell is being built with another gripper: the controls are then off, and actions are refused.
+
+Another part of the window (the conversation, conversation.py) can put its own events in the same
+stream (`emit`), in order with these, and start work that `settled` waits for (`spawn`).
 """
 
 from __future__ import annotations
@@ -230,6 +233,19 @@ class CellControl:
         self._spawn(self._move_place(place))
         return None
 
+    def carry_out(self, name: str, place: cell_layout.Place) -> str | None:
+        """One cycle putting the object `name` down at `place` (a move the operator confirmed): the
+        object and the place chosen first, as their actions would, then the cycle run. Busy from the
+        start, so nothing comes between."""
+        if self.busy:
+            return BUSY
+        if name not in self.menu[self.cell.gripper][0]:
+            return f"{name} is not offered with the {self.labels[self.cell.gripper]}"
+        self.busy, self.stopping = True, False
+        self._changed()
+        self._spawn(self._carry_out(name, place))
+        return None
+
     def run(self, n: int) -> str | None:
         """Run n cycles, from the start pose on (each the next pose)."""
         if self.busy:
@@ -259,6 +275,15 @@ class CellControl:
         """Until every action taken has done its work."""
         while self._tasks:
             await asyncio.gather(*list(self._tasks), return_exceptions=True)
+
+    def emit(self, event: dict) -> None:
+        """Put another part's event in the stream, to every subscriber; a state event (with state())
+        says the controls changed."""
+        self._emit(event)
+
+    def spawn(self, work: Coroutine) -> None:
+        """Start another part's work, which settled() waits for. It must catch its own errors."""
+        self._spawn(work)
 
     # --- the work --------------------------------------------------------------------------------
     def _spawn(self, work: Coroutine) -> None:
@@ -313,6 +338,31 @@ class CellControl:
             if ok:
                 self._heading()
                 await self._show()
+
+    async def _carry_out(self, name: str, place: cell_layout.Place) -> None:
+        cell, ready = self.cell, False
+        async with self.lock:
+            try:
+                changed = name != cell.object_name or place != self.place
+                if name != cell.object_name and not await cell.load_object(name):
+                    self.status = f"{name} could not be loaded (no robust grasps): nothing was run"
+                else:
+                    if place != self.place:
+                        self.place = place
+                        await cell.set_place(place)
+                    if changed:
+                        self._heading()
+                        await self._show()
+                    ready = True
+            except Exception as e:  # noqa: BLE001  shown in the views; the window stays usable
+                traceback.print_exc()
+                self.status = f"error: {e}"
+            finally:
+                if not ready:
+                    self.busy = False
+                    self._changed()
+        if ready:
+            await self._run(1)
 
     async def _move_place(self, place: cell_layout.Place) -> None:
         async with self.lock:

@@ -8,8 +8,9 @@ when what the bridge sends changes; then write the file again and see that the p
 The session: hello; two cycles (one dropped, with a warning before it); another object; a start pose;
 the blue spot; a cycle stopped, with a request refused while it runs and the camera switched; another
 gripper; a point on the table; a cycle with nothing measured by the camera; a point clicked in the
-view; a camera the stage does not have; a point off the table, given and clicked; an unknown action;
-hello again, as a page that reloads.
+view; a sentence read as a move to another object and spot, confirmed and run; a sentence the
+instruction service did not answer; a camera the stage does not have; a point off the table, given
+and clicked; nothing to dismiss; an unknown action; hello again, as a page that reloads.
 """
 
 import asyncio
@@ -21,8 +22,10 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from cell_control import CellControl  # noqa: E402
+from conversation import Conversation  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
 from fake_viewport import WRIST_CAMERA, FakeViewport  # noqa: E402
+from test_conversation import FakeService, place  # noqa: E402
 from viewport_cameras import ViewportCameras  # noqa: E402
 from web_bridge import RESPONSE, WebBridge  # noqa: E402
 
@@ -35,8 +38,11 @@ async def session() -> list[dict]:
     cell = FakeCell()
     control = CellControl(cell, MENU, LABELS, "camera")
     clock = itertools.count(1_795_000_000)
+    service = FakeService({"reply": "I'll put the valve on the red spot.", "action": place("valve", spot="red")},
+                          ConnectionRefusedError("[WinError 10061] the connection was refused"))
     bridge = WebBridge(control, lambda kind, payload: steps.append({"receive": {"event_type": kind, "payload": payload}}),
-                       clock=lambda: float(next(clock)), view=ViewportCameras(FakeViewport()))
+                       clock=lambda: float(next(clock)), view=ViewportCameras(FakeViewport()),
+                       talk=Conversation(control, service))
     ids = itertools.count(1)
 
     def ask(action: str, **args) -> None:
@@ -77,9 +83,16 @@ async def session() -> list[dict]:
     await done()
     ask("place_at", u=0.6, v=0.3)  # the fake viewport looks straight down on the table
     await done()
+    ask("say", text="put the valve on the red marker", language="en-GB")
+    await done()
+    ask("confirm")
+    await done()
+    ask("say", text="and again", language="en-GB")
+    await done()
     ask("camera", path="/World/nothing")
     ask("place", x=1.3, y=0.0)
     ask("place_at", u=1.0, v=0.5)
+    ask("dismiss")
     ask("fly")
     ask("hello")
     bridge.close()

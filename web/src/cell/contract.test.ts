@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { KitLink } from '../kit/link';
 import { PROTOCOL } from '../kit/protocol';
 import type {
-    Action, Answer, CameraChoice, CellEvent, CellState, Choice, GripperChoice, HeadingEvent, PlaceChoice, PlaceState, ResultEvent,
-    ViewState, WarningEvent,
+    Action, Answer, CameraChoice, CellEvent, CellState, Choice, ConversationState, GripperChoice, HeadingEvent, MoveState, PlaceChoice,
+    PlaceState, ReplyEvent, ResultEvent, SaidEvent, ViewState, WarningEvent,
 } from '../kit/protocol';
 import type { OutgoingMessage, StreamCallbacks, StreamOptions, Streamer } from '../kit/streamer';
 import contract from './contract.json';
@@ -20,13 +20,16 @@ const steps = contract as unknown as Step[];
 
 // What each field holds. `satisfies` ties these to protocol.ts: a field missing here, or one protocol.ts does not
 // have, fails the type-check (npm run build).
-type Kind = 'string' | 'number' | 'boolean' | 'array' | 'object' | 'number|null' | 'string|null';
+type Kind = 'string' | 'number' | 'boolean' | 'array' | 'object' | 'number|null' | 'string|null' | 'object|null';
 
 const STATE = {
     perception: 'string', info: 'string', gripper: 'string', object: 'string', pose: 'number', busy: 'boolean',
     stopping: 'boolean', fixed_gripper: 'boolean', status: 'string', grippers: 'array', objects: 'array', place: 'object',
-    places: 'array', view: 'object',
+    places: 'array', view: 'object', conversation: 'object|null',
 } satisfies Record<keyof CellState, Kind>;
+const CONVERSATION = { waiting: 'boolean', proposal: 'object|null' } satisfies Record<keyof ConversationState, Kind>;
+const MOVE = { object: 'string', place: 'object', text: 'string' } satisfies Record<keyof MoveState, Kind>;
+const MOVE_PLACE = { spot: 'string|null', xy: 'array' } satisfies Record<keyof MoveState['place'], Kind>;
 const PLACE = { spot: 'string|null', xy: 'array', text: 'string' } satisfies Record<keyof PlaceState, Kind>;
 const PLACES = { name: 'string', text: 'string', xy: 'array' } satisfies Record<keyof PlaceChoice, Kind>;
 const VIEW = { camera: 'string|null', cameras: 'array', unit: 'string|null' } satisfies Record<keyof ViewState, Kind>;
@@ -40,10 +43,20 @@ const RESULT = {
     detail: 'string|null', cycle_s: 'number|null', at: 'number',
 } satisfies Record<keyof ResultEvent, Kind>;
 const WARNING = { type: 'string', text: 'string', at: 'number' } satisfies Record<keyof WarningEvent, Kind>;
+const SAID = { type: 'string', text: 'string', at: 'number' } satisfies Record<keyof SaidEvent, Kind>;
+const REPLY = {
+    type: 'string', text: 'string', reply: 'string', move: 'object|null', problem: 'string|null', at: 'number',
+} satisfies Record<keyof ReplyEvent, Kind>;
 const ANSWER = {
     request_id: 'string', ok: 'boolean', error: 'string', state: 'object', protocol: 'number', log: 'array',
 } satisfies Record<keyof Answer, Kind>;
-const EVENTS: Record<CellEvent['type'], Record<string, Kind>> = { heading: HEADING, result: RESULT, warning: WARNING };
+const EVENTS: Record<CellEvent['type'], Record<string, Kind>> = {
+    heading: HEADING, result: RESULT, warning: WARNING, said: SAID, reply: REPLY,
+};
+
+function moveProblems(move: MoveState | null): string[] {
+    return move === null ? [] : [...problems(move, MOVE), ...problems(move.place, MOVE_PLACE)];
+}
 
 function kindOf(value: unknown): string {
     if (value === null) return 'null';
@@ -75,6 +88,7 @@ function stateProblems(state: CellState): string[] {
             ? [] : [`xy is not [x, y]: ${JSON.stringify(p.xy)}`])),
         ...problems(state.view, VIEW),
         ...state.view.cameras.flatMap((c) => problems(c, CAMERA)),
+        ...(state.conversation === null ? [] : [...problems(state.conversation, CONVERSATION), ...moveProblems(state.conversation.proposal)]),
     ];
 }
 
@@ -143,6 +157,7 @@ describe('the page against what the bridge sends (contract.json)', () => {
             'the stage has no camera /World/nothing',
             '(1.300, 0.000) is off the table or within 8 cm of its edge (x -0.27 to 1.17, y -0.72 to 0.72)',
             '(1.500, 0.000) is off the table or within 8 cm of its edge (x -0.27 to 1.17, y -0.72 to 0.72)',
+            'nothing to dismiss',
             "unknown action: 'fly'",
         ]);
         const switched = answers.find((_answer, i) => asked[i].action === 'camera' && answers[i].ok)!;
@@ -155,8 +170,12 @@ describe('the page against what the bridge sends (contract.json)', () => {
         expect(states.length).toBeGreaterThan(10);
         for (const state of states) expect(stateProblems(state)).toEqual([]);
         expect(states.some((s) => s.busy) && states.some((s) => s.stopping)).toBe(true);
-        expect(states.at(-1)).toMatchObject({ gripper: 'onrobot_rg2', object: 'toy', pose: 9, busy: false, stopping: false });
-        expect(states.at(-1)!.place).toEqual({ spot: null, xy: [0.7, 0.3], text: '(0.700, 0.300)' });
+        expect(states.at(-1)).toMatchObject({ gripper: 'onrobot_rg2', object: 'valve', pose: 10, busy: false, stopping: false });
+        expect(states.at(-1)!.place).toEqual({ spot: 'red', xy: [0.95, 0.05], text: 'the red spot' });
+        expect(states.some((s) => s.conversation?.waiting)).toBe(true);
+        expect(states.find((s) => s.conversation?.proposal)!.conversation!.proposal).toEqual(
+            { object: 'valve', place: { spot: 'red', xy: [0.95, 0.05] }, text: 'valve to the red spot' });
+        expect(states.at(-1)!.conversation).toEqual({ waiting: false, proposal: null });
         expect(states.at(-1)!.places.map((p) => p.name)).toEqual(['green', 'blue', 'red']);
     });
 
@@ -164,11 +183,17 @@ describe('the page against what the bridge sends (contract.json)', () => {
         const { events } = replay();
         for (const event of events) expect(problems(event, EVENTS[event.type])).toEqual([]);
         expect(events.map((e) => e.type)).toEqual(
-            ['heading', 'warning', 'result', 'result', 'heading', 'heading', 'result', 'heading', 'heading', 'result', 'heading']);
+            ['heading', 'warning', 'result', 'result', 'heading', 'heading', 'result', 'heading', 'heading', 'result', 'heading',
+             'said', 'reply', 'heading', 'result', 'said', 'reply']);
         expect(events.filter((e) => e.type === 'heading').map((e) => e.text)).toEqual(
             ['2F-140 x mug', '2F-140 x toy', '2F-140 x toy, to the blue spot', 'RG2 x toy, to the blue spot', 'RG2 x toy, to (0.600, 0.000)',
-             'RG2 x toy, to (0.700, 0.300)']);
-        expect(events.filter((e): e is ResultEvent => e.type === 'result').map((e) => e.est_centre_mm)).toEqual([0.6, 0.6, 0.6, null]);
+             'RG2 x toy, to (0.700, 0.300)', 'RG2 x valve, to the red spot']);
+        expect(events.filter((e): e is ResultEvent => e.type === 'result').map((e) => e.est_centre_mm)).toEqual([0.6, 0.6, 0.6, null, null]);
+        const replies = events.filter((e): e is ReplyEvent => e.type === 'reply');
+        expect(replies.map((e) => [e.move?.text ?? null, e.problem])).toEqual([
+            ['valve to the red spot', null],
+            [null, 'the instruction service did not answer: [WinError 10061] the connection was refused'],
+        ]);
     });
 
     it('draws the same results list from the events as they came and from hello\'s log', async () => {
@@ -178,7 +203,8 @@ describe('the page against what the bridge sends (contract.json)', () => {
         const reloaded = reduce(EMPTY, { type: 'replace', events: log });
         expect(reloaded.rows.map((r) => r.event)).toEqual(live.rows.map((r) => r.event));
         expect(live.rows.map((r) => look(r.event))).toEqual(
-            ['heading', 'bad', 'good', 'bad', 'heading', 'heading', 'good', 'heading', 'heading', 'good', 'heading']);
+            ['heading', 'bad', 'good', 'bad', 'heading', 'heading', 'good', 'heading', 'heading', 'good', 'heading',
+             'said', 'reply', 'heading', 'good', 'said', 'bad']);
         expect(live.rows.map((r) => r.event.text)).toContain('   1   dropped_lift, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116  (approach: tool 7.0 mm off)');
     });
 });

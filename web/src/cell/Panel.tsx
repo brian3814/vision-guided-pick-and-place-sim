@@ -2,13 +2,14 @@
  * The cell's panel, as Kit's (cell_app.py's Panel): gripper, object, start pose, place, Run 1 cycle,
  * Run 5 cycles, Stop after this cycle, the cycle's latest step, and the results so far. It draws
  * Kit's state and events; its controls ask Kit to act, and Kit's state then says what happened.
- * The page alone can also pick the place by clicking it in the viewport.
+ * The page alone can also pick the place by clicking it in the viewport, and, with an instruction
+ * service, tell the cell what to do in a sentence.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
 import { PickLayer } from '../kit/PickLayer';
 import type { Kit } from '../kit/useKit';
-import type { Action, CellState } from '../kit/protocol';
+import type { Action, CellState, ConversationState } from '../kit/protocol';
 import type { ViewPoint } from '../kit/viewPoint';
 import { details, look } from './results';
 import type { Results } from './results';
@@ -129,6 +130,48 @@ function Controls({ kit, state }: { kit: Kit; state: CellState }) {
             </div>
             <p className="status">{state.status}</p>
             {problem && <p className="bad">{problem}</p>}
+            {/* Null without an instruction service; an older Kit (protocol 5) sends none. */}
+            {state.conversation && <ConversationControls conversation={state.conversation} live={live} idle={idle} act={act} />}
+        </div>
+    );
+}
+
+/**
+ * Telling the cell what to do: what is typed goes to Claude through Kit (sent on Enter), and its
+ * reply comes into the results list. A move it reads is shown, to be confirmed (one cycle, with
+ * the planner) or dismissed; nothing is done before.
+ */
+function ConversationControls({ conversation, live, idle, act }:
+                              { conversation: ConversationState; live: boolean; idle: boolean; act: Act }) {
+    const [text, setText] = useState('');
+    const { waiting, proposal } = conversation;
+    const send = () => {
+        const said = text.trim();
+        if (!said || waiting) return;
+        setText('');
+        act('say', { text: said, language: navigator.language }, () => setText(said));
+    };
+    return (
+        <div className="talk">
+            <label>
+                Say
+                <span className="talk-row">
+                    <input type="text" value={text} disabled={!live || waiting} placeholder="put the mug on the blue spot"
+                           onChange={(e) => setText(e.target.value)}
+                           onKeyDown={(e) => {
+                               if (e.key === 'Enter') send();
+                           }} />
+                    <button type="button" disabled={!live || waiting || !text.trim()} onClick={send}>Send</button>
+                </span>
+            </label>
+            {waiting && <p className="dim">Claude is reading it...</p>}
+            {proposal && (
+                <div className="proposal">
+                    <span>{proposal.text}, in one cycle?</span>
+                    <button type="button" disabled={!idle} onClick={() => act('confirm')}>Confirm</button>
+                    <button type="button" disabled={!live} onClick={() => act('dismiss')}>Dismiss</button>
+                </div>
+            )}
         </div>
     );
 }

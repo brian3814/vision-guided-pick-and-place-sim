@@ -43,6 +43,15 @@ ports, 49100/TCP and 47998/UDP, must be open there.
 One page at a time: Kit streams to one client. A reload can take up to half a minute to reconnect,
 while Kit closes the previous stream.
 
+To tell the cell what to do in a sentence, start the instruction service first (it asks Claude: the
+key from `ANTHROPIC_API_KEY`, in the environment or in `.env` at the repository's root), then give
+Kit its address:
+
+```powershell
+.venv\Scripts\python.exe pick_place\instruction_server.py --port 8770     # from the repo
+C:\issacsim-6-2\python.bat pick_place\cell_app.py --web --instructions http://127.0.0.1:8770
+```
+
 ## Use it
 
 - **The viewport:** click it to give it the mouse wheel and the keyboard, then use Isaac Sim's
@@ -71,7 +80,16 @@ while Kit closes the previous stream.
   selects, while the camera menu still works. *Cancel*, or Esc, gives up. A click off the table, or
   where the view does not look down on it (Front and Right look along it), is refused with why. It is
   as fine as a pixel of the view is on the table: a few millimetres in Top as it opens.
-- **Reloading the page** keeps the results: the page asks Kit for every event of the session so far.
+- **Telling the cell what to do** (with `--instructions`): type a sentence under *Say*, in any
+  language ("把杯子放到藍色標記上", "the mug 10 cm left of the red marker"), and Enter. Kit sends it
+  to the instruction service with the scene as it is now, and Claude's reply comes into the results
+  list. A move it reads is shown under the box, to *Confirm* (the object and the place chosen, then
+  one cycle with the planner) or *Dismiss*; nothing is done before. When the sentence leaves
+  something open, Claude asks back, and the next sentence answers it: the conversation goes on
+  until Kit stops. A move the cell cannot take (an object not offered, a point too near the edge or
+  the arm's base) is not proposed, and the reply says why.
+- **Reloading the page** keeps the results: the page asks Kit for every event of the session so far,
+  the conversation's too.
 
 **Fixed on 2026-11-20: cycles crashed Isaac Sim while a page was connected.** The stream's CUDA work
 in Kit's process faulted the planner, cuMotion, whose data lives in CUDA managed memory. cuMotion
@@ -135,6 +153,18 @@ Picking the place in the view, accepted on 2026-12-02 with the 2F-140 and the mu
   of its edge (…)". In Front: "the view does not look down on the table's top there". Esc gave up.
 - Through Kit's Python server (`--dev`), the spots and a point, seen through Perspective and Top
   and put back on the table as a click there is, came back to the millimetre.
+
+No Python error in Kit's log.
+
+Telling the cell what to do, accepted on 2026-12-02 with the 2F-140, the mug and the toy block, and
+the instruction service on Claude Opus 5.5 (effort low), a few seconds a reply:
+- "把積木放到藍色標記上": "將把積木放到藍色標記上，請確認。", and *toy_block_6MPL7NVFVU to the
+  blue spot*, confirmed: the block was swapped in, and placed 0.3 mm from the target.
+- "now put the mug 10 cm to the left of the red marker": the mug to (0.950, 0.150), y being to the
+  arm's left; confirmed: placed 0.4 mm from it.
+- "放到那邊": asked back which spot, naming the three; "綠色標記": the mug to the green spot,
+  dismissed, and nothing was run.
+- A reload: the whole conversation back in the results list, in order with the cycles.
 
 No Python error in Kit's log.
 
