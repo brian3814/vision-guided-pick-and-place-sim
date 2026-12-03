@@ -131,7 +131,7 @@ class Vision:
                                     # the stored grasps refer to
     noise: float | None             # depth noise (camera_model.simulate_depth scale); None: perfect depth
     rng: np.random.Generator
-    roi_centre: tuple = cell.PICK_XY  # the pick area the camera looks at
+    roi_centre: tuple = cell.PICK_XY  # the pick area the camera looks at (and the look pose aims at)
     intr: perception.Intrinsics = field(default_factory=camera_model.intrinsics)
     link: Any = None                # ros_link.RosLink (step 5): ask the object_locator node over ROS 2
                                     # instead of running the perception in this process
@@ -148,6 +148,8 @@ class Cycle:
     never with a Vision).
     look_first: without a Vision, still move to the look pose before choosing a grasp, so the
     grasp choice starts where it does with the camera (for comparisons).
+    look_xy: where the look pose aims on the table: the Vision's pick area, or, without one, the
+    start spot's (cell.PICK_XY) unless given (a cycle from where the last one left the object).
     assumed: blind, without a Vision: (body pose, place shift) the robot takes for granted instead
     of the true ones, those of the object's nominal start pose. Grasps, the planner's obstacle and
     the place pose come from them; no slip correction (it needs the true pose).
@@ -158,7 +160,7 @@ class Cycle:
                  object_start: np.ndarray, place_shift: np.ndarray, dt: float, speed: float = SPEED,
                  on_phase=None, vision: Vision | None = None, slip_correction: bool = True,
                  look_first: bool = False, assumed: tuple[np.ndarray, np.ndarray] | None = None,
-                 grasp_order: str = "planner"):
+                 grasp_order: str = "planner", look_xy: tuple | None = None):
         assert vision is None or assumed is None
         assert grasp_order in ("planner", "wrist")
         self.robot, self.cell, self.planner, self.grasps = robot, c, plan, grasps
@@ -167,6 +169,7 @@ class Cycle:
         self.object_start, self.place_shift, self.dt, self.speed = object_start, place_shift, dt, speed
         self.vision, self.slip_correction = vision, slip_correction and vision is None and assumed is None
         self.look_first, self.assumed = look_first, assumed
+        self.look_xy = tuple(vision.roi_centre if vision is not None else look_xy or cell.PICK_XY)
         # what the robot moves the object by (from its estimate with a Vision, the nominal one blind)
         self.ctrl_shift = place_shift if assumed is None else assumed[1]
         self.estimate: np.ndarray | None = None
@@ -325,7 +328,7 @@ class Cycle:
     def go_look(self):
         """Move to the look pose and wait there (LOOK_WAIT_STEPS)."""
         r, pl = self.result, self.planner
-        target = camera_model.look_tool_pose([*cell.PICK_XY, LOOK_TARGET_Z], self.cell.gripper_name)
+        target = camera_model.look_tool_pose([*self.look_xy, LOOK_TARGET_Z], self.cell.gripper_name)
         pl.set_enabled("table", True)
         pl.set_enabled("object", False)
         p = yield from self.plan("to look pose", lambda q: pl.plan_pose(q, target))

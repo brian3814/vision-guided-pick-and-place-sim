@@ -114,6 +114,9 @@ class CellSession:
         # cycle to start from there instead (the interactive window's, opt-in); None, with why, if it cannot.
         self.lies: np.ndarray | None = None
         self.lies_why = "no cycle has run yet"
+        # Where the robot put it down: the last cycle's target, which the wrist camera looks at then
+        # (the robot's own knowledge; `lies` is the simulation's, to put the object back there).
+        self.lies_aim: tuple[float, float] | None = None
 
     # --- building ----------------------------------------------------------------------------
     def handeye_path(self, gripper: str) -> pathlib.Path | None:
@@ -378,16 +381,21 @@ class CellSession:
 
     def lies_problem(self) -> str | None:
         """Why a cycle cannot start where the last one left the object, or None if it can."""
-        if self.args.perception != "truth":
-            return "a cycle starts where the object lies only with --perception truth for now: the camera looks for it at its start spot"
+        if self.args.perception == "ros":
+            return ("a cycle starts where the object lies only with --perception truth or camera: the object_locator "
+                    "node looks for it at its start spot")
+        if self.args.perception == "blind":
+            return "a cycle starts where the object lies only with --perception truth or camera: blind, the robot takes it to be at its start spot"
         if self.policy is not None:
             return "a cycle starts where the object lies only with the planner, not a policy"
         return self.lies_why if self.lies is None else None
 
-    def _note_where_it_lies(self, end: np.ndarray, start: np.ndarray, move: np.ndarray) -> None:
+    def _note_where_it_lies(self, end: np.ndarray, start: np.ndarray, move: np.ndarray, aim) -> None:
         """Where the cycle left the object (`end`, the body's pose; `start`, where it started; `move`, its
-        start pose's transform): a start pose for the next cycle, if it is upright on the table. Kept
-        level: its turn about the vertical and its place on the table, not the little it settled."""
+        start pose's transform; `aim`, the place it was to go): a start pose for the next cycle, if it
+        is upright on the table. Kept level: its turn about the vertical and its place on the table,
+        not the little it settled."""
+        self.lies_aim = (float(aim[0]), float(aim[1]))
         tilt = float(np.degrees(np.arccos(np.clip(end[:3, 2] @ start[:3, 2], -1.0, 1.0))))
         x, y, rise = end[0, 3], end[1, 3], end[2, 3] - start[2, 3]
         if tilt > controller.MAX_TILT_DEG:
@@ -429,8 +437,10 @@ class CellSession:
         await next_update()
         vision = None
         if self.vision:
+            # From where the last cycle left the object, the camera looks where the robot put it down.
+            look = {"roi_centre": self.lies_aim} if where_it_lies else {}
             vision = controller.Vision(self.camera, self.model, self.mount, self.rest_body, self.noise,
-                                       np.random.default_rng([a.seed, i, 7]), link=self.link)
+                                       np.random.default_rng([a.seed, i, 7]), link=self.link, **look)
         assumed = None
         if a.perception == "blind":  # the object where it would be with no turn and no shift
             _, nominal_pick, nominal = cell.start_pose(a.seed, i, 0.0, 0.0)
@@ -449,7 +459,8 @@ class CellSession:
             cyc = controller.Cycle(self.robot, self.cell, self.planner, cycle_grasps, object_start, place_shift, gm_config.DT,
                                    a.speed, on_phase, vision=vision, slip_correction=not a.no_slip_correction,
                                    look_first=a.look_first or a.perception == "blind", assumed=assumed,
-                                   grasp_order=getattr(a, "grasp_order", "planner"))
+                                   grasp_order=getattr(a, "grasp_order", "planner"),
+                                   look_xy=self.lies_aim if where_it_lies else None)
         if on_log:
             cycle_log = cyc.log
             cyc.log = lambda msg: (cycle_log(msg), on_log(msg))
@@ -480,7 +491,7 @@ class CellSession:
         try:
             await run_cycle(cyc, on_step)
             if hasattr(cyc, "obj"):  # the planner's cycle: where it left the object, before the simulation stops
-                self._note_where_it_lies(cyc.obj(), object_start, move)
+                self._note_where_it_lies(cyc.obj(), object_start, move, target)
             else:
                 self.lies_why = "the last cycle was a policy's"
         finally:
