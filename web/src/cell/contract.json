@@ -29,6 +29,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "Choose a gripper and an object, and run a cycle.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -223,6 +224,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x mug (12 robust grasps), start pose 0: turned +0 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -419,7 +421,7 @@
    "event_type": "cell:response",
    "payload": {
     "ok": true,
-    "protocol": 7,
+    "protocol": 8,
     "log": [
      {
       "type": "heading",
@@ -441,6 +443,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x mug (12 robust grasps), start pose 0: turned +0 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -650,6 +653,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x mug (12 robust grasps), start pose 0: turned +0 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -852,6 +856,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x mug (12 robust grasps), start pose 0: turned +0 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -1066,6 +1071,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 0 (1/2): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -1260,6 +1266,7 @@
      "pose": 0,
      "ok": true,
      "text": "   0   placed, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116",
+     "policy": null,
      "outcome": "placed",
      "place_error_m": 0.0042,
      "tilt_deg": 0.1,
@@ -1289,6 +1296,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 0 (1/2): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -1490,6 +1498,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 1 (2/2): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -1684,6 +1693,7 @@
      "pose": 1,
      "ok": false,
      "text": "   1   dropped_lift, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116  (approach: tool 7.0 mm off)",
+     "policy": null,
      "outcome": "dropped_lift",
      "place_error_m": 0.0042,
      "tilt_deg": 0.1,
@@ -1713,6 +1723,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 1 (2/2): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -1914,6 +1925,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 1 (2/2): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -2115,6 +2127,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x mug (12 robust grasps), start pose 2: turned +20 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -2324,6 +2337,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x mug (12 robust grasps), start pose 2: turned +20 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -2540,6 +2554,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 2: turned +20 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -2748,6 +2763,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 2: turned +20 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -2950,6 +2966,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 2: turned +20 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -3152,6 +3169,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -3374,6 +3392,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -3576,6 +3595,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -3785,6 +3805,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -3987,6 +4008,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 7: turned +70 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -4189,6 +4211,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -4399,6 +4422,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -4611,6 +4635,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -4821,6 +4846,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -5031,6 +5057,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -5239,6 +5266,7 @@
      "stopping": true,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned  (stopping after this cycle)",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -5441,6 +5469,7 @@
      "stopping": true,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned  (stopping after this cycle)",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -5636,6 +5665,7 @@
      "pose": 7,
      "ok": true,
      "text": "   7   placed, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116",
+     "policy": null,
      "outcome": "placed",
      "place_error_m": 0.0042,
      "tilt_deg": 0.1,
@@ -5665,6 +5695,7 @@
      "stopping": true,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned  (stopping after this cycle)",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -5866,6 +5897,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 7 (1/5): object turned  (stopping after this cycle)",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -6067,6 +6099,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -6276,6 +6309,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "2F-140 x toy (40 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -6478,6 +6512,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "Building the cell with the RG2...",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -6679,6 +6714,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "Building the cell with the RG2...",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -6886,6 +6922,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -7101,6 +7138,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -7295,6 +7333,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -7496,6 +7535,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -7690,6 +7730,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 8: turned +80 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -7884,6 +7925,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 8: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -8070,6 +8112,7 @@
      "pose": 8,
      "ok": true,
      "text": "   8   placed, 4.2 mm from the target; grasp 116",
+     "policy": null,
      "outcome": "placed",
      "place_error_m": 0.0042,
      "tilt_deg": 0.1,
@@ -8099,6 +8142,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 8: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -8292,6 +8336,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 8: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -8485,6 +8530,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -8700,6 +8746,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -8894,6 +8941,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -9101,6 +9149,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -9309,6 +9358,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -9561,6 +9611,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -9797,6 +9848,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -10054,6 +10106,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -10290,6 +10343,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -10547,6 +10601,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -10783,6 +10838,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -11028,6 +11084,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -11329,6 +11386,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -11588,6 +11646,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -11869,6 +11928,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -12105,6 +12165,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x toy (7 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -12355,6 +12416,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), start pose 9: turned +90 deg at (0.750, -0.350). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -12590,6 +12652,509 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 9: object turned",
+     "policy": null,
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "red",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "the red spot"
+     },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the red spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 9,
+     "busy": true,
+     "by": "conversation",
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "cycle start pose 9: object turned",
+     "policy": {
+      "policy": "replay:results/episodes/demos",
+      "instruction": "pick up the valve and put it on the red spot",
+      "requests": 1,
+      "last_ms": 101,
+      "mean_ms": 100,
+      "actions": 10,
+      "gripper": "open",
+      "tool": [
+       0.8,
+       -0.25,
+       0.3
+      ],
+      "elapsed_s": 1,
+      "max_s": 40.0
+     },
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "red",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "the red spot"
+     },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the red spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 9,
+     "busy": true,
+     "by": "conversation",
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "cycle start pose 9: object turned",
+     "policy": {
+      "policy": "replay:results/episodes/demos",
+      "instruction": "pick up the valve and put it on the red spot",
+      "requests": 4,
+      "last_ms": 104,
+      "mean_ms": 102,
+      "actions": 10,
+      "gripper": "closed",
+      "tool": [
+       0.8,
+       -0.09999999999999998,
+       0.3
+      ],
+      "elapsed_s": 4,
+      "max_s": 40.0
+     },
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -12818,6 +13383,56 @@
      "pose": 9,
      "ok": true,
      "text": "   9   placed, 4.2 mm from the target; grasp 116",
+     "policy": {
+      "policy": "replay:results/episodes/demos",
+      "instruction": "pick up the valve and put it on the red spot",
+      "ask_every_s": 0.1,
+      "max_s": 40.0,
+      "requests": [
+       {
+        "t": 0.0,
+        "ms": 101,
+        "actions": 10
+       },
+       {
+        "t": 1.0,
+        "ms": 102,
+        "actions": 10
+       },
+       {
+        "t": 2.0,
+        "ms": 103,
+        "actions": 10
+       },
+       {
+        "t": 3.0,
+        "ms": 104,
+        "actions": 10
+       },
+       {
+        "t": 4.0,
+        "ms": 105,
+        "actions": 10
+       },
+       {
+        "t": 5.0,
+        "ms": 106,
+        "actions": 10
+       }
+      ],
+      "gripper": [
+       {
+        "t": 3.0,
+        "to": "close"
+       },
+       {
+        "t": 5.5,
+        "to": "open"
+       }
+      ],
+      "end": "done",
+      "cycle_s": 6.2
+     },
      "outcome": "placed",
      "place_error_m": 0.0042,
      "tilt_deg": 0.1,
@@ -12847,6 +13462,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 9: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13082,6 +13698,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle start pose 9: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13317,6 +13934,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13573,6 +14191,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13809,6 +14428,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14076,6 +14696,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14335,6 +14956,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14616,6 +15238,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14852,6 +15475,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15102,6 +15726,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle where it lies: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15330,6 +15955,7 @@
      "pose": 10,
      "ok": true,
      "text": "lies   placed, 4.2 mm from the target; grasp 116",
+     "policy": null,
      "outcome": "placed",
      "place_error_m": 0.0042,
      "tilt_deg": 0.1,
@@ -15359,6 +15985,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle where it lies: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15594,6 +16221,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "cycle where it lies: object turned",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15829,6 +16457,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -16085,6 +16714,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -16321,6 +16951,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -16573,6 +17204,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -16829,6 +17461,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -17065,6 +17698,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -17346,6 +17980,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -17661,6 +18296,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -17897,6 +18533,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -18142,6 +18779,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -18388,6 +19026,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -18634,6 +19273,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -18878,6 +19518,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -19122,6 +19763,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -19353,7 +19995,7 @@
    "event_type": "cell:response",
    "payload": {
     "ok": true,
-    "protocol": 7,
+    "protocol": 8,
     "log": [
      {
       "type": "heading",
@@ -19372,6 +20014,7 @@
       "pose": 0,
       "ok": true,
       "text": "   0   placed, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116",
+      "policy": null,
       "outcome": "placed",
       "place_error_m": 0.0042,
       "tilt_deg": 0.1,
@@ -19387,6 +20030,7 @@
       "pose": 1,
       "ok": false,
       "text": "   1   dropped_lift, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116  (approach: tool 7.0 mm off)",
+      "policy": null,
       "outcome": "dropped_lift",
       "place_error_m": 0.0042,
       "tilt_deg": 0.1,
@@ -19416,6 +20060,7 @@
       "pose": 7,
       "ok": true,
       "text": "   7   placed, 4.2 mm from the target; found 0.6 mm / 0.8 deg off; grasp 116",
+      "policy": null,
       "outcome": "placed",
       "place_error_m": 0.0042,
       "tilt_deg": 0.1,
@@ -19445,6 +20090,7 @@
       "pose": 8,
       "ok": true,
       "text": "   8   placed, 4.2 mm from the target; grasp 116",
+      "policy": null,
       "outcome": "placed",
       "place_error_m": 0.0042,
       "tilt_deg": 0.1,
@@ -19597,6 +20243,56 @@
       "pose": 9,
       "ok": true,
       "text": "   9   placed, 4.2 mm from the target; grasp 116",
+      "policy": {
+       "policy": "replay:results/episodes/demos",
+       "instruction": "pick up the valve and put it on the red spot",
+       "ask_every_s": 0.1,
+       "max_s": 40.0,
+       "requests": [
+        {
+         "t": 0.0,
+         "ms": 101,
+         "actions": 10
+        },
+        {
+         "t": 1.0,
+         "ms": 102,
+         "actions": 10
+        },
+        {
+         "t": 2.0,
+         "ms": 103,
+         "actions": 10
+        },
+        {
+         "t": 3.0,
+         "ms": 104,
+         "actions": 10
+        },
+        {
+         "t": 4.0,
+         "ms": 105,
+         "actions": 10
+        },
+        {
+         "t": 5.0,
+         "ms": 106,
+         "actions": 10
+        }
+       ],
+       "gripper": [
+        {
+         "t": 3.0,
+         "to": "close"
+        },
+        {
+         "t": 5.5,
+         "to": "open"
+        }
+       ],
+       "end": "done",
+       "cycle_s": 6.2
+      },
       "outcome": "placed",
       "place_error_m": 0.0042,
       "tilt_deg": 0.1,
@@ -19670,6 +20366,7 @@
       "pose": 10,
       "ok": true,
       "text": "lies   placed, 4.2 mm from the target; grasp 116",
+      "policy": null,
       "outcome": "placed",
       "place_error_m": 0.0042,
       "tilt_deg": 0.1,
@@ -19787,6 +20484,7 @@
      "stopping": false,
      "fixed_gripper": false,
      "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "policy": null,
      "grippers": [
       {
        "name": "robotiq_2f_140",

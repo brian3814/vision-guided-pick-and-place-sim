@@ -65,7 +65,8 @@ from conversation import NO_SERVICE
 # why the controls are held (`held`), and the controls and the conversation are refused while the other acts; the
 # conversation's scene in the state, and the confirmed and dismissed events, for the page's chat; the table_point
 # and add_targets actions, the targets event, and each spot's colour in the state; the grid action, and `view.grid`
-PROTOCOL = 7
+# 8: a policy's cycle as it goes, in the state (`policy`), and what the policy did, in its result (`policy`)
+PROTOCOL = 8
 REQUEST = "cell:request"
 RESPONSE = "cell:response"
 EVENT = "cell:event"

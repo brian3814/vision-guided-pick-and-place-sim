@@ -10,7 +10,7 @@ the blue spot; a cycle stopped, with a request and a sentence refused while it r
 switched; another gripper; a point on the table; a cycle with nothing measured by the camera; a
 point clicked in the view; a point of the view checked as a target, on the table and by the pick spot; two targets
 added, and one of them chosen; a sentence read as a move to another object and spot, with the controls
-refused while Claude reads it, confirmed and run; a move on from where it lies, confirmed and run; a sentence the
+refused while Claude reads it, confirmed and run by a policy, its progress in the state as it goes; a move on from where it lies, confirmed and run; a sentence the
 instruction service did not answer; a plan of two moves proposed and dismissed; a camera the stage does not have; a point off the table, given
 and clicked; nothing to dismiss; an unknown action; hello again, as a page that reloads.
 """
@@ -40,6 +40,8 @@ async def session() -> list[dict]:
     steps: list[dict] = []
     cell = FakeCell()
     control = CellControl(cell, MENU, LABELS, "camera")
+    ticks = itertools.count()
+    control.clock = lambda: next(ticks) * 0.1  # a policy's progress goes out every third call or so, the same each time
     clock = itertools.count(1_795_000_000)
     service = FakeService({"reply": "I'll put the valve on the red spot.", "action": place("valve", spot="red"),
                            "details": {"model": "claude-opus-5-5", "seconds": 2.41, "tries": [
@@ -107,8 +109,17 @@ async def session() -> list[dict]:
     ask("say", text="put the valve on the red marker", language="en-GB")
     ask("run", n=1)  # refused: Claude reads
     await done()
+    cell.policy = ([{"policy": "replay:results/episodes/demos", "instruction": "pick up the valve and put it on the red spot",
+                     "requests": n, "last_ms": 100 + n, "mean_ms": 100 + n // 2, "actions": 10,
+                     "gripper": "closed" if n >= 4 else "open", "tool": [0.8, -0.3 + 0.05 * n, 0.3], "elapsed_s": n,
+                     "max_s": 40.0} for n in range(1, 7)],
+                   {"policy": "replay:results/episodes/demos", "instruction": "pick up the valve and put it on the red spot",
+                    "ask_every_s": 0.1, "max_s": 40.0,
+                    "requests": [{"t": float(n - 1), "ms": 100 + n, "actions": 10} for n in range(1, 7)],
+                    "gripper": [{"t": 3.0, "to": "close"}, {"t": 5.5, "to": "open"}], "end": "done", "cycle_s": 6.2})
     ask("confirm")
     await done()
+    cell.policy = None
     ask("say", text="now move it on to t2", language="en-GB")
     await done()
     ask("confirm")

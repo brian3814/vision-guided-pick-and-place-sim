@@ -14,16 +14,33 @@ const received = (contract as unknown as { receive?: Message }[]).flatMap((step)
 const states = received.flatMap((m) => (m.event_type === 'cell:state' ? [m.payload.state!] : []));
 const rows = received.flatMap((m) => (m.event_type === 'cell:event' ? [m.payload.event!] : [])).map((event, key) => ({ key, event }));
 
-function draw(conversation: ConversationState, free = true): string {
+function draw(conversation: ConversationState, free = true, running: CellState | null = null): string {
     const nothing = () => {};
     return renderToStaticMarkup(createElement(Conversation, {
         conversation, rows, live: true, free, active: true, camera: null, spots: ['green', 'blue', 'red'],
-        onSay: nothing, onConfirm: nothing, onDismiss: nothing, running: false, stopping: false, onStop: nothing,
-        ask: () => Promise.resolve({ ok: true }),
+        onSay: nothing, onConfirm: nothing, onDismiss: nothing, running: running !== null, stopping: false, onStop: nothing,
+        policy: running?.policy ?? null, ask: () => Promise.resolve({ ok: true }),
     }));
 }
 
 describe('the Conversation tab', () => {
+    it('shows a policy at work as it goes, and folds what it did under the result of its move', () => {
+        const live = states.find((s) => s.policy !== null)!;
+        const html = draw(live.conversation!, false, live);
+        expect(html).toContain('class="policy-card"');
+        for (const text of ['replay:results/episodes/demos drives the arm', '“pick up the valve and put it on the red spot”',
+            'request 1 · 101 ms (mean 100) · 10 actions', 'gripper open · tool at (0.80, -0.25, 0.30)', '1.0 of at most 40 s']) {
+            expect(html).toContain(text);
+        }
+        const after = draw(states.at(-1)!.conversation!);
+        expect(after).not.toContain('class="policy-card"');
+        expect(after).toContain('class="llm-details policy-details"');
+        for (const text of ['replay:results/episodes/demos · 6 requests · 104 ms mean, 106 ms most · done after 6.2 s',
+            'asked every 0.1 s · closed at 3.0 s, opened at 5.5 s', '<li>0.0 s · 101 ms · 10 actions</li>']) {
+            expect(after).toContain(text);
+        }
+    });
+
     it('shows the scene card above the chat', () => {
         const html = draw(states.at(-1)!.conversation!);
         expect(html.indexOf('scene-card')).toBeLessThan(html.indexOf('class="chat"'));

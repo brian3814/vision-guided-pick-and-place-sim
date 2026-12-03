@@ -14,7 +14,9 @@ subscriber, in order:
     heading   a gripper x object starts in the results list, or another place for it (named
               in the text when it is not the green spot)
     targets   spots added (add_targets): each with its name, x and y, and colour
-    result    one cycle's result, with the line the views show (`text`) and whether it placed (`ok`)
+    result    one cycle's result, with the line the views show (`text`) and whether it placed (`ok`);
+              a policy's cycle also with what the policy did (`policy`: its requests, the gripper's
+              turns, how it ended; null for the planner's)
     warning   something put right before a cycle (the wrist camera moved in the stage)
 
 A cycle starts the object at its start pose, seeded; a confirmed move can start it instead where
@@ -37,6 +39,7 @@ once: while one works, the other is refused.
 from __future__ import annotations
 
 import asyncio
+import time
 import traceback
 from collections.abc import Callable, Coroutine
 from typing import Any, Protocol
@@ -48,6 +51,8 @@ BUSY = "busy: wait until the cycles run, or the cell being built, are done"
 MODES = {"truth": "the simulation (true pose)", "camera": "the wrist camera", "blind": "nowhere (blind)",
          "ros": "the wrist camera, via the ROS 2 object_locator"}
 SPOT_NEAR_M = 0.03  # the object this near a spot is on it, as the window says
+POLICY_PUSH_S = 0.25  # a policy's progress goes to the views at most this often (and at each turn of the gripper)
+
 RESULT_FIELDS = ("outcome", "place_error_m", "tilt_deg", "est_centre_mm", "est_rot_deg", "grasp_index", "detail", "cycle_s")
 
 # gripper -> (objects offered, robust grasps per object, objects with batch results)
@@ -90,7 +95,8 @@ class Cell(Protocol):
 
     def guard(self) -> list[str]: ...  # put back what was moved in the stage; what was put back; raises if it cannot run
 
-    async def run_cycle(self, pose: int, label: str, on_log: Callable[[str], None], where_it_lies: bool = False) -> dict: ...
+    async def run_cycle(self, pose: int, label: str, on_log: Callable[[str], None], where_it_lies: bool = False,
+                        on_progress: Callable[[dict], None] | None = None) -> dict: ...  # on_progress: a policy's, as it goes
 
 
 def plain(value: Any) -> Any:
@@ -135,6 +141,9 @@ class CellControl:
         self.at_lie = False  # the object is shown where the last cycle left it, not at a start pose
         self.object_xy: tuple[float, float] | None = None  # where the object is shown
         self.status = READY
+        self.policy: dict | None = None  # how a policy's cycle stands while it runs (PolicyCycle.progress)
+        self._policy_pushed = (-POLICY_PUSH_S, None)  # when the views last got it, and the gripper then
+        self.clock = time.monotonic
         self.lock = asyncio.Lock()
         self._listeners: list[Listener] = []
         self._tasks: set[asyncio.Task] = set()
@@ -194,6 +203,7 @@ class CellControl:
             "stopping": self.stopping,
             "fixed_gripper": self.fixed_gripper,
             "status": self.status,
+            "policy": self.policy,
             "grippers": [{"name": g, "text": self.gripper_text(g), "usable": self.cell.cannot_use(g) is None}
                          for g in self.menu],
             "objects": [{"name": n, "text": f"{n}   {counts[n]} grasps{'   (batch-tested)' if n in tested else ''}"}
@@ -486,8 +496,11 @@ class CellControl:
         for text in self.cell.guard():
             self._emit({"type": "warning", "text": text})
         name = f"where it lies{label}" if where_it_lies else f"start pose {i}{label}"
-        r = (await self.cell.run_cycle(i, name, self._on_log, where_it_lies=True) if where_it_lies
-             else await self.cell.run_cycle(i, name, self._on_log))
+        try:
+            r = (await self.cell.run_cycle(i, name, self._on_log, where_it_lies=True, on_progress=self._on_policy)
+                 if where_it_lies else await self.cell.run_cycle(i, name, self._on_log, on_progress=self._on_policy))
+        finally:
+            self.policy, self._policy_pushed = None, (-POLICY_PUSH_S, None)
         self._emit(self._result(i, r, where_it_lies))
         self.pose = i + 1
         self._changed()
@@ -541,6 +554,15 @@ class CellControl:
     def _on_log(self, line: str) -> None:
         self._say(line.replace("[cell] ", ""))
 
+    def _on_policy(self, progress: dict) -> None:
+        """How a policy's cycle stands: to the views at most every POLICY_PUSH_S, and at once when the
+        gripper turns."""
+        self.policy = progress
+        now, (then, gripper) = self.clock(), self._policy_pushed
+        if now - then >= POLICY_PUSH_S or progress.get("gripper") != gripper:
+            self._policy_pushed = (now, progress.get("gripper"))
+            self._changed()
+
     def _heading(self) -> None:
         gripper, name = self.cell.gripper, self.cell.object_name
         text = f"{self.labels[gripper]} x {name}"
@@ -550,4 +572,5 @@ class CellControl:
 
     def _result(self, pose: int, r: dict, where_it_lies: bool = False) -> dict:
         return {"type": "result", "pose": pose, "ok": r["outcome"] == "placed", "text": result_text(pose, r, where_it_lies),
+                "policy": r.get("policy"),
                 **{k: plain(r.get(k)) for k in RESULT_FIELDS}}

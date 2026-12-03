@@ -9,8 +9,8 @@ import { KitLink } from '../kit/link';
 import { PROTOCOL } from '../kit/protocol';
 import type {
     Action, Answer, CameraChoice, CellEvent, CellState, Choice, ConfirmedEvent, ConversationState, DismissedEvent, GripperChoice,
-    HeadingEvent, MoveState, PlaceChoice, PlaceState, PlanState, ReplyEvent, ResultEvent, SaidEvent, SceneState, TargetsEvent, ViewState,
-    WarningEvent,
+    HeadingEvent, MoveState, PlaceChoice, PlaceState, PlanState, PolicyProgress, PolicyTrace, ReplyEvent, ResultEvent, SaidEvent,
+    SceneState, TargetsEvent, ViewState, WarningEvent,
 } from '../kit/protocol';
 import type { OutgoingMessage, StreamCallbacks, StreamOptions, Streamer } from '../kit/streamer';
 import contract from './contract.json';
@@ -30,7 +30,18 @@ const STATE = {
     by: 'string|null', held: 'string|null',
     stopping: 'boolean', fixed_gripper: 'boolean', status: 'string', grippers: 'array', objects: 'array', place: 'object',
     places: 'array', view: 'object', conversation: 'object|null', object_at: 'object|null', lies_why: 'string|null',
+    policy: 'object|null',
 } satisfies Record<keyof CellState, Kind>;
+const PROGRESS = {
+    policy: 'string', instruction: 'string', requests: 'number', last_ms: 'number|null', mean_ms: 'number|null',
+    actions: 'number|null', gripper: 'string', tool: 'array', elapsed_s: 'number', max_s: 'number',
+} satisfies Record<keyof PolicyProgress, Kind>;
+const TRACE = {
+    policy: 'string', instruction: 'string', ask_every_s: 'number', max_s: 'number', requests: 'array', gripper: 'array',
+    end: 'string|null', cycle_s: 'number|null',
+} satisfies Record<keyof PolicyTrace, Kind>;
+const TRACE_REQUEST = { t: 'number', ms: 'number', actions: 'number' } satisfies Record<keyof PolicyTrace['requests'][number], Kind>;
+const TRACE_GRIPPER = { t: 'number', to: 'string' } satisfies Record<keyof PolicyTrace['gripper'][number], Kind>;
 const CONVERSATION = { waiting: 'boolean', proposal: 'object|null', scene: 'object' } satisfies Record<keyof ConversationState, Kind>;
 const SCENE = {
     objects: 'array', spots: 'array', table: 'object', frame: 'string', current: 'object',
@@ -55,7 +66,7 @@ const HEADING = { type: 'string', gripper: 'string', object: 'string', text: 'st
 const RESULT = {
     type: 'string', pose: 'number', ok: 'boolean', text: 'string', outcome: 'string', place_error_m: 'number|null',
     tilt_deg: 'number|null', est_centre_mm: 'number|null', est_rot_deg: 'number|null', grasp_index: 'number|null',
-    detail: 'string|null', cycle_s: 'number|null', at: 'number',
+    detail: 'string|null', cycle_s: 'number|null', policy: 'object|null', at: 'number',
 } satisfies Record<keyof ResultEvent, Kind>;
 const WARNING = { type: 'string', text: 'string', at: 'number' } satisfies Record<keyof WarningEvent, Kind>;
 const SAID = { type: 'string', text: 'string', said: 'string', at: 'number' } satisfies Record<keyof SaidEvent, Kind>;
@@ -116,6 +127,7 @@ function stateProblems(state: CellState): string[] {
             ? [] : [`xy is not [x, y]: ${JSON.stringify(p.xy)}`])),
         ...problems(state.view, VIEW),
         ...state.view.cameras.flatMap((c) => problems(c, CAMERA)),
+        ...(state.policy === null ? [] : problems(state.policy, PROGRESS)),
         ...(state.conversation === null ? [] : [
             ...problems(state.conversation, CONVERSATION), ...planProblems(state.conversation.proposal),
             ...sceneProblems(state.conversation.scene),
@@ -238,6 +250,12 @@ describe('the page against what the bridge sends (contract.json)', () => {
     it('passes on events that are CellEvents', () => {
         const { events } = replay();
         for (const event of events) expect(problems(event, EVENTS[event.type])).toEqual([]);
+        const traces = events.flatMap((e) => (e.type === 'result' && e.policy ? [e.policy] : []));
+        expect(traces).toHaveLength(1); // the policy's move; the planner's cycles say null
+        for (const t of traces) {
+            expect([...problems(t, TRACE), ...t.requests.flatMap((r) => problems(r, TRACE_REQUEST)),
+                    ...t.gripper.flatMap((g) => problems(g, TRACE_GRIPPER))]).toEqual([]);
+        }
         for (const event of events) {
             if ('moves' in event) expect(moveProblems(event.moves)).toEqual([]);
             if (event.type === 'targets') for (const t of event.targets) expect(problems(t, TARGET)).toEqual([]);
@@ -273,7 +291,7 @@ describe('the page against what the bridge sends (contract.json)', () => {
             { who: 'you', text: 'put the valve on the red marker' },
             { who: 'claude', text: "I'll put the valve on the red spot.", problem: null, details: expect.objectContaining({ seconds: 2.41 }) },
             { who: 'note', text: 'Confirmed: the valve to the red spot, in one cycle', tone: 'dim' },
-            { who: 'note', text: 'placed, 4.2 mm from the target', tone: 'good' },
+            { who: 'note', text: 'placed, 4.2 mm from the target', tone: 'good', policy: expect.objectContaining({ end: 'done', cycle_s: 6.2 }) },
             { who: 'you', text: 'now move it on to t2' },
             { who: 'claude', text: "I'll move the valve on from the red spot to t2.", problem: null, details: null },
             { who: 'note', text: 'Confirmed: the valve from where it lies to the t2 spot, in one cycle', tone: 'dim' },

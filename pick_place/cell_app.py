@@ -259,8 +259,9 @@ class KitCell:
         log(text)
         return [text]
 
-    async def run_cycle(self, pose: int, label: str, on_log, where_it_lies: bool = False) -> dict:
-        return await self.session.run_cycle(pose, label, on_log=on_log, where_it_lies=where_it_lies)
+    async def run_cycle(self, pose: int, label: str, on_log, where_it_lies: bool = False, on_progress=None) -> dict:
+        return await self.session.run_cycle(pose, label, on_log=on_log, where_it_lies=where_it_lies,
+                                            on_progress=on_progress)
 
 
 class Panel:

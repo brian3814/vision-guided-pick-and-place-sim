@@ -11,9 +11,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { PickLayer } from '../kit/PickLayer';
-import type { Action, Answer, ConversationState, LlmDetails, SceneState } from '../kit/protocol';
+import type { Action, Answer, ConversationState, LlmDetails, PolicyProgress, PolicyTrace, SceneState } from '../kit/protocol';
 import type { ViewPoint } from '../kit/viewPoint';
-import { chatLines, cyclesText, detailsText, moveText } from './chat';
+import { chatLines, cyclesText, detailsText, gripperText, moveText, progressLines, traceText } from './chat';
 import type { Row } from './results';
 import { command, matching } from './commands';
 import type { CommandId } from './commands';
@@ -41,6 +41,8 @@ interface Props {
     running: boolean;
     stopping: boolean;
     onStop: () => void;
+    /** How a policy's cycle stands while it runs, or null. */
+    policy: PolicyProgress | null;
     /** Ask Kit, for the targets' card: its answer, to show on the card. */
     ask: (action: Action, args: Record<string, unknown>) => Promise<Answer>;
 }
@@ -105,7 +107,7 @@ interface Card {
 }
 
 function Chat({ conversation, rows, live, free, active, camera, spots, onSay, onConfirm, onDismiss, running, stopping, onStop,
-                 ask }: Props) {
+                 policy, ask }: Props) {
     const [text, setText] = useState('');
     const [notice, setNotice] = useState('');
     const [card, setCard] = useState<Card | null>(null);
@@ -238,7 +240,15 @@ function Chat({ conversation, rows, live, free, active, camera, spots, onSay, on
                     </p>
                 )}
                 {lines.map((line) => {
-                    if (line.who === 'note') return <p key={line.key} className={`chat-note ${line.tone}`}>{line.text}</p>;
+                    if (line.who === 'note') {
+                        if (!line.policy) return <p key={line.key} className={`chat-note ${line.tone}`}>{line.text}</p>;
+                        return (
+                            <div key={line.key} className="chat-note-box">
+                                <p className={`chat-note ${line.tone}`}>{line.text}</p>
+                                <PolicyDetailsBox trace={line.policy} why={line.why ?? null} />
+                            </div>
+                        );
+                    }
                     return (
                         <div key={line.key} className={`bubble ${line.who}`}>
                             {line.text}
@@ -262,6 +272,7 @@ function Chat({ conversation, rows, live, free, active, camera, spots, onSay, on
                         </span>
                     </div>
                 )}
+                {running && policy && <PolicyCard progress={policy} />}
                 {running && (
                     <p className="chat-note dim">
                         Carrying out the confirmed moves{' '}
@@ -307,6 +318,39 @@ function Chat({ conversation, rows, live, free, active, camera, spots, onSay, on
                            onCancel={stopPicking} marks={marks} />
             )}
         </section>
+    );
+}
+
+/** A policy's cycle as it goes: what drives the arm, what it was told, its requests, the gripper and the tool, and the
+ * time gone. */
+function PolicyCard({ progress }: { progress: PolicyProgress }) {
+    return (
+        <div className="policy-card" aria-label="The policy at work" aria-live="polite">
+            <span className="dim">{progress.policy} drives the arm</span>
+            <strong>&ldquo;{progress.instruction}&rdquo;</strong>
+            {progressLines(progress).map((line) => <span key={line}>{line}</span>)}
+            <progress max={progress.max_s} value={progress.elapsed_s} />
+        </div>
+    );
+}
+
+const SHOWN_REQUESTS = 40; // a policy's requests listed under a result; the rest are counted
+
+/** What the policy did in a cycle, folded under its result: each request's time and actions, the gripper's turns, how
+ * it ended. */
+function PolicyDetailsBox({ trace, why }: { trace: PolicyTrace; why: string | null }) {
+    const shown = trace.requests.slice(0, SHOWN_REQUESTS);
+    return (
+        <details className="llm-details policy-details">
+            <summary>details</summary>
+            <p>{traceText(trace)}</p>
+            {why && <span className="why">{why}</span>}
+            <p>&ldquo;{trace.instruction}&rdquo; · asked every {trace.ask_every_s} s · {gripperText(trace)}</p>
+            <ol className="policy-requests">
+                {shown.map((r, i) => <li key={i}>{r.t.toFixed(1)} s · {r.ms} ms · {r.actions} {r.actions === 1 ? 'action' : 'actions'}</li>)}
+            </ol>
+            {trace.requests.length > shown.length && <p>and {trace.requests.length - shown.length} more requests</p>}
+        </details>
     );
 }
 

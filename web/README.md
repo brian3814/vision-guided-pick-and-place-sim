@@ -121,7 +121,12 @@ C:\issacsim-6-2\python.bat pick_place\cell_app.py --web --instructions http://12
   10 公分", from red, 0.3 mm; "the cup from where it is" made Claude ask which cup and say it
   would come from its start spot. A confirmed move's outcome comes into the chat
   too ("placed, 0.3 mm from the target"); its cycle goes into the results list as any other, which
-  leaves out the conversation. When a sentence leaves something open, Claude asks back, and the
+  leaves out the conversation. With `--policy` (a policy drives the arm, not the planner) a card in the chat
+  shows the policy at work as it goes, up to four times a second and at each turn of the gripper:
+  what drives the arm, what it was told, the requests so far with the last one's time and the mean,
+  how many actions it gave, the gripper, the tool's position, and the seconds gone of the most. Once
+  the cycle ends, *details* under its outcome keeps what the policy did: its requests (time,
+  milliseconds, actions), the gripper's turns, how it ended, and why it stopped if it did. When a sentence leaves something open, Claude asks back, and the
   next sentence answers it: the conversation goes on until Kit stops. A move the cell cannot take (an
   object not offered, a point too near the edge or the arm's base) is not proposed, and the reply
   says why.

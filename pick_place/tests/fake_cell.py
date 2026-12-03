@@ -37,6 +37,8 @@ class FakeCell:
         self.overrides: dict = {}  # fields of the next results, in place of the camera's (None: not measured)
         self.unloadable: set[str] = set()  # objects load_object fails for
         self.lies: tuple[float, float] | str = "no cycle has run yet"  # where the last cycle left the object, or why not
+        # A policy drives the next cycles: (what it says as it goes, each to on_progress; the trace of what it did)
+        self.policy: tuple[list[dict], dict] | None = None
 
     @property
     def grasp_count(self):
@@ -84,11 +86,14 @@ class FakeCell:
         warnings, self.warnings = self.warnings, []
         return warnings
 
-    async def run_cycle(self, pose, label, on_log, where_it_lies=False):
+    async def run_cycle(self, pose, label, on_log, where_it_lies=False, on_progress=None):
         self.calls.append(("cycle", pose, label))
         if where_it_lies and isinstance(self.lies, str):
             raise ValueError(self.lies)
         on_log(f"[cell] cycle {label}: object turned")
+        if self.policy is not None and on_progress is not None:
+            for progress in self.policy[0]:
+                on_progress(progress)
         if self.gate is not None:
             await self.gate.wait()
         if self.fail_cycle is not None:
@@ -97,4 +102,4 @@ class FakeCell:
         self.lies = tuple(self.place.xy) if outcome == "placed" else f"the last cycle ended {outcome}"
         return {"outcome": outcome, "place_error_m": Scalar(0.0042), "tilt_deg": 0.1, "est_centre_mm": 0.6,
                 "est_rot_deg": 0.8, "grasp_index": 116, "detail": "approach: tool 7.0 mm off", "cycle_s": 15.2,
-                **self.overrides}
+                **({} if self.policy is None else {"policy": self.policy[1]}), **self.overrides}

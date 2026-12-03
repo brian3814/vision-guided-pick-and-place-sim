@@ -22,7 +22,7 @@
 // why the controls are held (`held`), and the controls and the conversation are refused while the other acts; the
 // conversation's scene in the state, and the confirmed and dismissed events, for the page's chat; the table_point
 // and add_targets actions, the targets event, and each spot's colour in the state; the grid action, and `view.grid`
-export const PROTOCOL = 7;
+export const PROTOCOL = 8;
 export const REQUEST = 'cell:request';
 export const RESPONSE = 'cell:response';
 export const EVENT = 'cell:event';
@@ -171,6 +171,43 @@ export interface CellState {
     object_at: { where: 'start' | 'where it lies'; xy: [number, number]; text: string } | null;
     /** At a start pose: why no move could take the object where the last cycle left it. */
     lies_why: string | null;
+    /** How a policy's cycle stands while it runs; null otherwise (and from an older Kit, protocol 7, absent). */
+    policy: PolicyProgress | null;
+}
+
+/** How a policy's cycle stands (pick_place/policy_cycle.py, PolicyCycle.progress): sent at most four times a second,
+ * and when the gripper turns. */
+export interface PolicyProgress {
+    /** What drives the arm: replay:<folder>, or the policy server's url. */
+    policy: string;
+    /** What the policy is told to do. */
+    instruction: string;
+    /** Requests so far: each one an answer of the policy, some actions to play. */
+    requests: number;
+    /** The last request's time, and the mean, in milliseconds; null before the first. */
+    last_ms: number | null;
+    mean_ms: number | null;
+    /** How many actions the last request gave. */
+    actions: number | null;
+    gripper: 'open' | 'closed';
+    /** The tool's position in the cell, metres. */
+    tool: [number, number, number];
+    /** Simulated seconds since the first request, and the most the cycle is given. */
+    elapsed_s: number;
+    max_s: number;
+}
+
+/** What a policy did in a cycle (PolicyCycle.trace): each request, each turn of the gripper (simulated seconds since
+ * the first request), and how it ended (null if it raised). */
+export interface PolicyTrace {
+    policy: string;
+    instruction: string;
+    ask_every_s: number;
+    max_s: number;
+    requests: { t: number; ms: number; actions: number }[];
+    gripper: { t: number; to: 'close' | 'open' }[];
+    end: 'done' | 'ran out of time' | 'safety stop' | null;
+    cycle_s: number | null;
 }
 
 /** Every event carries the time it was sent, in seconds since the epoch. */
@@ -201,6 +238,8 @@ export interface ResultEvent extends Stamped {
     grasp_index: number | null;
     detail: string | null;
     cycle_s: number | null;
+    /** What the policy did, for a policy's cycle; null for the planner's (and from an older Kit, protocol 7, absent). */
+    policy?: PolicyTrace | null;
 }
 
 /** Something put right before a cycle (the wrist camera moved in the stage). */

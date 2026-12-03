@@ -121,7 +121,7 @@ function Controls({ kit, state, rows }: { kit: Kit; state: CellState; rows: Row[
                                   onSay={(text, undo) => act('say', { text, language: navigator.language }, undo)}
                                   onConfirm={() => act('confirm')} onDismiss={() => act('dismiss')}
                                   running={state.busy && state.by === 'conversation'} stopping={state.stopping}
-                                  onStop={() => act('stop')}
+                                  onStop={() => act('stop')} policy={state.policy ?? null}
                                   ask={(action, args) => kit.request(action, args)} />
                 </div>
             )}

@@ -414,11 +414,14 @@ class CellSession:
         """Where the last cycle left the object, on the table, if a cycle can start there."""
         return None if self.lies is None or self.lies_problem() else (float(self.lies[0, 3]), float(self.lies[1, 3]))
 
-    async def run_cycle(self, i: int, label: str, on_phase=None, on_log=None, where_it_lies: bool = False) -> dict:
+    async def run_cycle(self, i: int, label: str, on_phase=None, on_log=None, where_it_lies: bool = False,
+                        on_progress=None) -> dict:
         """Run cycle i (its start pose is seeded by i) and record it in the current run. label: how
         the cycle is named in the log, e.g. "3/10". on_log: also called with each line the cycle logs.
         where_it_lies: start where the last cycle left the object, not at the seeded start pose (the
-        interactive window's continued moves; lies_problem() says when it cannot)."""
+        interactive window's continued moves; lies_problem() says when it cannot). on_progress: with a
+        policy, called with how its cycle stands (PolicyCycle.progress) as it goes; the result's
+        "policy" holds what it did (PolicyCycle.trace)."""
         a = self.args
         yaw, pick, move = self.start_pose(i, where_it_lies)
         object_start = to_np(UsdGeom.Xformable(self.cell.object_body).ComputeLocalToWorldTransform(Usd.TimeCode.Default()))
@@ -454,7 +457,8 @@ class CellSession:
                        "instruction": recorder.instruction(self.object_name)}
             cyc = policy_cycle.PolicyCycle(self.robot, self.cell, self.planner, object_start, place_shift, gm_config.DT,
                                            self.policy, self.scene, self.wrist, episode,
-                                           max(1, round(1.0 / (a.policy_hz * gm_config.DT))), a.policy_max_s, on_phase)
+                                           max(1, round(1.0 / (a.policy_hz * gm_config.DT))), a.policy_max_s, on_phase,
+                                           name=a.policy, on_progress=on_progress)
         else:
             cyc = controller.Cycle(self.robot, self.cell, self.planner, cycle_grasps, object_start, place_shift, gm_config.DT,
                                    a.speed, on_phase, vision=vision, slip_correction=not a.no_slip_correction,

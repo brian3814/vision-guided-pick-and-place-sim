@@ -297,6 +297,34 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         await self.control.settled()
         self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"], [("cycle", 2, "where it lies")])
 
+    async def test_a_policys_cycle_shows_as_it_goes_and_its_result_says_what_the_policy_did(self):
+        def progress(requests, gripper):
+            return {"policy": "replay:demos", "instruction": "pick up the mug", "requests": requests, "last_ms": 120,
+                    "mean_ms": 118, "actions": 10, "gripper": gripper, "tool": [0.8, -0.3, 0.2], "elapsed_s": 0.5 * requests,
+                    "max_s": 40.0}
+        trace = {"policy": "replay:demos", "instruction": "pick up the mug", "ask_every_s": 0.1, "max_s": 40.0,
+                 "requests": [{"t": 0.0, "ms": 120, "actions": 10}], "gripper": [{"t": 3.2, "to": "close"}],
+                 "end": "done", "cycle_s": 9.5}
+        self.cell.policy = ([progress(1, "open"), progress(2, "open"), progress(3, "closed"), progress(4, "closed")], trace)
+        now = iter([10.0, 10.1, 10.2, 10.6])
+        self.control.clock = lambda: next(now)
+        self.cell.gate = asyncio.Event()
+        self.control.run(1)
+        await asyncio.sleep(0)
+        # the first, at once; the second, too soon after it; the third, the gripper turned; the fourth, time enough after
+        live = [e["state"]["policy"] for e in self.events if e["type"] == "state" and e["state"]["policy"]]
+        self.assertEqual([(p["requests"], p["gripper"]) for p in live if p is not None][-3:],
+                         [(1, "open"), (3, "closed"), (4, "closed")])
+        self.assertEqual(len({p["requests"] for p in live}), 3)
+        self.cell.gate.set()
+        await self.control.settled()
+        self.assertIsNone(self.last_state()["policy"])
+        self.assertEqual([e["policy"] for e in self.events if e["type"] == "result"], [trace])
+        self.cell.policy = None
+        self.control.run(1)
+        await self.control.settled()
+        self.assertIsNone([e for e in self.events if e["type"] == "result"][-1]["policy"])  # the planner's
+
     async def test_a_move_from_where_it_lies_is_refused_when_nothing_lies_there_to_take(self):
         state = self.control.state()
         self.assertEqual((state["object_at"]["where"], state["lies_why"]), ("start", "the object is at its start spot"))
