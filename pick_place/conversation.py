@@ -9,7 +9,9 @@ from a thread, so Kit goes on drawing while Claude reads.
                            a plan of moves in order, is checked as the place and object controls
                            check theirs, and is proposed.
     confirm                the proposal carried out: for each move, the object and the place chosen,
-                           then one cycle (CellControl.carry_out); stop ends it after a move
+                           then one cycle (CellControl.carry_out), the object taken from its start
+                           spot or from where the move before left it, as Claude read the sentence
+                           (each move's "from"); stop ends it after a move
     dismiss                the proposal dropped
 
 The conversation and the controls never act at once. While cycles run or the cell is being built,
@@ -100,17 +102,21 @@ FRAME = (f"x: metres forward from the arm's base, y: metres to its left; the bas
 
 @dataclass(frozen=True)
 class Move:
-    """A move the operator can confirm: the object put down at the place, in one cycle."""
+    """A move the operator can confirm: the object put down at the place, in one cycle, taken from its
+    start spot or from where the last move left it (from_where_it_lies)."""
 
     name: str
     place: cell_layout.Place
+    from_where_it_lies: bool = False
 
     def text(self) -> str:
-        return f"{self.name} to {cell_control.place_text(self.place)}"
+        source = " from where it lies" if self.from_where_it_lies else ""
+        return f"{self.name}{source} to {cell_control.place_text(self.place)}"
 
     def plain(self) -> dict:
         return {"object": self.name, "kind": kind(self.name), "place": {"spot": self.place.spot, "xy": list(self.place.xy)},
-                "where": cell_control.place_text(self.place), "text": self.text()}
+                "where": cell_control.place_text(self.place), "from": "where_it_lies" if self.from_where_it_lies else "start",
+                "text": self.text()}
 
 
 def plan_text(moves: list[Move]) -> str:
@@ -142,7 +148,10 @@ class Conversation:
         return {"objects": [{"name": n, "kind": kind(n)} for n in c.menu[gripper][0]],
                 "spots": [{"name": s, "xy": list(xy)} for s, (xy, _) in cell_layout.SPOTS.items()],
                 "table": free_area(), "frame": FRAME,
-                "current": {"gripper": c.labels[gripper], "object": name, "place": cell_control.place_text(c.place)}}
+                "current": {"gripper": c.labels[gripper], "object": name, "place": cell_control.place_text(c.place),
+                            "object_at": (c.object_at() or {}).get("text", "at its start spot"),
+                            "can_take_where_it_lies": c.at_lie,
+                            "why_not_where_it_lies": None if c.at_lie else c._lies_why() or "it is at its start spot"}}
 
     async def start(self) -> None:
         """Start the service's conversation afresh: what an earlier run of the cell said is not this one's.
@@ -171,7 +180,7 @@ class Conversation:
         if self.proposal is None:
             return "nothing to confirm"
         moves = self.proposal
-        problem = self.control.carry_out([(m.name, m.place) for m in moves])
+        problem = self.control.carry_out([(m.name, m.place, m.from_where_it_lies) for m in moves])
         if problem is None:  # the cycles' headings and results come after this, as they run
             self.proposal = None
             self.control.emit({"type": "confirmed", "text": f"confirmed: {plan_text(moves)}, in {cycles(len(moves))}",
@@ -220,9 +229,14 @@ class Conversation:
                 if problem:
                     return None, f"move {k + 1}: {problem}"
                 moves.append(move)
-            return moves, None
-        move, problem = self._move(action)
-        return (None, problem) if move is None else ([move], None)
+        else:
+            move, problem = self._move(action)
+            if move is None:
+                return None, problem
+            moves = [move]
+        # Whether each move can take its object where it is to be taken from, as far as can be told now.
+        problem = self.control.moves_problem([(m.name, m.place, m.from_where_it_lies) for m in moves])
+        return (None, problem) if problem else (moves, None)
 
     def _move(self, action: dict) -> tuple[Move | None, str | None]:
         """The service's move, checked as the controls check theirs: (the move, or None; why not)."""
@@ -230,15 +244,16 @@ class Conversation:
         if not isinstance(action, dict) or not isinstance(action.get("target") or {}, dict):
             return None, "the move is not in the agreed form"
         name, target = str(action.get("object", "")), action.get("target") or {}
+        lies = action.get("from") == "where_it_lies"
         if name not in c.menu[c.cell.gripper][0]:
             return None, f"{name} is not offered with the {c.labels[c.cell.gripper]}"
         if "spot" in target:
             spot = str(target["spot"]).strip().lower()
             if spot not in cell_layout.SPOTS:
                 return None, f"there is no spot {target['spot']!r}"
-            return Move(name, cell_layout.spot(spot)), None
+            return Move(name, cell_layout.spot(spot), lies), None
         try:
-            return Move(name, cell_layout.free(float(target["x"]), float(target["y"]))), None
+            return Move(name, cell_layout.free(float(target["x"]), float(target["y"])), lies), None
         except (KeyError, TypeError, ValueError) as e:
             return None, str(e) if isinstance(e, ValueError) else "the move has no place"
 

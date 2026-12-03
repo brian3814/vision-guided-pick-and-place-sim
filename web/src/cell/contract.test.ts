@@ -29,15 +29,20 @@ const STATE = {
     perception: 'string', info: 'string', gripper: 'string', object: 'string', pose: 'number', busy: 'boolean',
     by: 'string|null', held: 'string|null',
     stopping: 'boolean', fixed_gripper: 'boolean', status: 'string', grippers: 'array', objects: 'array', place: 'object',
-    places: 'array', view: 'object', conversation: 'object|null',
+    places: 'array', view: 'object', conversation: 'object|null', object_at: 'object|null', lies_why: 'string|null',
 } satisfies Record<keyof CellState, Kind>;
 const CONVERSATION = { waiting: 'boolean', proposal: 'object|null', scene: 'object' } satisfies Record<keyof ConversationState, Kind>;
 const SCENE = {
     objects: 'array', spots: 'array', table: 'object', frame: 'string', current: 'object',
 } satisfies Record<keyof SceneState, Kind>;
 const SCENE_OBJECT = { name: 'string', kind: 'string' } satisfies Record<keyof SceneState['objects'][number], Kind>;
-const SCENE_CURRENT = { gripper: 'string', object: 'string', place: 'string' } satisfies Record<keyof SceneState['current'], Kind>;
-const MOVE = { object: 'string', kind: 'string', place: 'object', where: 'string', text: 'string' } satisfies Record<keyof MoveState, Kind>;
+const SCENE_CURRENT = {
+    gripper: 'string', object: 'string', place: 'string', object_at: 'string', can_take_where_it_lies: 'boolean',
+    why_not_where_it_lies: 'string|null',
+} satisfies Record<keyof SceneState['current'], Kind>;
+const MOVE = {
+    object: 'string', kind: 'string', place: 'object', where: 'string', from: 'string', text: 'string',
+} satisfies Record<keyof MoveState, Kind>;
 const PLAN = { moves: 'array', text: 'string' } satisfies Record<keyof PlanState, Kind>;
 const MOVE_PLACE = { spot: 'string|null', xy: 'array' } satisfies Record<keyof MoveState['place'], Kind>;
 const PLACE = { spot: 'string|null', xy: 'array', text: 'string' } satisfies Record<keyof PlaceState, Kind>;
@@ -199,20 +204,30 @@ describe('the page against what the bridge sends (contract.json)', () => {
         expect(states.length).toBeGreaterThan(10);
         for (const state of states) expect(stateProblems(state)).toEqual([]);
         expect(states.some((s) => s.busy) && states.some((s) => s.stopping)).toBe(true);
-        expect(states.at(-1)).toMatchObject({ gripper: 'onrobot_rg2', object: 'valve', pose: 10, busy: false, stopping: false });
-        expect(states.at(-1)!.place).toEqual({ spot: 'red', xy: [0.95, 0.05], text: 'the red spot' });
+        expect(states.at(-1)).toMatchObject({ gripper: 'onrobot_rg2', object: 'valve', pose: 11, busy: false, stopping: false });
+        expect(states.at(-1)!.place).toEqual({ spot: 't2', xy: [0.4, 0.4], text: 'the t2 spot' });
+        // Moved on from the red spot to t2, where the confirmed move left it: shown there, to go on from.
+        expect(states.at(-1)!.object_at).toEqual(
+            { where: 'where it lies', xy: [0.4, 0.4], text: 'where the last move left it, on the t2 spot, at (0.400, 0.400)' });
+        expect(states.at(-1)!.lies_why).toBeNull();
         expect(states.some((s) => s.conversation?.waiting)).toBe(true);
         // While Claude reads, the controls are held; the confirmed move runs for the conversation; a run, for the controls.
         expect(states.find((s) => s.conversation?.waiting)!.held).toBe('Claude is reading what was said: wait for its reply');
         expect(new Set(states.filter((s) => s.busy).map((s) => s.by))).toEqual(new Set(['controls', 'conversation']));
         expect(states.filter((s) => !s.busy).every((s) => s.by === null)).toBe(true);
         expect(states.find((s) => s.conversation?.proposal)!.conversation!.proposal).toEqual({
-            moves: [{ object: 'valve', kind: 'valve', place: { spot: 'red', xy: [0.95, 0.05] }, where: 'the red spot', text: 'valve to the red spot' }],
+            moves: [{
+                object: 'valve', kind: 'valve', place: { spot: 'red', xy: [0.95, 0.05] }, where: 'the red spot', from: 'start',
+                text: 'valve to the red spot',
+            }],
             text: 'valve to the red spot',
         });
         expect([...states].reverse().find((s) => s.conversation?.proposal)!.conversation!.proposal!.text)
             .toBe('toy to the blue spot, then valve to the t2 spot');
-        expect(states.at(-1)!.conversation!.scene.current).toEqual({ gripper: 'RG2', object: 'valve', place: 'the red spot' });
+        expect(states.at(-1)!.conversation!.scene.current).toEqual({
+            gripper: 'RG2', object: 'valve', place: 'the t2 spot', object_at: 'where the last move left it, on the t2 spot, at (0.400, 0.400)',
+            can_take_where_it_lies: true, why_not_where_it_lies: null,
+        });
         expect(states.at(-1)!.conversation).toMatchObject({ waiting: false, proposal: null });
         expect([states[0].view.grid, states.at(-1)!.view.grid]).toEqual([false, true]); // off at first; turned on
         expect(states.at(-1)!.places.map((p) => [p.name, p.added])).toEqual(
@@ -229,14 +244,16 @@ describe('the page against what the bridge sends (contract.json)', () => {
         }
         expect(events.map((e) => e.type)).toEqual(
             ['heading', 'warning', 'result', 'result', 'heading', 'heading', 'result', 'heading', 'heading', 'result', 'heading',
-             'targets', 'heading', 'said', 'reply', 'confirmed', 'heading', 'result', 'said', 'reply', 'said', 'reply', 'dismissed']);
+             'targets', 'heading', 'said', 'reply', 'confirmed', 'heading', 'result', 'said', 'reply', 'confirmed', 'heading', 'result',
+             'said', 'reply', 'said', 'reply', 'dismissed']);
         expect(events.filter((e) => e.type === 'heading').map((e) => e.text)).toEqual(
             ['2F-140 x mug', '2F-140 x toy', '2F-140 x toy, to the blue spot', 'RG2 x toy, to the blue spot', 'RG2 x toy, to (0.600, 0.000)',
-             'RG2 x toy, to (0.700, 0.300)', 'RG2 x toy, to the t1 spot', 'RG2 x valve, to the red spot']);
-        expect(events.filter((e): e is ResultEvent => e.type === 'result').map((e) => e.est_centre_mm)).toEqual([0.6, 0.6, 0.6, null, null]);
+             'RG2 x toy, to (0.700, 0.300)', 'RG2 x toy, to the t1 spot', 'RG2 x valve, to the red spot', 'RG2 x valve, to the t2 spot']);
+        expect(events.filter((e): e is ResultEvent => e.type === 'result').map((e) => e.est_centre_mm)).toEqual([0.6, 0.6, 0.6, null, null, null]);
         const replies = events.filter((e): e is ReplyEvent => e.type === 'reply');
         expect(replies.map((e) => [e.moves?.map((m) => m.text) ?? null, e.problem])).toEqual([
             [['valve to the red spot'], null],
+            [['valve from where it lies to the t2 spot'], null],
             [null, 'the instruction service did not answer: [WinError 10061] the connection was refused'],
             [['toy to the blue spot', 'valve to the t2 spot'], null],
         ]);
@@ -250,12 +267,16 @@ describe('the page against what the bridge sends (contract.json)', () => {
         expect(reloaded.rows.map((r) => r.event)).toEqual(live.rows.map((r) => r.event));
         expect(live.rows.filter((r) => isLog(r.event)).map((r) => look(r.event))).toEqual(
             ['heading', 'bad', 'good', 'bad', 'heading', 'heading', 'good', 'heading', 'heading', 'good', 'heading', 'heading', 'heading',
-             'good']);
+             'good', 'heading', 'good']);
         expect(chatLines(reloaded.rows).map(({ key: _key, ...line }) => line)).toEqual([
             { who: 'note', text: 'Targets added: t1, t2', tone: 'good' },
             { who: 'you', text: 'put the valve on the red marker' },
             { who: 'claude', text: "I'll put the valve on the red spot.", problem: null, details: expect.objectContaining({ seconds: 2.41 }) },
             { who: 'note', text: 'Confirmed: the valve to the red spot, in one cycle', tone: 'dim' },
+            { who: 'note', text: 'placed, 4.2 mm from the target', tone: 'good' },
+            { who: 'you', text: 'now move it on to t2' },
+            { who: 'claude', text: "I'll move the valve on from the red spot to t2.", problem: null, details: null },
+            { who: 'note', text: 'Confirmed: the valve from where it lies to the t2 spot, in one cycle', tone: 'dim' },
             { who: 'note', text: 'placed, 4.2 mm from the target', tone: 'good' },
             { who: 'you', text: 'and again' },
             { who: 'claude', text: '(no answer)', problem: 'the instruction service did not answer: [WinError 10061] the connection was refused',

@@ -17,6 +17,12 @@ subscriber, in order:
     result    one cycle's result, with the line the views show (`text`) and whether it placed (`ok`)
     warning   something put right before a cycle (the wrist camera moved in the stage)
 
+A cycle starts the object at its start pose, seeded; a confirmed move can start it instead where
+the last cycle left it (`from_where_it_lies`). After confirmed moves the object is shown where it
+lies, so the next can go on from there; after the controls' cycles, at the next start pose, as
+always. The state says where the object is (`object_at`) and, at a start pose, why no move could
+start where the last cycle left it (`lies_why`).
+
 Every change to the stage waits for the one before it (`lock`). `busy` is set while cycles run or
 the cell is being built with another gripper: the controls are then off, and actions are refused.
 `by` says for whom: "controls" (run, choose_gripper) or "conversation" (carry_out).
@@ -41,6 +47,7 @@ READY = "Choose a gripper and an object, and run a cycle."
 BUSY = "busy: wait until the cycles run, or the cell being built, are done"
 MODES = {"truth": "the simulation (true pose)", "camera": "the wrist camera", "blind": "nowhere (blind)",
          "ros": "the wrist camera, via the ROS 2 object_locator"}
+SPOT_NEAR_M = 0.03  # the object this near a spot is on it, as the window says
 RESULT_FIELDS = ("outcome", "place_error_m", "tilt_deg", "est_centre_mm", "est_rot_deg", "grasp_index", "detail", "cycle_s")
 
 # gripper -> (objects offered, robust grasps per object, objects with batch results)
@@ -74,13 +81,16 @@ class Cell(Protocol):
 
     async def show_targets(self) -> None: ...  # a marker on each spot added (cell_layout.added_spots), in its colour
 
-    async def show(self, pose: int) -> tuple[float, tuple[float, float]]: ...  # the object's turn (deg) and place
+    # The object at the start pose (or where the last cycle left it), the arm at home: its turn (deg) and place.
+    async def show(self, pose: int, where_it_lies: bool = False) -> tuple[float, tuple[float, float]]: ...
+
+    def where_it_lies(self) -> tuple[float, float] | str: ...  # where the last cycle left it, or why no cycle can start there
 
     async def begin_run(self) -> None: ...  # before cycles: a run in the results database, if none is open
 
     def guard(self) -> list[str]: ...  # put back what was moved in the stage; what was put back; raises if it cannot run
 
-    async def run_cycle(self, pose: int, label: str, on_log: Callable[[str], None]) -> dict: ...
+    async def run_cycle(self, pose: int, label: str, on_log: Callable[[str], None], where_it_lies: bool = False) -> dict: ...
 
 
 def plain(value: Any) -> Any:
@@ -88,10 +98,11 @@ def plain(value: Any) -> Any:
     return value.item() if hasattr(value, "item") else value
 
 
-def result_text(pose: int, r: dict) -> str:
-    """The results list's line for a cycle: start pose, outcome, place error, how far off the found
-    pose was (with the camera), the grasp, and why it failed."""
-    text = f"{pose:>4}   {r['outcome']}"
+def result_text(pose: int, r: dict, where_it_lies: bool = False) -> str:
+    """The results list's line for a cycle: start pose ("lies" for a cycle from where the last one
+    left the object), outcome, place error, how far off the found pose was (with the camera), the
+    grasp, and why it failed."""
+    text = f"{'lies' if where_it_lies else pose:>4}   {r['outcome']}"
     if r.get("place_error_m") is not None:
         text += f", {r['place_error_m'] * 1000:.1f} mm from the target"
     if r.get("est_centre_mm") is not None:
@@ -121,6 +132,8 @@ class CellControl:
         self.busy = self.stopping = False
         self.by: str | None = None  # for whom the cell is busy: "controls" or "conversation"
         self.held: str | None = None  # why another part holds the controls (None: they are free)
+        self.at_lie = False  # the object is shown where the last cycle left it, not at a start pose
+        self.object_xy: tuple[float, float] | None = None  # where the object is shown
         self.status = READY
         self.lock = asyncio.Lock()
         self._listeners: list[Listener] = []
@@ -186,12 +199,47 @@ class CellControl:
             "objects": [{"name": n, "text": f"{n}   {counts[n]} grasps{'   (batch-tested)' if n in tested else ''}"}
                         for n in objects],
             "place": {"spot": self.place.spot, "xy": list(self.place.xy), "text": place_text(self.place)},
+            "object_at": self.object_at(),
+            "lies_why": None if self.at_lie else self._lies_why(),
             "places": [{"name": name, "text": f"{name}   ({x:.2f}, {y:.2f})", "xy": [x, y], "colour": list(colour),
                         "added": name not in cell_layout.BUILT_IN}
                        for name, ((x, y), colour) in cell_layout.SPOTS.items()],
         }
 
     # --- actions ---------------------------------------------------------------------------------
+    def object_at(self) -> dict | None:
+        """Where the object is shown: at a start pose, or where the last cycle left it ("where it lies")."""
+        if self.object_xy is None:
+            return None
+        x, y = self.object_xy
+        near = [name for name, (xy, _) in cell_layout.SPOTS.items() if abs(xy[0] - x) < SPOT_NEAR_M and abs(xy[1] - y) < SPOT_NEAR_M]
+        where = f"on the {near[0]} spot, at ({x:.3f}, {y:.3f})" if near else f"at ({x:.3f}, {y:.3f})"
+        return {"where": "where it lies" if self.at_lie else "start", "xy": [round(x, 3), round(y, 3)],
+                "text": f"where the last move left it, {where}" if self.at_lie else f"at its start spot, {where}"}
+
+    def _lies_why(self) -> str | None:
+        lies = self.cell.where_it_lies()
+        return lies if isinstance(lies, str) else None
+
+    def moves_problem(self, moves: list[tuple[str, cell_layout.Place, bool]]) -> str | None:
+        """Why these moves (object, place, from where it lies) cannot be carried out, as far as can be
+        told before they run, or None. A move from where it lies takes the object the move before left,
+        or, first, the one the last cycle left, shown there."""
+        if not moves:
+            return "no moves to carry out"
+        held, lies = self.cell.object_name, self.at_lie
+        for k, (name, _, from_lie) in enumerate(moves):
+            which = f"move {k + 1}: " if len(moves) > 1 else ""
+            if name not in self.menu[self.cell.gripper][0]:
+                return f"{which}{name} is not offered with the {self.labels[self.cell.gripper]}"
+            if from_lie:
+                if not lies:
+                    return f"{which}{name} cannot be taken where it lies: {self._lies_why() or 'it is at its start spot'}"
+                if name != held:
+                    return f"{which}{name} cannot be taken where it lies: the object there is {held}"
+            held, lies = name, True
+        return None
+
     def refused(self) -> str | None:
         """Why an action cannot be taken now: the cell is busy, or another part holds the controls."""
         return BUSY if self.busy else self.held
@@ -222,7 +270,7 @@ class CellControl:
             return None
         self.pose = int(pose)
         self._changed()
-        self._spawn(self._locked(self._show))
+        self._spawn(self._locked(lambda: self._show(where_it_lies=False)))
         return None
 
     def choose_place(self, spot: str | None = None, xy: tuple[float, float] | None = None) -> str | None:
@@ -250,18 +298,14 @@ class CellControl:
         self._spawn(self._move_place(place))
         return None
 
-    def carry_out(self, moves: list[tuple[str, cell_layout.Place]]) -> str | None:
-        """Moves the operator confirmed, in order, one cycle each: (object, place), the object and
-        the place chosen first, as their actions would, then the cycle run from the start pose (each
-        cycle starts the object there, as every cycle does). Busy from the start, so nothing comes
-        between; stop() ends it after the move that runs. The conversation's: busy `by` it."""
-        if problem := self.refused():
+    def carry_out(self, moves: list[tuple[str, cell_layout.Place, bool]]) -> str | None:
+        """Moves the operator confirmed, in order, one cycle each: (object, place, from where it lies),
+        the object and the place chosen first, as their actions would, then the cycle run: from the
+        start pose, or from where the last cycle left the object. Busy from the start, so nothing
+        comes between; stop() ends it after the move that runs. The conversation's: busy `by` it.
+        Afterwards the object is shown where it lies, for the next move to go on from there."""
+        if problem := self.refused() or self.moves_problem(moves):
             return problem
-        if not moves:
-            return "no moves to carry out"
-        for name, _ in moves:
-            if name not in self.menu[self.cell.gripper][0]:
-                return f"{name} is not offered with the {self.labels[self.cell.gripper]}"
         self.busy, self.stopping, self.by = True, False, "conversation"
         self._changed()
         self._spawn(self._carry_out(list(moves)))
@@ -358,7 +402,7 @@ class CellControl:
                 return
             if await self.cell.load_object(name):
                 self._heading()
-            await self._show()
+            await self._show(where_it_lies=False)
 
     async def _switch_gripper(self, gripper: str) -> None:
         """Build the cell again with this gripper, keeping the object if the gripper has robust
@@ -386,13 +430,28 @@ class CellControl:
                 self._changed()
             if ok:
                 self._heading()
-                await self._show()
+                await self._show(where_it_lies=False)
 
-    async def _carry_out(self, moves: list[tuple[str, cell_layout.Place]]) -> None:
+    async def _carry_out(self, moves: list[tuple[str, cell_layout.Place, bool]]) -> None:
         cell, failed, n = self.cell, False, len(moves)
         async with self.lock:
             try:
-                for k, (name, place) in enumerate(moves):
+                for k, (name, place, from_lie) in enumerate(moves):
+                    if from_lie:
+                        lies = cell.where_it_lies()
+                        if isinstance(lies, str):  # the move before did not leave it where a cycle can start
+                            self.status = f"stopped before move {k + 1} of {n}: {name} cannot be taken where it lies: {lies}"
+                            failed = True
+                            break
+                        if place != self.place:
+                            self.place = place
+                            await cell.set_place(place)
+                            self._heading()
+                        await cell.begin_run()
+                        await self._cycle(f" (move {k + 1}/{n})" if n > 1 else "", where_it_lies=True)
+                        if self.stopping:
+                            break
+                        continue
                     changed = name != cell.object_name or place != self.place
                     if name != cell.object_name and not await cell.load_object(name):
                         self.status = f"{name} could not be loaded (no robust grasps): " + \
@@ -402,9 +461,10 @@ class CellControl:
                     if place != self.place:
                         self.place = place
                         await cell.set_place(place)
-                    if changed:
-                        self._heading()
-                        await self._show()
+                    if changed or self.at_lie:  # from the start pose, shown
+                        if changed:
+                            self._heading()
+                        await self._show(where_it_lies=False)
                     await cell.begin_run()
                     await self._cycle(f" (move {k + 1}/{n})" if n > 1 else "")
                     if self.stopping:
@@ -417,16 +477,18 @@ class CellControl:
                 self.by = None
                 self._changed()
             if not failed:
-                await self._show()
+                await self._show(where_it_lies=True)  # for the next move to go on from there
 
-    async def _cycle(self, label: str) -> None:
-        """One cycle from the start pose (`label` after the pose in its name), its result reported, and the
-        next start pose taken up."""
+    async def _cycle(self, label: str, where_it_lies: bool = False) -> None:
+        """One cycle from the start pose, or from where the last one left the object (`label` after the
+        pose in its name), its result reported, and the next start pose taken up."""
         i = self.pose
         for text in self.cell.guard():
             self._emit({"type": "warning", "text": text})
-        r = await self.cell.run_cycle(i, f"start pose {i}{label}", self._on_log)
-        self._emit(self._result(i, r))
+        name = f"where it lies{label}" if where_it_lies else f"start pose {i}{label}"
+        r = (await self.cell.run_cycle(i, name, self._on_log, where_it_lies=True) if where_it_lies
+             else await self.cell.run_cycle(i, name, self._on_log))
+        self._emit(self._result(i, r, where_it_lies))
         self.pose = i + 1
         self._changed()
 
@@ -442,12 +504,19 @@ class CellControl:
             await self.cell.set_place(place)
             await self._show()
 
-    async def _show(self) -> None:
-        """Show the cell as the next cycle starts: the object at its start pose, the arm at home."""
+    async def _show(self, where_it_lies: bool | None = None) -> None:
+        """Show the cell as the next cycle starts: the object at its start pose (where_it_lies False), or
+        where the last cycle left it (True, when a cycle can start there), or as it is shown now (None);
+        the arm at home."""
         cell, i = self.cell, self.pose
-        yaw, pick = await cell.show(i)
-        self._say(f"{self.labels[cell.gripper]} x {cell.object_name} ({cell.grasp_count} robust grasps), start pose {i}: "
-                  f"turned {yaw:+.0f} deg at ({pick[0]:.3f}, {pick[1]:.3f}). Ready.")
+        lie = (self.at_lie if where_it_lies is None else where_it_lies) and not isinstance(cell.where_it_lies(), str)
+        yaw, pick = await (cell.show(i, where_it_lies=True) if lie else cell.show(i))
+        self.at_lie, self.object_xy = lie, (float(pick[0]), float(pick[1]))
+        whose = f"{self.labels[cell.gripper]} x {cell.object_name} ({cell.grasp_count} robust grasps)"
+        if lie:
+            self._say(f"{whose}, where the last move left it: turned {yaw:+.0f} deg at ({pick[0]:.3f}, {pick[1]:.3f}). Ready.")
+        else:
+            self._say(f"{whose}, start pose {i}: turned {yaw:+.0f} deg at ({pick[0]:.3f}, {pick[1]:.3f}). Ready.")
 
     async def _run(self, n: int) -> None:
         cell = self.cell
@@ -467,7 +536,7 @@ class CellControl:
                 self.by = None
                 self._changed()
             if not failed:
-                await self._show()
+                await self._show(where_it_lies=False)
 
     def _on_log(self, line: str) -> None:
         self._say(line.replace("[cell] ", ""))
@@ -479,6 +548,6 @@ class CellControl:
             text += f", to {place_text(self.place)}"
         self._emit({"type": "heading", "gripper": gripper, "object": name, "text": text})
 
-    def _result(self, pose: int, r: dict) -> dict:
-        return {"type": "result", "pose": pose, "ok": r["outcome"] == "placed", "text": result_text(pose, r),
+    def _result(self, pose: int, r: dict, where_it_lies: bool = False) -> dict:
+        return {"type": "result", "pose": pose, "ok": r["outcome"] == "placed", "text": result_text(pose, r, where_it_lies),
                 **{k: plain(r.get(k)) for k in RESULT_FIELDS}}

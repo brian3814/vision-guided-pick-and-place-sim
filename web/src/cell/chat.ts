@@ -11,9 +11,11 @@ export type ChatLine =
     | { key: number; who: 'claude'; text: string; problem: string | null; details: LlmDetails | null }
     | { key: number; who: 'note'; text: string; tone: 'good' | 'bad' | 'dim' };
 
-/** A move in words: "the toy block to the blue spot" (an older Kit, protocol 6, sends only its text). */
+/** A move in words: "the toy block to the blue spot", "the mug from where it lies to the t2 spot" (an older Kit,
+ * protocol 6, sends only its text). */
 export function moveText(move: MoveState): string {
-    return move.kind && move.where ? `the ${move.kind} to ${move.where}` : move.text;
+    if (!move.kind || !move.where) return move.text;
+    return `the ${move.kind}${move.from === 'where_it_lies' ? ' from where it lies' : ''} to ${move.where}`;
 }
 
 /** Moves in order, in words: "the toy block to the blue spot, then the mug to (0.500, 0.650)". */

@@ -66,6 +66,19 @@ function SceneCard({ scene }: { scene: SceneState }) {
             <dl>
                 <dt>Now</dt>
                 <dd>{current.gripper} · {current.object} · {current.place}</dd>
+                {/* An older Kit (protocol 7 before it) sends no object_at. */}
+                {current.object_at && (
+                    <>
+                        <dt>Object</dt>
+                        <dd>
+                            {current.object_at}
+                            <span className="dim">
+                                {current.can_take_where_it_lies ? ' · a move can go on from here'
+                                    : current.why_not_where_it_lies ? ` · a move starts at the start spot (${current.why_not_where_it_lies})` : ''}
+                            </span>
+                        </dd>
+                    </>
+                )}
                 <dt>Objects</dt>
                 <dd>
                     {scene.objects.map((o, i) => (

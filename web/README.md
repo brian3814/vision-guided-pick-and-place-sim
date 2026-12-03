@@ -100,8 +100,18 @@ C:\issacsim-6-2\python.bat pick_place\cell_app.py --web --instructions http://12
   comes as a card in the chat, to *Confirm* (the object and the place chosen, then one cycle with
   the planner) or *Dismiss*; nothing is done before. Several moves asked for in order ("the mug on
   t1, then the block on t2") come as a plan, numbered on the card, and run one cycle a move once
-  confirmed; *Stop after this move* in the chat ends it early. Each cycle starts the object at its
-  start spot, as every cycle does: "put it on t1, then move it to t2" is two cycles from there. A confirmed move's outcome comes into the chat
+  confirmed; *Stop after this move* in the chat ends it early. A move takes the object from its
+  start spot or from where the move before left it, as Claude reads the sentence: "put the block on
+  t1, then move it from t1 to t2" is two moves, the second from t1 ("from where it lies" on the
+  card), and "now move it 10 cm left" goes on from there. Confirmed moves leave the object where it
+  lies, which the scene card's *Object* row names, with whether a move can go on from there. It
+  cannot after a move that left the object over or off the table, for another object, without
+  `--perception truth` (the camera looks for the object at its start spot), or after a cycle
+  from the *Manual* tab, which starts at a start pose again. A plan stops before a move that
+  cannot go on, and says why. In the results list such a cycle reads `lies` for its start pose.
+  Accepted on 2026-12-03 (2F-140, toy block): blue, then from blue to red, 0.3 and 1.3 mm; "再往左移
+  10 公分", from red, 0.3 mm; "the cup from where it is" made Claude ask which cup and say it
+  would come from its start spot. A confirmed move's outcome comes into the chat
   too ("placed, 0.3 mm from the target"); its cycle goes into the results list as any other, which
   leaves out the conversation. When a sentence leaves something open, Claude asks back, and the
   next sentence answers it: the conversation goes on until Kit stops. A move the cell cannot take (an

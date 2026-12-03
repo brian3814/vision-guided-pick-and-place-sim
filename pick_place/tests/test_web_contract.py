@@ -10,7 +10,7 @@ the blue spot; a cycle stopped, with a request and a sentence refused while it r
 switched; another gripper; a point on the table; a cycle with nothing measured by the camera; a
 point clicked in the view; a point of the view checked as a target, on the table and by the pick spot; two targets
 added, and one of them chosen; a sentence read as a move to another object and spot, with the controls
-refused while Claude reads it, confirmed and run; a sentence the
+refused while Claude reads it, confirmed and run; a move on from where it lies, confirmed and run; a sentence the
 instruction service did not answer; a plan of two moves proposed and dismissed; a camera the stage does not have; a point off the table, given
 and clicked; nothing to dismiss; an unknown action; hello again, as a page that reloads.
 """
@@ -47,6 +47,8 @@ async def session() -> list[dict]:
                                 "action": place("valve", spot="purple"), "sent_back": "there is no spot 'purple'"},
                                {"model": "claude-opus-5-5", "stop": "end_turn", "input_tokens": 1962, "output_tokens": 88,
                                 "action": place("valve", spot="red")}]}},
+                          {"reply": "I'll move the valve on from the red spot to t2.",
+                           "action": place("valve", "where_it_lies", spot="t2")},
                           ConnectionRefusedError("[WinError 10061] the connection was refused"),
                           {"reply": "The toy to the blue spot, then the valve to t2?",
                            "action": {"kind": "plan", "moves": [place("toy", spot="blue"), place("valve", spot="t2")]}})
@@ -104,6 +106,10 @@ async def session() -> list[dict]:
     await done()
     ask("say", text="put the valve on the red marker", language="en-GB")
     ask("run", n=1)  # refused: Claude reads
+    await done()
+    ask("confirm")
+    await done()
+    ask("say", text="now move it on to t2", language="en-GB")
     await done()
     ask("confirm")
     await done()

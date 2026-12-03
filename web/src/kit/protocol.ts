@@ -82,6 +82,8 @@ export interface MoveState {
     place: { spot: string | null; xy: [number, number] };
     /** The place in words: "the blue spot", "(0.950, 0.150)". */
     where: string;
+    /** Where the cycle takes the object: its start spot, or where the move before left it. */
+    from: 'start' | 'where_it_lies';
     /** "toy_block_6MPL7NVFVU to the blue spot" */
     text: string;
 }
@@ -101,7 +103,16 @@ export interface SceneState {
     table: { x: [number, number]; y: [number, number] };
     /** What x and y mean, in words. */
     frame: string;
-    current: { gripper: string; object: string; place: string };
+    current: {
+        gripper: string;
+        object: string;
+        place: string;
+        /** Where the object is now, in words: at its start spot, or where the last move left it. */
+        object_at: string;
+        /** Whether a move can take the object where the last move left it; if not, why. */
+        can_take_where_it_lies: boolean;
+        why_not_where_it_lies: string | null;
+    };
 }
 
 /** The conversation with the cell (Conversation.state). */
@@ -156,6 +167,10 @@ export interface CellState {
     view: ViewState;
     /** Null without an instruction service (cell_app.py --instructions). */
     conversation: ConversationState | null;
+    /** Where the object is shown: at a start pose, or where the last confirmed move left it; null before it is shown. */
+    object_at: { where: 'start' | 'where it lies'; xy: [number, number]; text: string } | null;
+    /** At a start pose: why no move could take the object where the last cycle left it. */
+    lies_why: string | null;
 }
 
 /** Every event carries the time it was sent, in seconds since the epoch. */

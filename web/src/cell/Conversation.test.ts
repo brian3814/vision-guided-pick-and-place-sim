@@ -27,7 +27,8 @@ describe('the Conversation tab', () => {
     it('shows the scene card above the chat', () => {
         const html = draw(states.at(-1)!.conversation!);
         expect(html.indexOf('scene-card')).toBeLessThan(html.indexOf('class="chat"'));
-        for (const text of ['sent with each sentence', 'RG2 · valve · the red spot', 'green (0.75, 0.35)', 'x -0.27 to 1.17 m',
+        for (const text of ['sent with each sentence', 'RG2 · valve · the t2 spot', 'green (0.75, 0.35)', 'x -0.27 to 1.17 m',
+            'where the last move left it, on the t2 spot', 'a move can go on from here',
             'forward from the arm']) {
             expect(html).toContain(text);
         }

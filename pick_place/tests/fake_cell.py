@@ -36,6 +36,7 @@ class FakeCell:
         self.gate: asyncio.Event | None = None  # a cycle waits for it
         self.overrides: dict = {}  # fields of the next results, in place of the camera's (None: not measured)
         self.unloadable: set[str] = set()  # objects load_object fails for
+        self.lies: tuple[float, float] | str = "no cycle has run yet"  # where the last cycle left the object, or why not
 
     @property
     def grasp_count(self):
@@ -49,11 +50,13 @@ class FakeCell:
         if name in self.unloadable:
             return False
         self.object_name = name
+        self.lies = "the object is at its start spot"
         return True
 
     async def build(self, gripper, name):
         self.calls.append(("build", gripper, name))
         self.gripper, self.object_name = gripper, name
+        self.lies = "the object is at its start spot"
         return True
 
     async def set_place(self, place):
@@ -63,8 +66,15 @@ class FakeCell:
     async def show_targets(self):
         self.calls.append(("show_targets", *sorted(cell_layout.added_spots())))
 
-    async def show(self, pose):
+    def where_it_lies(self):
+        return self.lies
+
+    async def show(self, pose, where_it_lies=False):
+        if where_it_lies:
+            self.calls.append(("show", pose, "where it lies"))
+            return 10.0 * pose, self.lies
         self.calls.append(("show", pose))
+        self.lies = "the object is at its start spot"
         return 10.0 * pose, (0.75, -0.35)
 
     async def begin_run(self):
@@ -74,14 +84,17 @@ class FakeCell:
         warnings, self.warnings = self.warnings, []
         return warnings
 
-    async def run_cycle(self, pose, label, on_log):
+    async def run_cycle(self, pose, label, on_log, where_it_lies=False):
         self.calls.append(("cycle", pose, label))
+        if where_it_lies and isinstance(self.lies, str):
+            raise ValueError(self.lies)
         on_log(f"[cell] cycle {label}: object turned")
         if self.gate is not None:
             await self.gate.wait()
         if self.fail_cycle is not None:
             raise self.fail_cycle
         outcome = self.outcomes.pop(0) if self.outcomes else "placed"
+        self.lies = tuple(self.place.xy) if outcome == "placed" else f"the last cycle ended {outcome}"
         return {"outcome": outcome, "place_error_m": Scalar(0.0042), "tilt_deg": 0.1, "est_centre_mm": 0.6,
                 "est_rot_deg": 0.8, "grasp_index": 116, "detail": "approach: tool 7.0 mm off", "cycle_s": 15.2,
                 **self.overrides}

@@ -68,6 +68,8 @@
       ],
       "text": "the green spot"
      },
+     "object_at": null,
+     "lies_why": "no cycle has run yet",
      "places": [
       {
        "name": "green",
@@ -194,7 +196,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "no cycle has run yet"
        }
       }
      }
@@ -257,6 +262,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -383,7 +397,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -463,6 +480,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -589,7 +615,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -660,6 +689,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -786,7 +824,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -850,6 +891,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -976,7 +1026,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -1052,6 +1105,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -1178,7 +1240,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -1263,6 +1328,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -1389,7 +1463,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -1452,6 +1529,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -1578,7 +1664,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -1663,6 +1752,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the last cycle ended dropped_lift",
      "places": [
       {
        "name": "green",
@@ -1789,7 +1887,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the last cycle ended dropped_lift"
        }
       }
      }
@@ -1852,6 +1953,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the last cycle ended dropped_lift",
      "places": [
       {
        "name": "green",
@@ -1978,7 +2088,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the last cycle ended dropped_lift"
        }
       }
      }
@@ -2041,6 +2154,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -2167,7 +2289,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -2238,6 +2363,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -2364,7 +2498,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "mug",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -2442,6 +2579,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -2568,7 +2714,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -2638,6 +2787,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -2764,7 +2922,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -2828,6 +2989,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -2954,7 +3124,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -3018,6 +3191,15 @@
       ],
       "text": "the green spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -3144,7 +3326,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the green spot"
+        "place": "the green spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -3228,6 +3413,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -3354,7 +3548,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -3418,6 +3615,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -3544,7 +3750,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -3615,6 +3824,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -3741,7 +3959,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -3805,6 +4026,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -3931,7 +4161,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -3995,6 +4228,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -4121,7 +4363,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -4193,6 +4438,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -4319,7 +4573,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -4393,6 +4650,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -4519,7 +4785,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -4591,6 +4860,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -4717,7 +4995,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -4789,6 +5070,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -4915,7 +5205,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -4985,6 +5278,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -5111,7 +5413,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -5175,6 +5480,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -5301,7 +5615,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -5387,6 +5704,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -5513,7 +5839,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -5576,6 +5905,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -5702,7 +6040,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -5765,6 +6106,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -5891,7 +6241,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -5962,6 +6315,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -6088,7 +6450,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -6152,6 +6517,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -6278,7 +6652,10 @@
        "current": {
         "gripper": "2F-140",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -6337,6 +6714,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -6459,7 +6845,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -6532,6 +6921,15 @@
       ],
       "text": "the blue spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -6654,7 +7052,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the blue spot"
+        "place": "the blue spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -6735,6 +7136,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -6857,7 +7267,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -6917,6 +7330,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -7039,7 +7461,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -7106,6 +7531,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -7228,7 +7662,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -7288,6 +7725,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -7410,7 +7856,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -7470,6 +7919,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -7592,7 +8050,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -7673,6 +8134,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -7795,7 +8265,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -7854,6 +8327,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -7976,7 +8458,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -8035,6 +8520,15 @@
       ],
       "text": "(0.600, 0.000)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -8157,7 +8651,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.600, 0.000)"
+        "place": "(0.600, 0.000)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -8238,6 +8735,15 @@
       ],
       "text": "(0.700, 0.300)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -8360,7 +8866,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.700, 0.300)"
+        "place": "(0.700, 0.300)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -8420,6 +8929,15 @@
       ],
       "text": "(0.700, 0.300)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -8542,7 +9060,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.700, 0.300)"
+        "place": "(0.700, 0.300)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -8615,6 +9136,15 @@
       ],
       "text": "(0.700, 0.300)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -8737,7 +9267,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.700, 0.300)"
+        "place": "(0.700, 0.300)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -8811,6 +9344,15 @@
       ],
       "text": "(0.700, 0.300)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -8933,7 +9475,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.700, 0.300)"
+        "place": "(0.700, 0.300)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -9051,6 +9596,15 @@
       ],
       "text": "(0.700, 0.300)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -9215,7 +9769,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.700, 0.300)"
+        "place": "(0.700, 0.300)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -9275,6 +9832,15 @@
       ],
       "text": "(0.700, 0.300)"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -9439,7 +10005,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "(0.700, 0.300)"
+        "place": "(0.700, 0.300)",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -9520,6 +10089,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -9684,7 +10262,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -9744,6 +10325,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -9908,7 +10498,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -9989,6 +10582,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -10153,7 +10755,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -10213,6 +10818,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -10377,7 +10991,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -10446,6 +11063,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -10610,7 +11236,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -10639,6 +11268,7 @@
         ]
        },
        "where": "the red spot",
+       "from": "start",
        "text": "valve to the red spot"
       }
      ],
@@ -10657,7 +11287,8 @@
          "object": "valve",
          "target": {
           "spot": "purple"
-         }
+         },
+         "from": "start"
         },
         "sent_back": "there is no spot 'purple'"
        },
@@ -10671,7 +11302,8 @@
          "object": "valve",
          "target": {
           "spot": "red"
-         }
+         },
+         "from": "start"
         }
        }
       ]
@@ -10732,6 +11364,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -10846,6 +11487,7 @@
           ]
          },
          "where": "the red spot",
+         "from": "start",
          "text": "valve to the red spot"
         }
        ],
@@ -10913,7 +11555,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -10978,6 +11623,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -11092,6 +11746,7 @@
           ]
          },
          "where": "the red spot",
+         "from": "start",
          "text": "valve to the red spot"
         }
        ],
@@ -11159,7 +11814,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -11186,6 +11844,7 @@
         ]
        },
        "where": "the red spot",
+       "from": "start",
        "text": "valve to the red spot"
       }
      ],
@@ -11245,6 +11904,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -11409,7 +12077,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -11469,6 +12140,15 @@
       ],
       "text": "the t1 spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -11633,7 +12313,10 @@
        "current": {
         "gripper": "RG2",
         "object": "toy",
-        "place": "the t1 spot"
+        "place": "the t1 spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -11707,6 +12390,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -11871,7 +12563,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -11930,6 +12625,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": "the object is at its start spot",
      "places": [
       {
        "name": "green",
@@ -12094,7 +12798,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "the object is at its start spot"
        }
       }
      }
@@ -12175,6 +12882,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -12339,7 +13055,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -12398,6 +13117,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "start",
+      "xy": [
+       0.75,
+       -0.35
+      ],
+      "text": "at its start spot, at (0.750, -0.350)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -12562,7 +13290,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "at its start spot, at (0.750, -0.350)",
+        "can_take_where_it_lies": false,
+        "why_not_where_it_lies": "it is at its start spot"
        }
       }
      }
@@ -12585,7 +13316,7 @@
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -12621,6 +13352,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -12785,7 +13525,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
@@ -12797,7 +13540,7 @@
   "send": {
    "action": "say",
    "request_id": "r23",
-   "text": "and again",
+   "text": "now move it on to t2",
    "language": "en-GB"
   }
  },
@@ -12807,8 +13550,8 @@
    "payload": {
     "event": {
      "type": "said",
-     "text": "you: and again",
-     "said": "and again",
+     "text": "you: now move it on to t2",
+     "said": "now move it on to t2",
      "at": 1795000018.0
     }
    }
@@ -12829,7 +13572,7 @@
      "held": "Claude is reading what was said: wait for its reply",
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -12865,6 +13608,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -13029,7 +13781,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
@@ -13053,7 +13808,7 @@
      "held": "Claude is reading what was said: wait for its reply",
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13089,6 +13844,15 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -13253,7 +14017,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
@@ -13268,10 +14035,25 @@
    "payload": {
     "event": {
      "type": "reply",
-     "text": "Claude: (no answer)  (the instruction service did not answer: [WinError 10061] the connection was refused)",
-     "reply": "",
-     "moves": null,
-     "problem": "the instruction service did not answer: [WinError 10061] the connection was refused",
+     "text": "Claude: I'll move the valve on from the red spot to t2.",
+     "reply": "I'll move the valve on from the red spot to t2.",
+     "moves": [
+      {
+       "object": "valve",
+       "kind": "valve",
+       "place": {
+        "spot": "t2",
+        "xy": [
+         0.4,
+         0.4
+        ]
+       },
+       "where": "the t2 spot",
+       "from": "where_it_lies",
+       "text": "valve from where it lies to the t2 spot"
+      }
+     ],
+     "problem": null,
      "details": null,
      "at": 1795000019.0
     }
@@ -13293,7 +14075,7 @@
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13329,6 +14111,555 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": {
+       "moves": [
+        {
+         "object": "valve",
+         "kind": "valve",
+         "place": {
+          "spot": "t2",
+          "xy": [
+           0.4,
+           0.4
+          ]
+         },
+         "where": "the t2 spot",
+         "from": "where_it_lies",
+         "text": "valve from where it lies to the t2 spot"
+        }
+       ],
+       "text": "valve from where it lies to the t2 spot"
+      },
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "send": {
+   "action": "confirm",
+   "request_id": "r24"
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 10,
+     "busy": true,
+     "by": "conversation",
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "red",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "the red spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": {
+       "moves": [
+        {
+         "object": "valve",
+         "kind": "valve",
+         "place": {
+          "spot": "t2",
+          "xy": [
+           0.4,
+           0.4
+          ]
+         },
+         "where": "the t2 spot",
+         "from": "where_it_lies",
+         "text": "valve from where it lies to the t2 spot"
+        }
+       ],
+       "text": "valve from where it lies to the t2 spot"
+      },
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "confirmed",
+     "text": "confirmed: valve from where it lies to the t2 spot, in one cycle",
+     "moves": [
+      {
+       "object": "valve",
+       "kind": "valve",
+       "place": {
+        "spot": "t2",
+        "xy": [
+         0.4,
+         0.4
+        ]
+       },
+       "where": "the t2 spot",
+       "from": "where_it_lies",
+       "text": "valve from where it lies to the t2 spot"
+      }
+     ],
+     "at": 1795000020.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 10,
+     "busy": true,
+     "by": "conversation",
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "red",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "the red spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -13493,251 +14824,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
-       }
-      }
-     }
-    }
-   }
-  }
- },
- {
-  "send": {
-   "action": "say",
-   "request_id": "r24",
-   "text": "the toy to blue, then the valve to t2",
-   "language": "en-GB"
-  }
- },
- {
-  "receive": {
-   "event_type": "cell:event",
-   "payload": {
-    "event": {
-     "type": "said",
-     "text": "you: the toy to blue, then the valve to t2",
-     "said": "the toy to blue, then the valve to t2",
-     "at": 1795000020.0
-    }
-   }
-  }
- },
- {
-  "receive": {
-   "event_type": "cell:state",
-   "payload": {
-    "state": {
-     "perception": "camera",
-     "info": "The object's pose from the wrist camera.",
-     "gripper": "onrobot_rg2",
-     "object": "valve",
-     "pose": 10,
-     "busy": false,
-     "by": null,
-     "held": "Claude is reading what was said: wait for its reply",
-     "stopping": false,
-     "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
-     "grippers": [
-      {
-       "name": "robotiq_2f_140",
-       "text": "2F-140   3 objects",
-       "usable": true
-      },
-      {
-       "name": "onrobot_rg2",
-       "text": "RG2   2 objects",
-       "usable": true
-      },
-      {
-       "name": "robotiq_hand_e",
-       "text": "HAND-E   1 objects",
-       "usable": true
-      }
-     ],
-     "objects": [
-      {
-       "name": "toy",
-       "text": "toy   7 grasps"
-      },
-      {
-       "name": "valve",
-       "text": "valve   2 grasps"
-      }
-     ],
-     "place": {
-      "spot": "red",
-      "xy": [
-       0.95,
-       0.05
-      ],
-      "text": "the red spot"
-     },
-     "places": [
-      {
-       "name": "green",
-       "text": "green   (0.75, 0.35)",
-       "xy": [
-        0.75,
-        0.35
-       ],
-       "colour": [
-        0.2,
-        0.7,
-        0.3
-       ],
-       "added": false
-      },
-      {
-       "name": "blue",
-       "text": "blue   (0.50, 0.55)",
-       "xy": [
-        0.5,
-        0.55
-       ],
-       "colour": [
-        0.2,
-        0.4,
-        0.85
-       ],
-       "added": false
-      },
-      {
-       "name": "red",
-       "text": "red   (0.95, 0.05)",
-       "xy": [
-        0.95,
-        0.05
-       ],
-       "colour": [
-        0.8,
-        0.2,
-        0.2
-       ],
-       "added": false
-      },
-      {
-       "name": "t1",
-       "text": "t1   (0.70, 0.30)",
-       "xy": [
-        0.7,
-        0.3
-       ],
-       "colour": [
-        0.949,
-        0.7569,
-        0.1804
-       ],
-       "added": true
-      },
-      {
-       "name": "t2",
-       "text": "t2   (0.40, 0.40)",
-       "xy": [
-        0.4,
-        0.4
-       ],
-       "colour": [
-        0.1804,
-        0.7686,
-        0.7686
-       ],
-       "added": true
-      }
-     ],
-     "view": {
-      "camera": "/World/UR10/wrist_3_link/WristCamera",
-      "cameras": [
-       {
-        "path": "/OmniverseKit_Persp",
-        "name": "Perspective"
-       },
-       {
-        "path": "/OmniverseKit_Top",
-        "name": "Top"
-       },
-       {
-        "path": "/OmniverseKit_Front",
-        "name": "Front"
-       },
-       {
-        "path": "/OmniverseKit_Right",
-        "name": "Right"
-       },
-       {
-        "path": "/World/UR10/wrist_3_link/WristCamera",
-        "name": "WristCamera"
-       }
-      ],
-      "unit": "m",
-      "grid": true
-     },
-     "conversation": {
-      "waiting": true,
-      "proposal": null,
-      "scene": {
-       "objects": [
-        {
-         "name": "toy",
-         "kind": "toy"
-        },
-        {
-         "name": "valve",
-         "kind": "valve"
-        }
-       ],
-       "spots": [
-        {
-         "name": "green",
-         "xy": [
-          0.75,
-          0.35
-         ]
-        },
-        {
-         "name": "blue",
-         "xy": [
-          0.5,
-          0.55
-         ]
-        },
-        {
-         "name": "red",
-         "xy": [
-          0.95,
-          0.05
-         ]
-        },
-        {
-         "name": "t1",
-         "xy": [
-          0.7,
-          0.3
-         ]
-        },
-        {
-         "name": "t2",
-         "xy": [
-          0.4,
-          0.4
-         ]
-        }
-       ],
-       "table": {
-        "x": [
-         -0.27,
-         1.17
-        ],
-        "y": [
-         -0.72,
-         0.72
-        ]
-       },
-       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
-       "current": {
-        "gripper": "RG2",
-        "object": "valve",
-        "place": "the red spot"
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
@@ -13756,12 +14846,12 @@
      "gripper": "onrobot_rg2",
      "object": "valve",
      "pose": 10,
-     "busy": false,
-     "by": null,
-     "held": "Claude is reading what was said: wait for its reply",
+     "busy": true,
+     "by": "conversation",
+     "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +100 deg at (0.950, 0.050). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -13797,6 +14887,1248 @@
       ],
       "text": "the red spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the red spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    },
+    "request_id": "r24"
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "heading",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "text": "RG2 x valve, to the t2 spot",
+     "at": 1795000021.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 10,
+     "busy": true,
+     "by": "conversation",
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "cycle where it lies: object turned",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "result",
+     "pose": 10,
+     "ok": true,
+     "text": "lies   placed, 4.2 mm from the target; grasp 116",
+     "outcome": "placed",
+     "place_error_m": 0.0042,
+     "tilt_deg": 0.1,
+     "est_centre_mm": null,
+     "est_rot_deg": null,
+     "grasp_index": 116,
+     "detail": null,
+     "cycle_s": 15.2,
+     "at": 1795000022.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": true,
+     "by": "conversation",
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "cycle where it lies: object turned",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "cycle where it lies: object turned",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.95,
+       0.05
+      ],
+      "text": "where the last move left it, on the red spot, at (0.950, 0.050)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the red spot, at (0.950, 0.050)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "send": {
+   "action": "say",
+   "request_id": "r25",
+   "text": "and again",
+   "language": "en-GB"
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "said",
+     "text": "you: and again",
+     "said": "and again",
+     "at": 1795000023.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": "Claude is reading what was said: wait for its reply",
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -13961,12 +16293,995 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:response",
+   "payload": {
+    "ok": true,
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": "Claude is reading what was said: wait for its reply",
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": true,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r24"
+    "request_id": "r25"
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "reply",
+     "text": "Claude: (no answer)  (the instruction service did not answer: [WinError 10061] the connection was refused)",
+     "reply": "",
+     "moves": null,
+     "problem": "the instruction service did not answer: [WinError 10061] the connection was refused",
+     "details": null,
+     "at": 1795000024.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": null,
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": false,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "send": {
+   "action": "say",
+   "request_id": "r26",
+   "text": "the toy to blue, then the valve to t2",
+   "language": "en-GB"
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:event",
+   "payload": {
+    "event": {
+     "type": "said",
+     "text": "you: the toy to blue, then the valve to t2",
+     "said": "the toy to blue, then the valve to t2",
+     "at": 1795000025.0
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:state",
+   "payload": {
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": "Claude is reading what was said: wait for its reply",
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": true,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "receive": {
+   "event_type": "cell:response",
+   "payload": {
+    "ok": true,
+    "state": {
+     "perception": "camera",
+     "info": "The object's pose from the wrist camera.",
+     "gripper": "onrobot_rg2",
+     "object": "valve",
+     "pose": 11,
+     "busy": false,
+     "by": null,
+     "held": "Claude is reading what was said: wait for its reply",
+     "stopping": false,
+     "fixed_gripper": false,
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
+     "grippers": [
+      {
+       "name": "robotiq_2f_140",
+       "text": "2F-140   3 objects",
+       "usable": true
+      },
+      {
+       "name": "onrobot_rg2",
+       "text": "RG2   2 objects",
+       "usable": true
+      },
+      {
+       "name": "robotiq_hand_e",
+       "text": "HAND-E   1 objects",
+       "usable": true
+      }
+     ],
+     "objects": [
+      {
+       "name": "toy",
+       "text": "toy   7 grasps"
+      },
+      {
+       "name": "valve",
+       "text": "valve   2 grasps"
+      }
+     ],
+     "place": {
+      "spot": "t2",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "the t2 spot"
+     },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
+     "places": [
+      {
+       "name": "green",
+       "text": "green   (0.75, 0.35)",
+       "xy": [
+        0.75,
+        0.35
+       ],
+       "colour": [
+        0.2,
+        0.7,
+        0.3
+       ],
+       "added": false
+      },
+      {
+       "name": "blue",
+       "text": "blue   (0.50, 0.55)",
+       "xy": [
+        0.5,
+        0.55
+       ],
+       "colour": [
+        0.2,
+        0.4,
+        0.85
+       ],
+       "added": false
+      },
+      {
+       "name": "red",
+       "text": "red   (0.95, 0.05)",
+       "xy": [
+        0.95,
+        0.05
+       ],
+       "colour": [
+        0.8,
+        0.2,
+        0.2
+       ],
+       "added": false
+      },
+      {
+       "name": "t1",
+       "text": "t1   (0.70, 0.30)",
+       "xy": [
+        0.7,
+        0.3
+       ],
+       "colour": [
+        0.949,
+        0.7569,
+        0.1804
+       ],
+       "added": true
+      },
+      {
+       "name": "t2",
+       "text": "t2   (0.40, 0.40)",
+       "xy": [
+        0.4,
+        0.4
+       ],
+       "colour": [
+        0.1804,
+        0.7686,
+        0.7686
+       ],
+       "added": true
+      }
+     ],
+     "view": {
+      "camera": "/World/UR10/wrist_3_link/WristCamera",
+      "cameras": [
+       {
+        "path": "/OmniverseKit_Persp",
+        "name": "Perspective"
+       },
+       {
+        "path": "/OmniverseKit_Top",
+        "name": "Top"
+       },
+       {
+        "path": "/OmniverseKit_Front",
+        "name": "Front"
+       },
+       {
+        "path": "/OmniverseKit_Right",
+        "name": "Right"
+       },
+       {
+        "path": "/World/UR10/wrist_3_link/WristCamera",
+        "name": "WristCamera"
+       }
+      ],
+      "unit": "m",
+      "grid": true
+     },
+     "conversation": {
+      "waiting": true,
+      "proposal": null,
+      "scene": {
+       "objects": [
+        {
+         "name": "toy",
+         "kind": "toy"
+        },
+        {
+         "name": "valve",
+         "kind": "valve"
+        }
+       ],
+       "spots": [
+        {
+         "name": "green",
+         "xy": [
+          0.75,
+          0.35
+         ]
+        },
+        {
+         "name": "blue",
+         "xy": [
+          0.5,
+          0.55
+         ]
+        },
+        {
+         "name": "red",
+         "xy": [
+          0.95,
+          0.05
+         ]
+        },
+        {
+         "name": "t1",
+         "xy": [
+          0.7,
+          0.3
+         ]
+        },
+        {
+         "name": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        }
+       ],
+       "table": {
+        "x": [
+         -0.27,
+         1.17
+        ],
+        "y": [
+         -0.72,
+         0.72
+        ]
+       },
+       "frame": "x: metres forward from the arm's base, y: metres to its left; the base stands at (0, 0), and nothing is put down within 0.3 m of it",
+       "current": {
+        "gripper": "RG2",
+        "object": "valve",
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
+       }
+      }
+     }
+    },
+    "request_id": "r26"
    }
   }
  },
@@ -13990,6 +17305,7 @@
         ]
        },
        "where": "the blue spot",
+       "from": "start",
        "text": "toy to the blue spot"
       },
       {
@@ -14003,12 +17319,13 @@
         ]
        },
        "where": "the t2 spot",
+       "from": "start",
        "text": "valve to the t2 spot"
       }
      ],
      "problem": null,
      "details": null,
-     "at": 1795000021.0
+     "at": 1795000026.0
     }
    }
   }
@@ -14022,13 +17339,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14057,13 +17374,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -14178,6 +17504,7 @@
           ]
          },
          "where": "the blue spot",
+         "from": "start",
          "text": "toy to the blue spot"
         },
         {
@@ -14191,6 +17518,7 @@
           ]
          },
          "where": "the t2 spot",
+         "from": "start",
          "text": "valve to the t2 spot"
         }
        ],
@@ -14258,7 +17586,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
@@ -14269,7 +17600,7 @@
  {
   "send": {
    "action": "dismiss",
-   "request_id": "r25"
+   "request_id": "r27"
   }
  },
  {
@@ -14291,6 +17622,7 @@
         ]
        },
        "where": "the blue spot",
+       "from": "start",
        "text": "toy to the blue spot"
       },
       {
@@ -14304,10 +17636,11 @@
         ]
        },
        "where": "the t2 spot",
+       "from": "start",
        "text": "valve to the t2 spot"
       }
      ],
-     "at": 1795000022.0
+     "at": 1795000027.0
     }
    }
   }
@@ -14321,13 +17654,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14356,13 +17689,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -14527,7 +17869,10 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
@@ -14545,13 +17890,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14580,13 +17925,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -14751,19 +18105,22 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r25"
+    "request_id": "r27"
    }
   }
  },
  {
   "send": {
    "action": "camera",
-   "request_id": "r26",
+   "request_id": "r28",
    "path": "/World/nothing"
   }
  },
@@ -14778,13 +18135,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -14813,13 +18170,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -14984,19 +18350,22 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r26"
+    "request_id": "r28"
    }
   }
  },
  {
   "send": {
    "action": "place",
-   "request_id": "r27",
+   "request_id": "r29",
    "x": 1.3,
    "y": 0.0
   }
@@ -15012,13 +18381,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15047,13 +18416,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -15218,19 +18596,22 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r27"
+    "request_id": "r29"
    }
   }
  },
  {
   "send": {
    "action": "place_at",
-   "request_id": "r28",
+   "request_id": "r30",
    "u": 1.0,
    "v": 0.5
   }
@@ -15246,13 +18627,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15281,13 +18662,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -15452,19 +18842,22 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r28"
+    "request_id": "r30"
    }
   }
  },
  {
   "send": {
    "action": "dismiss",
-   "request_id": "r29"
+   "request_id": "r31"
   }
  },
  {
@@ -15478,13 +18871,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15513,13 +18906,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -15684,19 +19086,22 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r29"
+    "request_id": "r31"
    }
   }
  },
  {
   "send": {
    "action": "fly",
-   "request_id": "r30"
+   "request_id": "r32"
   }
  },
  {
@@ -15710,13 +19115,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -15745,13 +19150,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -15916,19 +19330,22 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r30"
+    "request_id": "r32"
    }
   }
  },
  {
   "send": {
    "action": "hello",
-   "request_id": "r31"
+   "request_id": "r33"
   }
  },
  {
@@ -16105,6 +19522,7 @@
          ]
         },
         "where": "the red spot",
+        "from": "start",
         "text": "valve to the red spot"
        }
       ],
@@ -16123,7 +19541,8 @@
           "object": "valve",
           "target": {
            "spot": "purple"
-          }
+          },
+          "from": "start"
          },
          "sent_back": "there is no spot 'purple'"
         },
@@ -16137,7 +19556,8 @@
           "object": "valve",
           "target": {
            "spot": "red"
-          }
+          },
+          "from": "start"
          }
         }
        ]
@@ -16159,6 +19579,7 @@
          ]
         },
         "where": "the red spot",
+        "from": "start",
         "text": "valve to the red spot"
        }
       ],
@@ -16188,9 +19609,82 @@
      },
      {
       "type": "said",
+      "text": "you: now move it on to t2",
+      "said": "now move it on to t2",
+      "at": 1795000018.0
+     },
+     {
+      "type": "reply",
+      "text": "Claude: I'll move the valve on from the red spot to t2.",
+      "reply": "I'll move the valve on from the red spot to t2.",
+      "moves": [
+       {
+        "object": "valve",
+        "kind": "valve",
+        "place": {
+         "spot": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        },
+        "where": "the t2 spot",
+        "from": "where_it_lies",
+        "text": "valve from where it lies to the t2 spot"
+       }
+      ],
+      "problem": null,
+      "details": null,
+      "at": 1795000019.0
+     },
+     {
+      "type": "confirmed",
+      "text": "confirmed: valve from where it lies to the t2 spot, in one cycle",
+      "moves": [
+       {
+        "object": "valve",
+        "kind": "valve",
+        "place": {
+         "spot": "t2",
+         "xy": [
+          0.4,
+          0.4
+         ]
+        },
+        "where": "the t2 spot",
+        "from": "where_it_lies",
+        "text": "valve from where it lies to the t2 spot"
+       }
+      ],
+      "at": 1795000020.0
+     },
+     {
+      "type": "heading",
+      "gripper": "onrobot_rg2",
+      "object": "valve",
+      "text": "RG2 x valve, to the t2 spot",
+      "at": 1795000021.0
+     },
+     {
+      "type": "result",
+      "pose": 10,
+      "ok": true,
+      "text": "lies   placed, 4.2 mm from the target; grasp 116",
+      "outcome": "placed",
+      "place_error_m": 0.0042,
+      "tilt_deg": 0.1,
+      "est_centre_mm": null,
+      "est_rot_deg": null,
+      "grasp_index": 116,
+      "detail": null,
+      "cycle_s": 15.2,
+      "at": 1795000022.0
+     },
+     {
+      "type": "said",
       "text": "you: and again",
       "said": "and again",
-      "at": 1795000018.0
+      "at": 1795000023.0
      },
      {
       "type": "reply",
@@ -16199,13 +19693,13 @@
       "moves": null,
       "problem": "the instruction service did not answer: [WinError 10061] the connection was refused",
       "details": null,
-      "at": 1795000019.0
+      "at": 1795000024.0
      },
      {
       "type": "said",
       "text": "you: the toy to blue, then the valve to t2",
       "said": "the toy to blue, then the valve to t2",
-      "at": 1795000020.0
+      "at": 1795000025.0
      },
      {
       "type": "reply",
@@ -16223,6 +19717,7 @@
          ]
         },
         "where": "the blue spot",
+        "from": "start",
         "text": "toy to the blue spot"
        },
        {
@@ -16236,12 +19731,13 @@
          ]
         },
         "where": "the t2 spot",
+        "from": "start",
         "text": "valve to the t2 spot"
        }
       ],
       "problem": null,
       "details": null,
-      "at": 1795000021.0
+      "at": 1795000026.0
      },
      {
       "type": "dismissed",
@@ -16258,6 +19754,7 @@
          ]
         },
         "where": "the blue spot",
+        "from": "start",
         "text": "toy to the blue spot"
        },
        {
@@ -16271,10 +19768,11 @@
          ]
         },
         "where": "the t2 spot",
+        "from": "start",
         "text": "valve to the t2 spot"
        }
       ],
-      "at": 1795000022.0
+      "at": 1795000027.0
      }
     ],
     "state": {
@@ -16282,13 +19780,13 @@
      "info": "The object's pose from the wrist camera.",
      "gripper": "onrobot_rg2",
      "object": "valve",
-     "pose": 10,
+     "pose": 11,
      "busy": false,
      "by": null,
      "held": null,
      "stopping": false,
      "fixed_gripper": false,
-     "status": "RG2 x valve (2 robust grasps), start pose 10: turned +100 deg at (0.750, -0.350). Ready.",
+     "status": "RG2 x valve (2 robust grasps), where the last move left it: turned +110 deg at (0.400, 0.400). Ready.",
      "grippers": [
       {
        "name": "robotiq_2f_140",
@@ -16317,13 +19815,22 @@
       }
      ],
      "place": {
-      "spot": "red",
+      "spot": "t2",
       "xy": [
-       0.95,
-       0.05
+       0.4,
+       0.4
       ],
-      "text": "the red spot"
+      "text": "the t2 spot"
      },
+     "object_at": {
+      "where": "where it lies",
+      "xy": [
+       0.4,
+       0.4
+      ],
+      "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"
+     },
+     "lies_why": null,
      "places": [
       {
        "name": "green",
@@ -16488,12 +19995,15 @@
        "current": {
         "gripper": "RG2",
         "object": "valve",
-        "place": "the red spot"
+        "place": "the t2 spot",
+        "object_at": "where the last move left it, on the t2 spot, at (0.400, 0.400)",
+        "can_take_where_it_lies": true,
+        "why_not_where_it_lies": null
        }
       }
      }
     },
-    "request_id": "r31"
+    "request_id": "r33"
    }
   }
  }

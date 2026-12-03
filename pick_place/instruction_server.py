@@ -22,7 +22,8 @@ credentials the service says so and does not start (exit status 2).
                                  that does not show it, such as 放好, the same in both Chinese scripts)}
                  -> {"reply": what to tell the operator, in their language,
                      "action": {"kind": "place", "object": an object's name,
-                                "target": {"spot": a spot's name} or {"x": metres, "y": metres}},
+                                "target": {"spot": a spot's name} or {"x": metres, "y": metres},
+                                "from": "start" or "where_it_lies"},
                                or {"kind": "plan", "moves": [such moves, 2 to MAX_MOVES, in order]},
                                or null (a question back, or why not),
                      "problem": why Claude's move was not taken, if it was not,
@@ -64,14 +65,17 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"  # another model takes over if
 SYSTEM = """\
 You turn what an operator says to a robot work cell into a move, a plan of moves, or a question back.
 
-The cell is a robot arm at a table. In a cycle it picks up one object from its start spot and puts
-it down at a target on the table; every cycle starts with the object back at its start spot. Each
-operator message comes with the scene as it is now, as JSON:
+The cell is a robot arm at a table. In a cycle it picks up one object and puts it down at a target
+on the table. A cycle takes the object either from its start spot (the cell puts it back there
+first) or from where the move before left it, lying on the table. Each operator message comes with
+the scene as it is now, as JSON:
 - objects: what can be picked up, each with a name and a kind ("mug", "toy block", ...);
 - spots: named place targets with their table coordinates [x, y] in metres;
 - table: the x and y ranges, in metres, a free target must lie within;
 - frame (if given): what x and y mean, in words; use it for directions such as "further left";
-- current (if given): what is chosen now.
+- current (if given): what is chosen now, and where the object is now (object_at): at its start
+  spot, or where the last move left it; can_take_where_it_lies says whether a move can take it
+  from there (why_not_where_it_lies says why not).
 
 Answer with:
 - reply: one or two short sentences to the operator, in the language they wrote in (or the one
@@ -80,13 +84,17 @@ Answer with:
   it has. For a question, ask it. Call an object by its kind in the reply ("the mug"), and by its
   name only when two objects share a kind; names are for the action.
 - action: {"kind": "place", "object": the object's name, "target": {"spot": a spot's name} or
-  {"x": ..., "y": ...}}; or, when the message asks for several moves in order ("first ..., then
-  ..."), {"kind": "plan", "moves": [such place moves, 2 to 10, in order]}, one cycle each; or
-  {"kind": "none"} when you ask back or cannot make a move.
+  {"x": ..., "y": ...}, "from": "start" or "where_it_lies"}; or, when the message asks for several
+  moves in order ("first ..., then ..."), {"kind": "plan", "moves": [such place moves, 2 to 10, in
+  order]}, one cycle each; or {"kind": "none"} when you ask back or cannot make a move.
 
-Since each cycle starts with the object at its start spot, "put it on t1, then move it to t2" is
-two cycles: one putting it on t1, then one putting it on t2, from its start spot again. Plan it so,
-and say so in the reply, briefly.
+"from" is where the cycle takes the object: "start", its start spot, or "where_it_lies", where the
+move before left it (in a plan, the move before in the plan; first, where the last move left it, if
+can_take_where_it_lies). Read it from what the operator means: moving an object on from where it
+was put down ("then move it from t1 to t2", "now push it further left") is where_it_lies, the same
+object; putting an object down afresh, or another object, is start. A move from where it lies
+takes the object the move before put down, no other. If what is asked needs the object where it
+lies and it cannot be taken there, say why and ask back.
 
 Make a move only when the message says (or the conversation has made clear) which object and which
 target; with one object in the scene, "it" or "the object" is that one. A target described by a
@@ -103,8 +111,9 @@ TARGET = {"anyOf": [
      "required": ["x", "y"], "additionalProperties": False},
 ]}
 PLACE = {"type": "object",
-         "properties": {"kind": {"const": "place"}, "object": {"type": "string"}, "target": TARGET},
-         "required": ["kind", "object", "target"], "additionalProperties": False}
+         "properties": {"kind": {"const": "place"}, "object": {"type": "string"}, "target": TARGET,
+                        "from": {"type": "string", "enum": ["start", "where_it_lies"]}},
+         "required": ["kind", "object", "target", "from"], "additionalProperties": False}
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -211,7 +220,10 @@ def check_move(action: dict, scene: dict) -> tuple[dict | None, str | None]:
         target = {"x": x, "y": y}
     else:
         return None, "the move has no target (a spot, or x and y)"
-    return {"kind": "place", "object": name, "target": target}, None
+    source = action.get("from", "start")
+    if source not in ("start", "where_it_lies"):
+        return None, f"a move is from 'start' or 'where_it_lies', not {source!r}"
+    return {"kind": "place", "object": name, "target": target, "from": source}, None
 
 
 class Interpreter:

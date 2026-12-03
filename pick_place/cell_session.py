@@ -49,6 +49,9 @@ def to_gf(m: np.ndarray) -> Gf.Matrix4d:
     return Gf.Matrix4d(m.T.tolist())
 
 
+LIE_RISE_M = 0.02  # an object this much higher or lower than at its start is not lying on the table
+
+
 async def next_update() -> None:
     await omni.kit.app.get_app().next_update_async()
 
@@ -107,6 +110,10 @@ class CellSession:
         self.run_id: int | None = None
         self.settings_extra: dict = {}
         self.place: cell.Place = args.place  # where the object is to go (set_place() between cycles)
+        # Where the last cycle left the object, as a start pose's transform (matrix world -> cell), for a
+        # cycle to start from there instead (the interactive window's, opt-in); None, with why, if it cannot.
+        self.lies: np.ndarray | None = None
+        self.lies_why = "no cycle has run yet"
 
     # --- building ----------------------------------------------------------------------------
     def handeye_path(self, gripper: str) -> pathlib.Path | None:
@@ -165,6 +172,7 @@ class CellSession:
         if rest is None:
             rest = await cell.rest_mount(gripper, g, object_name)
         self.rest = rest
+        self.lies, self.lies_why = None, "the object is at its start spot"
         self.cell = c = cell.Cell(gripper, g, object_name, rest * cell.shift(*cell.PICK_XY), self.place)
         spheres = [(np.array(centre), r) for centre, r in c.tool_spheres()]
         if self.vision:
@@ -266,6 +274,7 @@ class CellSession:
         if not self._load_grasps(object_name, self.gripper):
             return False
         self.rest = rest
+        self.lies, self.lies_why = None, "the object is at its start spot"
         self.cell.load_object(object_name, rest * cell.shift(*cell.PICK_XY))
         if self.vision:
             self._load_model()
@@ -350,23 +359,65 @@ class CellSession:
         if getattr(self, "cell", None) is not None:
             self.cell.set_place(place)
 
-    def start_pose(self, i: int) -> tuple[float, np.ndarray, np.ndarray]:
-        """Cycle i's start pose (yaw in degrees, pick point, matrix world -> cell), and put the object there."""
+    def start_pose(self, i: int, where_it_lies: bool = False) -> tuple[float, np.ndarray, np.ndarray]:
+        """Cycle i's start pose (yaw in degrees, pick point, matrix world -> cell), and put the object there.
+        where_it_lies: where the last cycle left the object instead (ValueError, with why, if it cannot be)."""
         a = self.args
-        yaw, pick, move = cell.start_pose(a.seed, i, a.max_yaw_deg, a.jitter_m)
+        if where_it_lies:
+            problem = self.lies_problem()
+            if problem:
+                raise ValueError(problem)
+            move = self.lies
+            yaw = float(np.degrees(np.arctan2(move[1, 0], move[0, 0])))
+            pick = np.array([move[0, 3], move[1, 3], 0.0])
+        else:
+            yaw, pick, move = cell.start_pose(a.seed, i, a.max_yaw_deg, a.jitter_m)
+            self.lies, self.lies_why = None, "the object is at its start spot"
         self.cell.set_object_mount(to_gf(move @ to_np(self.rest)))
         return yaw, pick, move
 
-    async def run_cycle(self, i: int, label: str, on_phase=None, on_log=None) -> dict:
+    def lies_problem(self) -> str | None:
+        """Why a cycle cannot start where the last one left the object, or None if it can."""
+        if self.args.perception != "truth":
+            return "a cycle starts where the object lies only with --perception truth for now: the camera looks for it at its start spot"
+        if self.policy is not None:
+            return "a cycle starts where the object lies only with the planner, not a policy"
+        return self.lies_why if self.lies is None else None
+
+    def _note_where_it_lies(self, end: np.ndarray, start: np.ndarray, move: np.ndarray) -> None:
+        """Where the cycle left the object (`end`, the body's pose; `start`, where it started; `move`, its
+        start pose's transform): a start pose for the next cycle, if it is upright on the table. Kept
+        level: its turn about the vertical and its place on the table, not the little it settled."""
+        tilt = float(np.degrees(np.arccos(np.clip(end[:3, 2] @ start[:3, 2], -1.0, 1.0))))
+        x, y, rise = end[0, 3], end[1, 3], end[2, 3] - start[2, 3]
+        if tilt > controller.MAX_TILT_DEG:
+            self.lies, self.lies_why = None, f"the object fell over in the last cycle (tilted {tilt:.0f} deg)"
+        elif abs(rise) > LIE_RISE_M or not (cell_layout.TABLE_X[0] < x < cell_layout.TABLE_X[1]
+                                              and cell_layout.TABLE_Y[0] < y < cell_layout.TABLE_Y[1]):
+            self.lies, self.lies_why = None, "the object is not on the table after the last cycle"
+        else:
+            delta = end @ np.linalg.inv(start)
+            turn = np.arctan2(delta[1, 0], delta[0, 0])
+            c, s = np.cos(turn), np.sin(turn)
+            level = np.array([[c, -s, 0, delta[0, 3]], [s, c, 0, delta[1, 3]], [0, 0, 1, 0], [0, 0, 0, 1.0]])
+            self.lies, self.lies_why = level @ move, ""
+
+    def where_it_lies(self) -> tuple[float, float] | None:
+        """Where the last cycle left the object, on the table, if a cycle can start there."""
+        return None if self.lies is None or self.lies_problem() else (float(self.lies[0, 3]), float(self.lies[1, 3]))
+
+    async def run_cycle(self, i: int, label: str, on_phase=None, on_log=None, where_it_lies: bool = False) -> dict:
         """Run cycle i (its start pose is seeded by i) and record it in the current run. label: how
-        the cycle is named in the log, e.g. "3/10". on_log: also called with each line the cycle logs."""
+        the cycle is named in the log, e.g. "3/10". on_log: also called with each line the cycle logs.
+        where_it_lies: start where the last cycle left the object, not at the seeded start pose (the
+        interactive window's continued moves; lies_problem() says when it cannot)."""
         a = self.args
-        yaw, pick, move = self.start_pose(i)
+        yaw, pick, move = self.start_pose(i, where_it_lies)
         object_start = to_np(UsdGeom.Xformable(self.cell.object_body).ComputeLocalToWorldTransform(Usd.TimeCode.Default()))
         cycle_grasps = [dict(gr, pose=move @ gr["pose"], matrix_pose=gr["pose"]) for gr in self.grasps_matrix]
         target = self.place.xy
         place_shift = np.array([target[0] - pick[0], target[1] - pick[1], 0.0])
-        line = f"cycle {label}: object turned {yaw:+.0f} deg at ({pick[0]:.3f}, {pick[1]:.3f})"
+        line = f"cycle {label}: object {'where it lies, ' if where_it_lies else ''}turned {yaw:+.0f} deg at ({pick[0]:.3f}, {pick[1]:.3f})"
         if self.place.spot != cell_layout.DEFAULT:
             line += f", to go to {self.place}"
         log(line)
@@ -425,8 +476,13 @@ class CellSession:
                 return None if w is None else cyc.observe(scene.read(), w)
 
             on_step = lambda: rec.step(observe)  # noqa: E731
+        self.lies, self.lies_why = None, "the last cycle did not finish"
         try:
             await run_cycle(cyc, on_step)
+            if hasattr(cyc, "obj"):  # the planner's cycle: where it left the object, before the simulation stops
+                self._note_where_it_lies(cyc.obj(), object_start, move)
+            else:
+                self.lies_why = "the last cycle was a policy's"
         finally:
             timeline.stop()
             await next_update()

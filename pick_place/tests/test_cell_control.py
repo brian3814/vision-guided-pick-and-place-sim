@@ -170,27 +170,27 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([c[0] for c in self.cell.calls], ["set_place", "show", "begin_run", "cycle", "show"])
 
     async def test_a_confirmed_move_chooses_the_object_and_the_place_then_runs_one_cycle(self):
-        self.assertIsNone(self.control.carry_out([("toy", cell_layout.spot("blue"))]))
+        self.assertIsNone(self.control.carry_out([("toy", cell_layout.spot("blue"), False)]))
         self.assertTrue(self.control.state()["busy"])  # from the start: nothing can come between
         self.assertEqual(self.control.choose_place(spot="red"), BUSY)
         await self.control.settled()
         self.assertEqual(self.cell.calls, [("load_object", "toy"), ("set_place", "blue"), ("show", 0),
-                                           ("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1)])
+                                           ("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1, "where it lies")])
         self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"], ["2F-140 x toy, to the blue spot"])
         self.assertEqual(self.kinds(), ["heading", "result"])
         state = self.control.state()
         self.assertEqual((state["object"], state["place"]["spot"], state["busy"]), ("toy", "blue", False))
 
     async def test_a_confirmed_move_to_what_is_chosen_only_runs_the_cycle(self):
-        self.control.carry_out([("mug", cell_layout.spot(cell_layout.DEFAULT))])
+        self.control.carry_out([("mug", cell_layout.spot(cell_layout.DEFAULT), False)])
         await self.control.settled()
-        self.assertEqual(self.cell.calls, [("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1)])
+        self.assertEqual(self.cell.calls, [("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1, "where it lies")])
         self.assertEqual(self.kinds(), ["result"])
 
     async def test_a_confirmed_move_that_cannot_be_carried_out_runs_nothing(self):
-        self.assertEqual(self.control.carry_out([("valve", cell_layout.spot("blue"))]), "valve is not offered with the 2F-140")
+        self.assertEqual(self.control.carry_out([("valve", cell_layout.spot("blue"), False)]), "valve is not offered with the 2F-140")
         self.cell.unloadable = {"toy"}
-        self.assertIsNone(self.control.carry_out([("toy", cell_layout.spot("blue"))]))
+        self.assertIsNone(self.control.carry_out([("toy", cell_layout.spot("blue"), False)]))
         await self.control.settled()
         self.assertEqual(self.cell.calls, [("load_object", "toy")])
         state = self.control.state()
@@ -199,7 +199,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.cell.gate = asyncio.Event()
         self.control.run(1)
         await asyncio.sleep(0)
-        self.assertEqual(self.control.carry_out([("toy", cell_layout.spot("blue"))]), BUSY)
+        self.assertEqual(self.control.carry_out([("toy", cell_layout.spot("blue"), False)]), BUSY)
         self.cell.gate.set()
         await self.control.settled()
 
@@ -241,7 +241,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.control.state()["by"], "controls")
         self.cell.gate.set()
         await self.control.settled()
-        self.control.carry_out([("toy", cell_layout.spot("blue"))])
+        self.control.carry_out([("toy", cell_layout.spot("blue"), False)])
         self.assertEqual(self.control.state()["by"], "conversation")
         await self.control.settled()
         self.assertIsNone(self.control.state()["by"])
@@ -256,7 +256,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.last_state()["held"], "Claude is reading")
         for problem in (self.control.run(1), self.control.choose_object("toy"), self.control.choose_gripper("onrobot_rg2"),
                         self.control.set_pose(9), self.control.choose_place(spot="blue"),
-                        self.control.carry_out([("toy", cell_layout.spot("blue"))])):
+                        self.control.carry_out([("toy", cell_layout.spot("blue"), False)])):
             self.assertEqual(problem, "Claude is reading")
         self.control.hold(None)
         self.assertIsNone(self.last_state()["held"])
@@ -266,21 +266,65 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
     async def test_confirmed_moves_run_in_order_one_cycle_each(self):
         self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
         t1 = cell_layout.add_spot("t1", (0.6, -0.1), (1.0, 0.8, 0.0))
-        self.assertIsNone(self.control.carry_out([("mug", t1), ("toy", cell_layout.spot("blue")), ("toy", cell_layout.spot("red"))]))
+        self.assertIsNone(self.control.carry_out([("mug", t1, False), ("toy", cell_layout.spot("blue"), False), ("toy", cell_layout.spot("red"), False)]))
         await self.control.settled()
         self.assertEqual(self.cell.calls, [
             ("set_place", "t1"), ("show", 0), ("begin_run",), ("cycle", 0, "start pose 0 (move 1/3)"),
             ("load_object", "toy"), ("set_place", "blue"), ("show", 1), ("begin_run",), ("cycle", 1, "start pose 1 (move 2/3)"),
             ("set_place", "red"), ("show", 2), ("begin_run",), ("cycle", 2, "start pose 2 (move 3/3)"),
-            ("show", 3)])
+            ("show", 3, "where it lies")])  # left where it lies, for a move to go on from there
         self.assertEqual([e["text"] for e in self.events if e["type"] == "heading"],
                          ["2F-140 x mug, to the t1 spot", "2F-140 x toy, to the blue spot", "2F-140 x toy, to the red spot"])
         self.assertEqual(self.kinds().count("result"), 3)
         self.assertEqual((self.control.state()["busy"], self.control.state()["by"]), (False, None))
 
+    async def test_a_move_goes_on_from_where_the_last_one_left_the_object(self):
+        self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
+        t1 = cell_layout.add_spot("t1", (0.6, -0.1), (1.0, 0.8, 0.0))
+        t2 = cell_layout.add_spot("t2", (0.4, 0.4), (0.0, 1.0, 1.0))
+        self.assertIsNone(self.control.carry_out([("mug", t1, False), ("mug", t2, True)]))
+        await self.control.settled()
+        self.assertEqual(self.cell.calls, [
+            ("set_place", "t1"), ("show", 0), ("begin_run",), ("cycle", 0, "start pose 0 (move 1/2)"),
+            ("set_place", "t2"), ("begin_run",), ("cycle", 1, "where it lies (move 2/2)"),  # not put back at a start
+            ("show", 2, "where it lies")])
+        state = self.control.state()
+        self.assertEqual(state["object_at"], {"where": "where it lies", "xy": [0.4, 0.4],
+                                              "text": "where the last move left it, on the t2 spot, at (0.400, 0.400)"})
+        self.assertIsNone(state["lies_why"])
+        self.cell.calls.clear()
+        self.assertIsNone(self.control.carry_out([("mug", cell_layout.spot("blue"), True)]))  # and on, in another sentence
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"], [("cycle", 2, "where it lies")])
+
+    async def test_a_move_from_where_it_lies_is_refused_when_nothing_lies_there_to_take(self):
+        state = self.control.state()
+        self.assertEqual((state["object_at"]["where"], state["lies_why"]), ("start", "the object is at its start spot"))
+        self.assertEqual(self.control.carry_out([("mug", cell_layout.spot("blue"), True)]),
+                         "mug cannot be taken where it lies: the object is at its start spot")
+        self.control.carry_out([("mug", cell_layout.spot("blue"), False)])
+        await self.control.settled()
+        self.assertEqual(self.control.carry_out([("toy", cell_layout.spot("red"), True)]),
+                         "toy cannot be taken where it lies: the object there is mug")
+        self.assertEqual(self.control.carry_out([("toy", cell_layout.spot("red"), False), ("mug", cell_layout.spot("red"), True)]),
+                         "move 2: mug cannot be taken where it lies: the object there is toy")
+        self.control.run(1)  # the controls' cycles: the next start pose shown again, as always
+        await self.control.settled()
+        self.assertEqual(self.control.state()["object_at"]["where"], "start")
+        self.assertEqual(self.control.carry_out([("mug", cell_layout.spot("red"), True)]),
+                         "mug cannot be taken where it lies: the object is at its start spot")
+
+    async def test_a_move_from_where_it_lies_stops_the_moves_if_the_one_before_did_not_place(self):
+        self.cell.outcomes = ["dropped_lift"]
+        self.control.carry_out([("mug", cell_layout.spot("blue"), False), ("mug", cell_layout.spot("red"), True)])
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"], [("cycle", 0, "start pose 0 (move 1/2)")])
+        self.assertEqual(self.control.state()["status"],
+                         "stopped before move 2 of 2: mug cannot be taken where it lies: the last cycle ended dropped_lift")
+
     async def test_confirmed_moves_stop_after_the_move_that_runs(self):
         self.cell.gate = asyncio.Event()
-        self.control.carry_out([("toy", cell_layout.spot("blue")), ("toy", cell_layout.spot("red"))])
+        self.control.carry_out([("toy", cell_layout.spot("blue"), False), ("toy", cell_layout.spot("red"), False)])
         await asyncio.sleep(0)
         self.assertIsNone(self.control.stop())
         self.cell.gate.set()
@@ -290,7 +334,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_a_move_that_cannot_be_loaded_ends_the_moves_with_why(self):
         self.cell.unloadable = {"jar"}
-        self.control.carry_out([("toy", cell_layout.spot("blue")), ("jar", cell_layout.spot("red"))])
+        self.control.carry_out([("toy", cell_layout.spot("blue"), False), ("jar", cell_layout.spot("red"), False)])
         await self.control.settled()
         self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"], [("cycle", 0, "start pose 0 (move 1/2)")])
         self.assertEqual(self.control.state()["status"], "jar could not be loaded (no robust grasps): stopped before move 2 of 2")
@@ -392,6 +436,7 @@ class ControlTest(unittest.IsolatedAsyncioTestCase):
 
 class ResultTextTest(unittest.TestCase):
     def test_a_failure_before_placing_says_why(self):
+        self.assertEqual(cell_control.result_text(12, {"outcome": "placed"}, where_it_lies=True), "lies   placed")
         self.assertEqual(cell_control.result_text(12, {"outcome": "dropped_lift", "detail": "object rose 0 mm"}),
                          "  12   dropped_lift  (object rose 0 mm)")
 

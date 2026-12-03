@@ -13,7 +13,7 @@ const DEFAULT_PX = 240;
 const LEAST_PX = 100;
 const LEFT_ABOVE_PX = 140; // of the panel, for what is above when the list is as tall as it goes
 const STEP_PX = 20;
-const LEGEND = 'start pose: outcome, place error; with the camera: how far off the found pose was';
+const LEGEND = 'start pose (lies: where the last move left the object): outcome, place error; with the camera: how far off the found pose was';
 
 interface Kept {
     open: boolean;

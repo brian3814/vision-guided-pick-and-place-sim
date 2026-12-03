@@ -30,8 +30,8 @@ def answer(reply, action=None, stop="end_turn"):
                                                        SimpleNamespace(type="text", text=text)])
 
 
-def place(obj, **target):
-    return {"kind": "place", "object": obj, "target": target}
+def place(obj, source="start", **target):
+    return {"kind": "place", "object": obj, "target": target, "from": source}
 
 
 class FakeClaude:

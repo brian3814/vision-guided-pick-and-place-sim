@@ -13,13 +13,14 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import cell_layout  # noqa: E402
 from cell_control import BUSY, CellControl  # noqa: E402
 from conversation import READING, Conversation, HttpService, free_area, kind  # noqa: E402
 from fake_cell import LABELS, MENU, FakeCell  # noqa: E402
 
 
-def place(obj, **target):
-    return {"kind": "place", "object": obj, "target": target}
+def place(obj, source="start", **target):
+    return {"kind": "place", "object": obj, "target": target, "from": source}
 
 
 class FakeService:
@@ -73,7 +74,8 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([s["name"] for s in scene["spots"]], ["green", "blue", "red"])
         self.assertEqual(scene["table"], {"x": [-0.27, 1.17], "y": [-0.72, 0.72]})
         self.assertIn("forward from the arm's base", scene["frame"])
-        self.assertEqual(scene["current"], {"gripper": "2F-140", "object": "mug", "place": "the green spot"})
+        self.assertEqual({k: scene["current"][k] for k in ("gripper", "object", "place", "can_take_where_it_lies")},
+                         {"gripper": "2F-140", "object": "mug", "place": "the green spot", "can_take_where_it_lies": False})
         json.dumps(body)
 
     async def test_a_move_is_proposed_and_said_in_the_results(self):
@@ -85,7 +87,7 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         reply = self.events[-2]
         self.assertEqual((reply["moves"][0], reply["problem"]),
                          ({"object": "toy", "kind": "toy", "place": {"spot": "blue", "xy": [0.5, 0.55]},
-                           "where": "the blue spot", "text": "toy to the blue spot"}, None))
+                           "where": "the blue spot", "from": "start", "text": "toy to the blue spot"}, None))
         state = self.talk.state()
         self.assertEqual((state["waiting"], state["proposal"]), (False, {"moves": reply["moves"], "text": "toy to the blue spot"}))
         self.assertEqual(self.cell.calls, [])  # nothing is done until it is confirmed
@@ -108,6 +110,27 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
                          [("cycle", 0, "start pose 0 (move 1/2)"), ("cycle", 1, "start pose 1 (move 2/2)")])
         confirmed = [e for e in self.events if e["type"] == "confirmed"][0]
         self.assertEqual(confirmed["text"], "confirmed: toy to the blue spot, then mug to (0.500, 0.650), in 2 cycles, one a move")
+
+    async def test_claude_reads_whether_a_move_goes_on_from_where_the_last_left_it(self):
+        self.addCleanup(lambda: [cell_layout.remove_spot(n) for n in list(cell_layout.added_spots())])
+        cell_layout.add_spot("t1", (0.6, -0.1), (1.0, 0.8, 0.0))
+        cell_layout.add_spot("t2", (0.4, 0.4), (0.0, 1.0, 1.0))
+        plan = {"kind": "plan", "moves": [place("mug", spot="t1"), place("mug", "where_it_lies", spot="t2")]}
+        await self.say("杯子先放 t1，接著從 t1 移到 t2", {"reply": "ok", "action": plan})
+        self.assertEqual(self.talk.state()["proposal"]["text"], "mug to the t1 spot, then mug from where it lies to the t2 spot")
+        self.talk.confirm()
+        await self.control.settled()
+        self.assertEqual([c for c in self.cell.calls if c[0] == "cycle"],
+                         [("cycle", 0, "start pose 0 (move 1/2)"), ("cycle", 1, "where it lies (move 2/2)")])
+        current = self.talk.state()["scene"]["current"]
+        self.assertEqual((current["object_at"], current["can_take_where_it_lies"]),
+                         ("where the last move left it, on the t2 spot, at (0.400, 0.400)", True))
+
+    async def test_a_move_from_where_it_lies_that_cannot_be_is_not_proposed(self):
+        await self.say("move it on to blue", {"reply": "ok", "action": place("mug", "where_it_lies", spot="blue")})
+        self.assertIsNone(self.talk.state()["proposal"])
+        self.assertEqual(self.said()[-1],
+                         ("reply", "Claude: ok  (mug cannot be taken where it lies: the object is at its start spot)"))
 
     async def test_a_plan_with_a_move_the_cell_cannot_take_is_not_proposed(self):
         plan = {"kind": "plan", "moves": [place("toy", spot="blue"), place("valve", spot="red")]}
@@ -212,7 +235,7 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.talk.state()["proposal"])
         await self.control.settled()
         self.assertEqual(self.cell.calls, [("load_object", "toy"), ("set_place", "blue"), ("show", 0),
-                                           ("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1)])
+                                           ("begin_run",), ("cycle", 0, "start pose 0"), ("show", 1, "where it lies")])
         self.assertEqual([e["type"] for e in self.events if e["type"] not in ("state",)],
                          ["said", "reply", "confirmed", "heading", "result"])
         confirmed = [e for e in self.events if e["type"] == "confirmed"][0]
@@ -243,7 +266,9 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.talk.state()["scene"], self.talk.scene())
         self.control.choose_place(spot="red")
         await self.control.settled()
-        self.assertEqual(self.talk.state()["scene"]["current"], {"gripper": "2F-140", "object": "mug", "place": "the red spot"})
+        self.assertEqual(self.talk.state()["scene"]["current"], {
+            "gripper": "2F-140", "object": "mug", "place": "the red spot", "object_at": "at its start spot, at (0.750, -0.350)",
+            "can_take_where_it_lies": False, "why_not_where_it_lies": "the object is at its start spot"})
 
     async def test_at_start_the_services_conversation_starts_afresh(self):
         await self.talk.start()

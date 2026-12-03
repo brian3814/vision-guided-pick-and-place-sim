@@ -3,7 +3,7 @@ import type { CellEvent, MoveState, ResultEvent } from '../kit/protocol';
 import { chatLines, detailsText, moveText, outcomeText } from './chat';
 
 const MOVE: MoveState = {
-    object: 'toy_block_6MPL7NVFVU', kind: 'toy block', place: { spot: 'blue', xy: [0.5, 0.55] }, where: 'the blue spot',
+    object: 'toy_block_6MPL7NVFVU', kind: 'toy block', place: { spot: 'blue', xy: [0.5, 0.55] }, where: 'the blue spot', from: 'start',
     text: 'toy_block_6MPL7NVFVU to the blue spot',
 };
 
@@ -19,6 +19,7 @@ const rows = (events: CellEvent[]) => events.map((event, key) => ({ key, event }
 describe('the conversation as a chat', () => {
     it('says a move with what the object is and where it goes', () => {
         expect(moveText(MOVE)).toBe('the toy block to the blue spot');
+        expect(moveText({ ...MOVE, from: 'where_it_lies' })).toBe('the toy block from where it lies to the blue spot');
     });
 
     it('says how a cycle went, with the place error when there is one', () => {

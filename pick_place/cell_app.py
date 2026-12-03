@@ -211,11 +211,16 @@ class KitCell:
         draw_targets(s.cell.stage)  # a new stage: the added spots' markers again
         return built
 
-    async def show(self, pose: int) -> tuple[float, tuple[float, float]]:
-        """The object at the start pose, the arm at home. The stage holds the arm at zero joint angles
-        (lying over the table) until the simulation runs, so run two physics steps and pause."""
+    def where_it_lies(self) -> tuple[float, float] | str:
+        """Where the last cycle left the object, or why a cycle cannot start there."""
+        return self.session.where_it_lies() or self.session.lies_problem() or self.session.lies_why
+
+    async def show(self, pose: int, where_it_lies: bool = False) -> tuple[float, tuple[float, float]]:
+        """The object at the start pose (or where the last cycle left it), the arm at home. The stage
+        holds the arm at zero joint angles (lying over the table) until the simulation runs, so run two
+        physics steps and pause."""
         await stop_simulation()
-        yaw, pick, _ = self.session.start_pose(pose)
+        yaw, pick, _ = self.session.start_pose(pose, where_it_lies)
         timeline = omni.timeline.get_timeline_interface()
         timeline.play()
         for _ in range(2):
@@ -254,8 +259,8 @@ class KitCell:
         log(text)
         return [text]
 
-    async def run_cycle(self, pose: int, label: str, on_log) -> dict:
-        return await self.session.run_cycle(pose, label, on_log=on_log)
+    async def run_cycle(self, pose: int, label: str, on_log, where_it_lies: bool = False) -> dict:
+        return await self.session.run_cycle(pose, label, on_log=on_log, where_it_lies=where_it_lies)
 
 
 class Panel:
@@ -306,7 +311,7 @@ class Panel:
                         self.run5 = ui.Button("Run 5 cycles", clicked_fn=lambda: control.run(5))
                         self.stop = ui.Button("Stop after this cycle", clicked_fn=control.stop)
                     self.status = ui.Label(state["status"], word_wrap=True, height=44)
-                    ui.Label("Results  (start pose: outcome, place error; with the camera: how far off the found pose was)",
+                    ui.Label("Results  (start pose, lies: where the last move left the object: outcome, place error; with the camera: how far off the found pose was)",
                              word_wrap=True, style={"color": DIM})
                 with ui.ScrollingFrame():
                     self.results = ui.VStack(spacing=2, height=0)
